@@ -1,4 +1,5 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -114,6 +115,20 @@ export default function LoginScreen() {
               editable={!disabled}
             />
 
+            {isSignIn && (
+              <Pressable
+                accessibilityRole="link"
+                onPress={() =>
+                  router.push({ pathname: '/forgot-password', params: { email: email.trim() } })
+                }
+                disabled={disabled}
+                hitSlop={8}
+                style={styles.forgotButton}
+              >
+                <Text style={styles.forgotText}>Wachtwoord vergeten?</Text>
+              </Pressable>
+            )}
+
             {error && <Text style={styles.error}>{error}</Text>}
             {notice && <Text style={styles.notice}>{notice}</Text>}
 
@@ -213,6 +228,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   primaryButtonText: { color: colors.onPrimary, fontSize: 16, fontWeight: '600' },
+  forgotButton: { alignSelf: 'flex-end' },
+  forgotText: { color: colors.text, fontSize: 14, fontWeight: '600' },
   switchText: { textAlign: 'center', color: colors.textMuted, fontSize: 14, marginTop: 4 },
   switchLink: { color: colors.text, fontWeight: '600' },
   dividerRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },

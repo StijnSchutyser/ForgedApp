@@ -32,7 +32,20 @@ function RootNavigator() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="login" />
+          <Stack.Screen
+            name="forgot-password"
+            options={{
+              headerShown: true,
+              title: '',
+              headerShadowVisible: false,
+              headerTintColor: colors.text,
+              headerStyle: { backgroundColor: colors.background },
+              headerBackButtonDisplayMode: 'minimal',
+            }}
+          />
         </Stack.Protected>
+        {/* Opened from the reset email; reachable signed in or out (the link signs you in). */}
+        <Stack.Screen name="reset-password" />
         <Stack.Protected guard={signedIn && !onboarded}>
           <Stack.Screen name="onboarding" />
         </Stack.Protected>

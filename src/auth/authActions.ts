@@ -41,7 +41,13 @@ export async function signInWithGoogle() {
   await createSessionFromUrl(result.url);
 }
 
-async function createSessionFromUrl(url: string) {
+/** True when a link contains a login result from Supabase (tokens, a code or an error). */
+export function hasAuthResult(url: string) {
+  return /[?#&](access_token|code|error|error_description)=/.test(url);
+}
+
+/** Reads the tokens Supabase put in a link (login or password reset) and signs the user in. */
+export async function createSessionFromUrl(url: string) {
   // Supabase puts the result in the query (?code=) or in the fragment (#access_token=).
   const [beforeHash, hash = ''] = url.split('#');
   const query = beforeHash.split('?')[1] ?? '';
@@ -63,6 +69,22 @@ async function createSessionFromUrl(url: string) {
   if (!access_token || !refresh_token) throw new Error('Geen inloggegevens ontvangen.');
 
   const { error } = await supabase.auth.setSession({ access_token, refresh_token });
+  if (error) throw error;
+}
+
+/**
+ * Sends the "reset your password" email. The link in it opens the app on the
+ * reset-password screen (exp://… in Expo Go, forged://… in a real build).
+ */
+export async function sendPasswordReset(email: string) {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: Linking.createURL('reset-password'),
+  });
+  if (error) throw error;
+}
+
+export async function updatePassword(password: string) {
+  const { error } = await supabase.auth.updateUser({ password });
   if (error) throw error;
 }
 
