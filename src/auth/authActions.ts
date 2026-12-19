@@ -15,9 +15,16 @@ export async function signInWithEmail(email: string, password: string) {
   if (error) throw error;
 }
 
-/** Returns true when the user still has to confirm their email address. */
+/**
+ * Returns true when the user still has to confirm their email address.
+ * The link in the confirmation email opens the app on auth/confirm and signs the user in.
+ */
 export async function signUpWithEmail(email: string, password: string): Promise<boolean> {
-  const { data, error } = await supabase.auth.signUp({ email, password });
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: { emailRedirectTo: Linking.createURL('auth/confirm') },
+  });
   if (error) throw error;
   return data.session === null;
 }

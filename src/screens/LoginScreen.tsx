@@ -67,7 +67,7 @@ export default function LoginScreen() {
       } else {
         const needsConfirmation = await signUpWithEmail(email.trim(), password);
         if (needsConfirmation) {
-          setNotice('Bijna klaar! Bevestig je e-mailadres via de mail die we stuurden en log daarna in.');
+          setNotice('Bijna klaar! Open de mail die we stuurden op deze telefoon en tik op de knop. De app opent dan en je bent meteen ingelogd.');
           setMode('signIn');
         }
       }

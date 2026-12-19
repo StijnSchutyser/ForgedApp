@@ -44,8 +44,6 @@ function RootNavigator() {
             }}
           />
         </Stack.Protected>
-        {/* Opened from the reset email; reachable signed in or out (the link signs you in). */}
-        <Stack.Screen name="reset-password" />
         <Stack.Protected guard={signedIn && !onboarded}>
           <Stack.Screen name="onboarding" />
         </Stack.Protected>
@@ -54,6 +52,14 @@ function RootNavigator() {
           <Stack.Screen name="settings" />
           <Stack.Screen name="profile-edit/[field]" options={{ presentation: 'modal' }} />
         </Stack.Protected>
+        {/*
+          Opened from email links; reachable signed in or out (the link signs you in).
+          Keep these last: when the router falls back to "the first available screen",
+          it must land on login, onboarding or the tabs, not on one of these.
+        */}
+        <Stack.Screen name="reset-password" />
+        <Stack.Screen name="auth/confirm" />
+        <Stack.Screen name="auth/callback" />
       </Stack>
 
       {/* Overlays: drawn on top of the navigator so it stays mounted. */}
