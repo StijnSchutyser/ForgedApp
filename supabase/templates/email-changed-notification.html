@@ -1,0 +1,49 @@
+<!--
+  Supabase beveiligingsmelding: "Email address changed", Nederlands.
+  Plakken in: Supabase Dashboard > Authentication > Emails > Email address changed.
+  Onderwerp (Subject): Het e-mailadres van je Forged-account is gewijzigd
+
+  {{ .Email }} en {{ .OldEmail }} vult Supabase zelf in. Niet aanpassen.
+  Inline styles en tabellen, omdat veel mailprogramma's geen gewone CSS ondersteunen.
+-->
+<!DOCTYPE html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Het e-mailadres van je Forged-account is gewijzigd</title>
+  </head>
+  <body style="margin:0; padding:0; background-color:#f5f5f5; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; color:#111111;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f5f5f5;">
+      <tr>
+        <td align="center" style="padding:32px 16px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px; background-color:#ffffff; border-radius:12px;">
+            <tr>
+              <td style="padding:32px 32px 8px 32px;">
+                <p style="margin:0; font-size:28px; font-weight:800; letter-spacing:-1px; color:#111111;">Forged</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:16px 32px 0 32px;">
+                <h1 style="margin:0 0 12px 0; font-size:22px; font-weight:700; color:#111111;">Je e-mailadres is gewijzigd</h1>
+                <p style="margin:0 0 16px 0; font-size:16px; line-height:24px; color:#333333;">
+                  Het e-mailadres van je Forged-account is gewijzigd van <strong>{{ .OldEmail }}</strong> naar <strong>{{ .Email }}</strong>.
+                </p>
+                <p style="margin:0 0 16px 0; font-size:16px; line-height:24px; color:#333333;">
+                  Heb je dit zelf gedaan? Dan hoef je niets te doen. Je logt voortaan in met je nieuwe e-mailadres.
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:8px 32px 32px 32px;">
+                <p style="margin:0 0 8px 0; font-size:14px; line-height:20px; color:#111111; font-weight:600;">Was jij dit niet?</p>
+                <p style="margin:0; font-size:14px; line-height:20px; color:#6b6b6b;">Iemand anders heeft mogelijk toegang tot je account en kan het nu met zijn eigen e-mailadres beheren. Neem dan zo snel mogelijk contact op met de support van Forged, zodat we je account kunnen terugzetten.</p>
+              </td>
+            </tr>
+          </table>
+          <p style="margin:16px 0 0 0; font-size:12px; color:#9a9a9a;">Je krijgt deze beveiligingsmelding omdat er iets veranderde aan je Forged-account.</p>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
