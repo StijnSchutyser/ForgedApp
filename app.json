@@ -26,7 +26,20 @@
       "expo-sqlite",
       "expo-web-browser",
       "expo-apple-authentication",
-      "expo-font"
+      "expo-font",
+      "expo-router",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Forged gebruikt Face ID om de app te ontgrendelen."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Forged heeft toegang tot je foto’s nodig om een profielfoto te kiezen."
+        }
+      ]
     ],
     "scheme": "forged"
   }
