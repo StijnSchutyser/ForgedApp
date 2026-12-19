@@ -1,0 +1,46 @@
+import { StyleSheet, View } from 'react-native';
+
+import OptionCard from '../../components/OptionCard';
+import type { Gender } from '../../profile/types';
+import StepHeader from '../StepHeader';
+
+/** 'unspecified' = "liever niet zeggen"; undefined = nothing chosen yet. */
+export type GenderChoice = Gender | 'unspecified' | undefined;
+
+type Props = { value: GenderChoice; onChange: (value: GenderChoice) => void };
+
+export default function GenderStep({ value, onChange }: Props) {
+  return (
+    <View style={styles.container}>
+      <StepHeader
+        title="Welke past bij je?"
+        subtitle="We gebruiken dit om je calorieën en trainingsadvies beter af te stemmen. Alleen jij ziet het."
+      />
+      <View style={styles.options} accessibilityRole="radiogroup">
+        <OptionCard
+          label="Vrouw"
+          icon="woman-outline"
+          selected={value === 'female'}
+          onPress={() => onChange('female')}
+        />
+        <OptionCard
+          label="Man"
+          icon="man-outline"
+          selected={value === 'male'}
+          onPress={() => onChange('male')}
+        />
+        <OptionCard
+          label="Liever niet zeggen"
+          icon="lock-closed-outline"
+          selected={value === 'unspecified'}
+          onPress={() => onChange('unspecified')}
+        />
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { gap: 28 },
+  options: { gap: 12 },
+});
