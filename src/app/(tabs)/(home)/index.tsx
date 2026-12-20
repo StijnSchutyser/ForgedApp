@@ -1,8 +1,8 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { useAuth } from '../../auth/AuthProvider';
-import { useProfile } from '../../profile/ProfileProvider';
-import { colors, radius } from '../../theme';
+import { useAuth } from '../../../auth/AuthProvider';
+import { useProfile } from '../../../profile/ProfileProvider';
+import { colors, radius } from '../../../theme';
 
 /** Home tab. For now a wireframe with placeholders for the workout features. */
 export default function HomeScreen() {
