@@ -163,7 +163,8 @@ export default function SettingsScreen() {
         <ListRow label="Uitloggen" destructive onPress={deleting ? undefined : () => run(signOut)} />
       </ListSection>
 
-      <ListSection footer="Verwijdert je account en al je gegevens voorgoed. Dit kan niet ongedaan worden gemaakt.">
+      {/* No footer here: the confirmation alert already says it can't be undone. */}
+      <ListSection>
         <ListRow
           label={deleting ? 'Account wordt verwijderd…' : 'Account verwijderen'}
           destructive

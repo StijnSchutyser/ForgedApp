@@ -70,7 +70,8 @@ export function ListRow({
             {value}
           </Text>
         ))}
-      {onPress && !trailing && (
+      {/* Like iOS Settings: a chevron means "opens a screen"; red actions don't get one. */}
+      {onPress && !trailing && !destructive && (
         <Ionicons name="chevron-forward" size={18} color={disabled ? colors.border : colors.textMuted} />
       )}
     </>
