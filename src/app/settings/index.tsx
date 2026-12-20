@@ -2,10 +2,10 @@ import Constants from 'expo-constants';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Platform, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Platform, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { useAuth } from '../../auth/AuthProvider';
-import { signOut } from '../../auth/authActions';
+import { deleteAccount, signOut } from '../../auth/authActions';
 import Avatar from '../../components/Avatar';
 import { Badge, ListRow, ListSection } from '../../components/List';
 import SegmentedControl from '../../components/SegmentedControl';
@@ -21,6 +21,7 @@ export default function SettingsScreen() {
   const { profile, refresh } = useProfile();
   const appLock = useAppLock();
   const [uploading, setUploading] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   if (!profile || !session) return null;
@@ -65,6 +66,26 @@ export default function SettingsScreen() {
   async function toggleAppLock(value: boolean) {
     const ok = await appLock.setEnabled(value);
     if (!ok) setError('Bevestiging mislukt; app-vergrendeling staat nog uit.');
+  }
+
+  // Deleting can't be undone, so always ask first. Cancel is the default (bold) choice.
+  function confirmDeleteAccount() {
+    Alert.alert(
+      'Account verwijderen?',
+      'Je profiel, je profielfoto en al je gegevens worden definitief verwijderd. Dit kan niet ongedaan worden gemaakt.',
+      [
+        { text: 'Annuleren', style: 'cancel' },
+        { text: 'Verwijderen', style: 'destructive', onPress: removeAccount },
+      ],
+      { cancelable: true },
+    );
+  }
+
+  async function removeAccount() {
+    setDeleting(true);
+    // On success the app signs out and shows the login screen by itself.
+    await run(() => deleteAccount(userId));
+    setDeleting(false);
   }
 
   const biometry = appLock.biometryLabel;
@@ -139,7 +160,17 @@ export default function SettingsScreen() {
       </ListSection>
 
       <ListSection>
-        <ListRow label="Uitloggen" destructive onPress={() => run(signOut)} />
+        <ListRow label="Uitloggen" destructive onPress={deleting ? undefined : () => run(signOut)} />
+      </ListSection>
+
+      <ListSection footer="Verwijdert je account en al je gegevens voorgoed. Dit kan niet ongedaan worden gemaakt.">
+        <ListRow
+          label={deleting ? 'Account wordt verwijderd…' : 'Account verwijderen'}
+          destructive
+          trailing={deleting ? <ActivityIndicator color={colors.error} /> : undefined}
+          onPress={deleting ? undefined : confirmDeleteAccount}
+          accessibilityHint="Vraagt eerst om bevestiging"
+        />
       </ListSection>
 
       <Text style={styles.version}>Forged versie {Constants.expoConfig?.version ?? '–'}</Text>

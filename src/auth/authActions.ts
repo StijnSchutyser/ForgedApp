@@ -131,3 +131,31 @@ export async function signOut() {
   const { error } = await supabase.auth.signOut();
   if (error) throw error;
 }
+
+/**
+ * Permanently deletes the signed-in user's account: profile photos, profile and login.
+ * Cannot be undone. Needs the delete_own_account function in Supabase
+ * (supabase/migrations/20261220000000_delete_own_account.sql).
+ */
+export async function deleteAccount(userId: string) {
+  // 1. Profile photos in avatars/<user id>/ (the database can't remove storage files itself).
+  const avatars = supabase.storage.from('avatars');
+  const { data: files, error: listError } = await avatars.list(userId);
+  if (listError) throw listError;
+  if (files && files.length > 0) {
+    const { error: removeError } = await avatars.remove(files.map((file) => `${userId}/${file.name}`));
+    if (removeError) throw removeError;
+  }
+
+  // 2. The account itself; the profile row is removed with it.
+  const { error } = await supabase.rpc('delete_own_account');
+  if (error) {
+    if (error.code === 'PGRST202') {
+      throw new Error('Account verwijderen is nog niet ingesteld in Supabase. Je account is niet verwijderd.');
+    }
+    throw error;
+  }
+
+  // 3. Forget the session on this device. "local": the account no longer exists on the server.
+  await supabase.auth.signOut({ scope: 'local' });
+}

@@ -14,7 +14,7 @@ Open punten voor Forged. Vink af met `[x]` wanneer iets klaar is.
 
 ## Voor de lancering
 
-- [ ] **Account verwijderen in de app.** De App Store verplicht dat gebruikers hun account zelf in de
+- [x] **Account verwijderen in de app.** De App Store verplicht dat gebruikers hun account zelf in de
       app kunnen verwijderen.
 - [ ] **Supportadres kiezen** en toevoegen aan de beveiligingsmelding "Email address changed" en aan
       de instellingen in de app.
