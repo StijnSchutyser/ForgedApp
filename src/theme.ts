@@ -8,6 +8,8 @@ export const colors = {
   primary: '#111111',
   onPrimary: '#FFFFFF',
   error: '#C62828',
+  /** Background of a button that can't be pressed yet. */
+  disabled: '#B5B5B5',
   success: '#2E7D32',
 };
 
