@@ -10,6 +10,7 @@ import Avatar from '../../components/Avatar';
 import { Badge, ListRow, ListSection } from '../../components/List';
 import SegmentedControl from '../../components/SegmentedControl';
 import { FieldMessage } from '../../components/TextField';
+import { useNotifications } from '../../notifications/NotificationsProvider';
 import { displayName, languageText } from '../../profile/format';
 import { updateProfile, uploadAvatar } from '../../profile/profileApi';
 import { useProfile } from '../../profile/ProfileProvider';
@@ -21,6 +22,7 @@ export default function SettingsScreen() {
   const { session } = useAuth();
   const { profile, refresh } = useProfile();
   const appLock = useAppLock();
+  const notifications = useNotifications();
   const [uploading, setUploading] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -89,6 +91,20 @@ export default function SettingsScreen() {
     setDeleting(false);
   }
 
+  async function toggleNotifications(value: boolean) {
+    const permission = await notifications.setEnabled(value);
+    if (value && permission === 'blocked') {
+      Alert.alert(
+        'Meldingen staan uit',
+        `Zet meldingen voor Forged aan in de ${SYSTEM_SETTINGS}.`,
+        [
+          { text: 'Annuleren', style: 'cancel' },
+          { text: 'Open instellingen', onPress: notifications.openSystemSettings },
+        ],
+      );
+    }
+  }
+
   const biometry = appLock.biometryLabel;
 
   return (
@@ -132,6 +148,34 @@ export default function SettingsScreen() {
               accessibilityLabel={`Vergrendelen met ${biometry ?? 'Face ID'}`}
             />
           }
+        />
+      </ListSection>
+
+      <ListSection
+        title="Meldingen"
+        footer={
+          notifications.permission === 'blocked'
+            ? `Meldingen staan uit in de ${SYSTEM_SETTINGS}. Zet ze daar aan om herinneringen te krijgen.`
+            : `Herinneringen en nieuws over je voortgang, ook op je vergrendelscherm. Geluid en stijl pas je aan in de ${SYSTEM_SETTINGS}.`
+        }
+      >
+        <ListRow
+          label="Meldingen toestaan"
+          trailing={
+            <Switch
+              value={notifications.enabled}
+              onValueChange={toggleNotifications}
+              trackColor={{ true: colors.brandPrimary, false: colors.surfaceRaised }}
+              thumbColor={Platform.OS === 'android' ? colors.textPrimary : undefined}
+              ios_backgroundColor={colors.surfaceRaised}
+              accessibilityLabel="Meldingen toestaan"
+            />
+          }
+        />
+        <ListRow
+          label={SYSTEM_SETTINGS}
+          onPress={notifications.openSystemSettings}
+          accessibilityHint="Opent de meldingsinstellingen van je toestel"
         />
       </ListSection>
 
@@ -181,6 +225,9 @@ export default function SettingsScreen() {
     </ScrollView>
   );
 }
+
+/** Name of the system settings, as people know them on their phone. */
+const SYSTEM_SETTINGS = Platform.OS === 'ios' ? 'iPhone-instellingen' : 'Android-instellingen';
 
 const styles = StyleSheet.create({
   container: { padding: layout.screenMargin, gap: layout.sectionGap, paddingBottom: space[12] },

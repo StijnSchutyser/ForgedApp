@@ -9,6 +9,7 @@ import ScreenScroll from '../../../components/ScreenScroll';
 import { colors, space, typography } from '../../../design-system/theme';
 import { greetingFor, randomLine } from '../../../home/greeting';
 import NextWorkoutCard from '../../../home/NextWorkoutCard';
+import { useNotifications } from '../../../notifications/NotificationsProvider';
 import WeekCard, { type PlannedWorkout } from '../../../home/WeekCard';
 import { useProfile } from '../../../profile/ProfileProvider';
 
@@ -25,6 +26,7 @@ export default function HomeScreen() {
 
   // Picked when the screen opens and again on every pull to refresh.
   const [now, setNow] = useState(() => new Date());
+  const { unreadCount } = useNotifications();
   const [line, setLine] = useState(() => randomLine());
 
   function refresh() {
@@ -41,10 +43,10 @@ export default function HomeScreen() {
           </Text>
           <Text style={styles.subtitle}>{line}</Text>
         </View>
-        {/* No notifications exist yet, so no red dot: pass badge when there are unread ones. */}
         <GlassIconButton
           icon={Bell}
           accessibilityLabel="Meldingen"
+          badge={unreadCount > 0}
           onPress={() => router.push('/notifications')}
         />
       </View>

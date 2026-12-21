@@ -48,6 +48,13 @@
           "image": "./assets/splash/forged-splash-mark.png",
           "imageWidth": 120
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#FFB43F",
+          "enableRemoteNotifications": false
+        }
       ]
     ],
     "scheme": "forged",

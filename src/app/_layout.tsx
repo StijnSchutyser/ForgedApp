@@ -10,6 +10,8 @@ import { AuthProvider, useAuth } from '../auth/AuthProvider';
 import { signOut } from '../auth/authActions';
 import PrimaryButton from '../components/PrimaryButton';
 import { isSupabaseConfigured } from '../lib/supabase';
+import NotificationTapHandler from '../notifications/NotificationTapHandler';
+import { NotificationsProvider } from '../notifications/NotificationsProvider';
 import { ProfileProvider, useProfile } from '../profile/ProfileProvider';
 import SetupNeededScreen from '../screens/SetupNeededScreen';
 import { AppLockProvider, useAppLock } from '../security/AppLockProvider';
@@ -64,6 +66,9 @@ function RootNavigator() {
         <Stack.Screen name="auth/callback" />
       </Stack>
 
+      {/* Opens the right screen when a lock screen notification is tapped. */}
+      {signedIn && onboarded && !busy && <NotificationTapHandler />}
+
       {/* Overlays: drawn on top of the navigator so it stays mounted. */}
       {signedIn && error && !busy && (
         <View style={[styles.overlay, styles.padded]}>
@@ -102,7 +107,9 @@ export default function RootLayout() {
           <AuthProvider>
             <ProfileProvider>
               <AppLockProvider>
-                <RootNavigator />
+                <NotificationsProvider>
+                  <RootNavigator />
+                </NotificationsProvider>
               </AppLockProvider>
             </ProfileProvider>
           </AuthProvider>
