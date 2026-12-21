@@ -1,4 +1,4 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Mail } from 'lucide-react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import {
@@ -48,7 +48,7 @@ export default function ForgotPasswordScreen() {
       <SafeAreaView style={styles.safe} edges={['bottom']}>
         <View style={styles.center}>
           <View style={styles.iconCircle}>
-            <Ionicons name="mail-outline" size={32} color={colors.onPrimary} />
+            <Mail size={32} color={colors.onPrimary} />
           </View>
           <Text style={[styles.title, styles.centerText]}>Check je mailbox</Text>
           <Text style={[styles.body, styles.centerText]}>

@@ -1,4 +1,4 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Lock } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -22,7 +22,7 @@ export default function LockScreen() {
     <SafeAreaView style={styles.overlay}>
       <View style={styles.center}>
         <View style={styles.iconCircle}>
-          <Ionicons name="lock-closed" size={32} color={colors.onPrimary} />
+          <Lock size={32} color={colors.onPrimary} />
         </View>
         <Text style={styles.title}>Forged is vergrendeld</Text>
         <Text style={styles.body}>Ontgrendel met {label} om verder te gaan.</Text>

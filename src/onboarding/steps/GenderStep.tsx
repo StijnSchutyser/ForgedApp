@@ -1,3 +1,4 @@
+import { Lock, Mars, Venus } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import OptionCard from '../../components/OptionCard';
@@ -19,19 +20,19 @@ export default function GenderStep({ value, onChange }: Props) {
       <View style={styles.options} accessibilityRole="radiogroup">
         <OptionCard
           label="Vrouw"
-          icon="woman-outline"
+          icon={Venus}
           selected={value === 'female'}
           onPress={() => onChange('female')}
         />
         <OptionCard
           label="Man"
-          icon="man-outline"
+          icon={Mars}
           selected={value === 'male'}
           onPress={() => onChange('male')}
         />
         <OptionCard
           label="Liever niet zeggen"
-          icon="lock-closed-outline"
+          icon={Lock}
           selected={value === 'unspecified'}
           onPress={() => onChange('unspecified')}
         />

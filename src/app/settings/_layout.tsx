@@ -1,4 +1,5 @@
 import { router, Stack } from 'expo-router';
+import { ChevronLeft } from 'lucide-react-native';
 
 import HeaderIconButton from '../../components/HeaderIconButton';
 import { colors } from '../../theme';
@@ -23,7 +24,7 @@ export default function SettingsLayout() {
           // The first settings screen has no automatic back button, so add one.
           headerLeft: () => (
             <HeaderIconButton
-              icon="chevron-back"
+              icon={ChevronLeft}
               accessibilityLabel="Terug naar profiel"
               onPress={() => router.back()}
             />

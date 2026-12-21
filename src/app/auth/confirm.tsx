@@ -1,4 +1,4 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Clock } from 'lucide-react-native';
 import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -57,7 +57,7 @@ export default function ConfirmEmailScreen() {
     <SafeAreaView style={styles.safe}>
       <View style={styles.center}>
         <View style={styles.iconCircle}>
-          <Ionicons name="time-outline" size={32} color={colors.onPrimary} />
+          <Clock size={32} color={colors.onPrimary} />
         </View>
         <Text style={styles.title}>Deze link werkt niet meer</Text>
         <Text style={styles.body}>

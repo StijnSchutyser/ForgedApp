@@ -1,12 +1,12 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
-import type { ComponentProps } from 'react';
+import { Check, type LucideIcon } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, radius } from '../theme';
 
 type Props = {
   label: string;
-  icon?: ComponentProps<typeof Ionicons>['name'];
+  /** A Lucide icon component, e.g. Flame. */
+  icon?: LucideIcon;
   selected: boolean;
   onPress: () => void;
   /** "radio" = pick one (round marker), "checkbox" = pick several (square marker). */
@@ -14,7 +14,7 @@ type Props = {
 };
 
 /** A tappable row used for single and multiple choice questions. */
-export default function OptionCard({ label, icon, selected, onPress, kind = 'radio' }: Props) {
+export default function OptionCard({ label, icon: Icon, selected, onPress, kind = 'radio' }: Props) {
   return (
     <Pressable
       accessibilityRole={kind}
@@ -22,9 +22,9 @@ export default function OptionCard({ label, icon, selected, onPress, kind = 'rad
       onPress={onPress}
       style={({ pressed }) => [styles.card, selected && styles.cardSelected, pressed && styles.pressed]}
     >
-      {icon && (
+      {Icon && (
         <View style={[styles.iconCircle, selected && styles.iconCircleSelected]}>
-          <Ionicons name={icon} size={20} color={selected ? colors.onPrimary : colors.text} />
+          <Icon size={20} color={selected ? colors.onPrimary : colors.text} />
         </View>
       )}
       <Text style={styles.label}>{label}</Text>
@@ -35,7 +35,7 @@ export default function OptionCard({ label, icon, selected, onPress, kind = 'rad
           selected && styles.markerSelected,
         ]}
       >
-        {selected && <Ionicons name="checkmark" size={16} color={colors.onPrimary} />}
+        {selected && <Check size={16} strokeWidth={3} color={colors.onPrimary} />}
       </View>
     </Pressable>
   );

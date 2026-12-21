@@ -1,5 +1,12 @@
-import type { ComponentProps } from 'react';
-import type Ionicons from '@expo/vector-icons/Ionicons';
+import {
+  BicepsFlexed,
+  Dumbbell,
+  Flame,
+  Footprints,
+  Leaf,
+  PersonStanding,
+  type LucideIcon,
+} from 'lucide-react-native';
 
 export type Gender = 'female' | 'male';
 export type UnitSystem = 'metric' | 'imperial';
@@ -62,13 +69,11 @@ export type OnboardingAnswers = {
   goals: GoalKey[];
 };
 
-type IconName = ComponentProps<typeof Ionicons>['name'];
-
-export const GOALS: { key: GoalKey; label: string; icon: IconName }[] = [
-  { key: 'lose_weight', label: 'Gewicht verliezen', icon: 'flame-outline' },
-  { key: 'build_muscle', label: 'Spiermassa opbouwen', icon: 'barbell-outline' },
-  { key: 'get_stronger', label: 'Sterker worden', icon: 'fitness-outline' },
-  { key: 'improve_endurance', label: 'Conditie verbeteren', icon: 'walk-outline' },
-  { key: 'improve_mobility', label: 'Lenigheid en mobiliteit', icon: 'body-outline' },
-  { key: 'stay_healthy', label: 'Fit en gezond blijven', icon: 'leaf-outline' },
+export const GOALS: { key: GoalKey; label: string; icon: LucideIcon }[] = [
+  { key: 'lose_weight', label: 'Gewicht verliezen', icon: Flame },
+  { key: 'build_muscle', label: 'Spiermassa opbouwen', icon: Dumbbell },
+  { key: 'get_stronger', label: 'Sterker worden', icon: BicepsFlexed },
+  { key: 'improve_endurance', label: 'Conditie verbeteren', icon: Footprints },
+  { key: 'improve_mobility', label: 'Lenigheid en mobiliteit', icon: PersonStanding },
+  { key: 'stay_healthy', label: 'Fit en gezond blijven', icon: Leaf },
 ];

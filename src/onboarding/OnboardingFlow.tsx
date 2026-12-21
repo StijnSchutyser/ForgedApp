@@ -1,4 +1,4 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { ChevronLeft } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import {
   BackHandler,
@@ -111,7 +111,7 @@ export default function OnboardingFlow({ onFinished }: Props) {
           importantForAccessibility={step === 0 ? 'no-hide-descendants' : 'auto'}
           style={[styles.backButton, step === 0 && styles.hidden]}
         >
-          <Ionicons name="chevron-back" size={24} color={colors.text} />
+          <ChevronLeft size={24} color={colors.text} />
         </Pressable>
         <View
           style={styles.progress}

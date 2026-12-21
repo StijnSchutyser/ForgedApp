@@ -1,4 +1,4 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Check, Clock, Eye, EyeOff } from 'lucide-react-native';
 import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -91,7 +91,11 @@ export default function ResetPasswordScreen() {
       <SafeAreaView style={styles.safe}>
         <View style={styles.center}>
           <View style={styles.iconCircle}>
-            <Ionicons name={done ? 'checkmark' : 'time-outline'} size={32} color={colors.onPrimary} />
+            {done ? (
+              <Check size={32} color={colors.onPrimary} />
+            ) : (
+              <Clock size={32} color={colors.onPrimary} />
+            )}
           </View>
           <Text style={[styles.title, styles.centerText]}>
             {done ? 'Wachtwoord aangepast' : 'Deze link werkt niet meer'}
@@ -147,7 +151,11 @@ export default function ResetPasswordScreen() {
               onPress={() => setShowPassword((v) => !v)}
               hitSlop={8}
             >
-              <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={22} color={colors.textMuted} />
+              {showPassword ? (
+                <EyeOff size={22} color={colors.textMuted} />
+              ) : (
+                <Eye size={22} color={colors.textMuted} />
+              )}
             </Pressable>
           </View>
           <TextInput

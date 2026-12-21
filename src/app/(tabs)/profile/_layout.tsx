@@ -1,4 +1,5 @@
 import { router, Stack } from 'expo-router';
+import { Settings } from 'lucide-react-native';
 
 import HeaderIconButton from '../../../components/HeaderIconButton';
 import { colors } from '../../../theme';
@@ -24,7 +25,7 @@ export default function ProfileLayout() {
           title: 'Profiel',
           headerRight: () => (
             <HeaderIconButton
-              icon="settings-outline"
+              icon={Settings}
               accessibilityLabel="Instellingen"
               onPress={() => router.push('/settings')}
               size={24}

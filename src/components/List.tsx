@@ -1,5 +1,5 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { Children, isValidElement, type ReactNode } from 'react';
+import { ChevronRight } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, radius } from '../theme';
@@ -72,7 +72,7 @@ export function ListRow({
         ))}
       {/* Like iOS Settings: a chevron means "opens a screen"; red actions don't get one. */}
       {onPress && !trailing && !destructive && (
-        <Ionicons name="chevron-forward" size={18} color={disabled ? colors.border : colors.textMuted} />
+        <ChevronRight size={18} color={disabled ? colors.border : colors.textMuted} />
       )}
     </>
   );
