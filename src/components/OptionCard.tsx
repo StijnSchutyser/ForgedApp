@@ -1,7 +1,11 @@
+import * as Haptics from 'expo-haptics';
 import { Check, type LucideIcon } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, radius } from '../theme';
+import { Icon } from '../design-system/Icon';
+import { colors, icon, radius, space, typography } from '../design-system/theme';
+
+const ios = Platform.OS === 'ios';
 
 type Props = {
   label: string;
@@ -9,71 +13,90 @@ type Props = {
   icon?: LucideIcon;
   selected: boolean;
   onPress: () => void;
-  /** "radio" = pick one (round marker), "checkbox" = pick several (square marker). */
+  /** "radio" = pick one, "checkbox" = pick several. */
   kind?: 'radio' | 'checkbox';
 };
 
-/** A tappable row used for single and multiple choice questions. */
-export default function OptionCard({ label, icon: Icon, selected, onPress, kind = 'radio' }: Props) {
+/**
+ * A tappable card for single and multiple choice questions. The whole card is the tap target.
+ * Marker per platform: iOS a circle that fills (like Reminders); Android a Material checkbox
+ * or radio button. Selected state in amber.
+ */
+export default function OptionCard({ label, icon: glyph, selected, onPress, kind = 'radio' }: Props) {
+  function press() {
+    if (ios) Haptics.selectionAsync();
+    onPress();
+  }
+
+  const square = !ios && kind === 'checkbox';
+  const androidRadio = !ios && kind === 'radio';
+
   return (
     <Pressable
       accessibilityRole={kind}
       accessibilityState={{ checked: selected }}
-      onPress={onPress}
-      style={({ pressed }) => [styles.card, selected && styles.cardSelected, pressed && styles.pressed]}
+      onPress={press}
+      android_ripple={{ color: colors.disabledFill }}
+      style={({ pressed }) => [styles.card, selected && styles.cardSelected, ios && pressed && styles.pressed]}
     >
-      {Icon && (
+      {glyph && (
         <View style={[styles.iconCircle, selected && styles.iconCircleSelected]}>
-          <Icon size={20} color={selected ? colors.onPrimary : colors.text} />
+          <Icon icon={glyph} size={icon.sizeInline} color={selected ? colors.onBrand : colors.textPrimary} />
         </View>
       )}
       <Text style={styles.label}>{label}</Text>
-      <View
-        style={[
-          styles.marker,
-          kind === 'checkbox' && styles.markerSquare,
-          selected && styles.markerSelected,
-        ]}
-      >
-        {selected && <Check size={16} strokeWidth={3} color={colors.onPrimary} />}
+      <View style={[styles.marker, square && styles.markerSquare, selected && !androidRadio && styles.markerSelected, androidRadio && selected && styles.radioSelected]}>
+        {selected && !androidRadio && <Icon icon={Check} size={icon.sizeSmall} color={colors.onBrand} />}
+        {selected && androidRadio && <View style={styles.radioDot} />}
       </View>
     </Pressable>
   );
 }
 
+/** Marker sizes: 24 for the iOS circle, 20 for Material controls (18dp box plus border). */
+const MARKER = ios ? 24 : 20;
+
 const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    gap: space[3],
     minHeight: 64,
-    paddingHorizontal: 16,
-    borderRadius: radius,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    backgroundColor: colors.background,
+    paddingHorizontal: space[4],
+    paddingVertical: space[3],
+    borderRadius: radius.md,
+    borderWidth: 2,
+    borderColor: colors.surfaceCard,
+    backgroundColor: colors.surfaceCard,
   },
-  cardSelected: { borderColor: colors.text },
-  pressed: { opacity: 0.7 },
+  cardSelected: { borderColor: colors.brandPrimary },
+  pressed: { backgroundColor: colors.surfaceRaised, borderColor: colors.surfaceRaised },
   iconCircle: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 40,
+    height: 40,
+    borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.inputBackground,
+    backgroundColor: colors.surfaceRaised,
   },
-  iconCircleSelected: { backgroundColor: colors.primary },
-  label: { flex: 1, fontSize: 16, fontWeight: '600', color: colors.text },
+  iconCircleSelected: { backgroundColor: colors.brandPrimary },
+  label: { ...typography.headline, flex: 1, color: colors.textPrimary },
   marker: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    borderWidth: 1.5,
-    borderColor: colors.border,
+    width: MARKER,
+    height: MARKER,
+    borderRadius: radius.pill,
+    borderWidth: 2,
+    borderColor: colors.borderControl,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  markerSquare: { borderRadius: 6 },
-  markerSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  markerSquare: { borderRadius: radius.xs / 2 },
+  markerSelected: { backgroundColor: colors.brandPrimary, borderColor: colors.brandPrimary },
+  radioSelected: { borderColor: colors.brandPrimary },
+  radioDot: {
+    width: MARKER / 2,
+    height: MARKER / 2,
+    borderRadius: radius.pill,
+    backgroundColor: colors.brandPrimary,
+  },
 });

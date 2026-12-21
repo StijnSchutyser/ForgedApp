@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import OptionCard from '../../components/OptionCard';
 import { GOALS, type GoalKey } from '../../profile/types';
+import { space } from '../../design-system/theme';
 import StepHeader from '../StepHeader';
 
 type Props = { value: GoalKey[]; onChange: (value: GoalKey[]) => void };
@@ -34,6 +35,6 @@ export default function GoalsStep({ value, onChange }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 28 },
-  options: { gap: 12 },
+  container: { gap: space[8] },
+  options: { gap: space[3] },
 });

@@ -11,7 +11,7 @@ import {
   type ScrollViewInstance,
 } from 'react-native';
 
-import { colors } from '../theme';
+import { colors, typography } from '../design-system/theme';
 
 const TICK_WIDTH = 12;
 
@@ -122,17 +122,18 @@ export default function RulerPicker({
 
 const styles = StyleSheet.create({
   container: { height: 72, justifyContent: 'center' },
-  disabled: { opacity: 0.25 },
+  disabled: { opacity: 0.38 },
   tickSlot: { width: TICK_WIDTH, height: 72, alignItems: 'center' },
-  tick: { width: 1.5, backgroundColor: colors.textMuted },
-  tickMajor: { height: 32, backgroundColor: colors.text },
+  tick: { width: 1.5, backgroundColor: colors.borderControl },
+  tickMajor: { height: 32, backgroundColor: colors.textSecondary },
   tickMinor: { height: 16, marginTop: 8 },
   label: {
     position: 'absolute',
     top: 40,
     width: 60,
     textAlign: 'center',
-    fontSize: 12,
+    ...typography.caption,
+    fontVariant: ['tabular-nums'],
     color: colors.textMuted,
   },
   centerLine: {
@@ -143,6 +144,6 @@ const styles = StyleSheet.create({
     width: 3,
     height: 46,
     borderRadius: 2,
-    backgroundColor: colors.text,
+    backgroundColor: colors.brandPrimary,
   },
 });

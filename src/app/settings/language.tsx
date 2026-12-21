@@ -4,10 +4,11 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { useAuth } from '../../auth/AuthProvider';
 import OptionCard from '../../components/OptionCard';
+import { FieldMessage } from '../../components/TextField';
 import { updateProfile } from '../../profile/profileApi';
 import { useProfile } from '../../profile/ProfileProvider';
 import { LANGUAGES, type Language } from '../../profile/types';
-import { colors } from '../../theme';
+import { colors, layout, space, typography } from '../../design-system/theme';
 
 export default function LanguageScreen() {
   const { session } = useAuth();
@@ -41,13 +42,12 @@ export default function LanguageScreen() {
         De app is voorlopig alleen in het Nederlands. Je keuze wordt al bewaard, zodat de app straks
         meteen in jouw taal opent.
       </Text>
-      {error && <Text style={styles.error}>{error}</Text>}
+      {error && <FieldMessage text={error} />}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20, gap: 12, backgroundColor: colors.background },
-  note: { fontSize: 13, lineHeight: 18, color: colors.textMuted, marginTop: 8 },
-  error: { color: colors.error, fontSize: 14 },
+  container: { flex: 1, padding: layout.screenMargin, gap: space[3], backgroundColor: colors.surfaceCanvas },
+  note: { ...typography.caption, color: colors.textMuted, marginTop: space[2] },
 });

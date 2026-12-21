@@ -29,7 +29,8 @@ Open punten voor Forged. Vink af met `[x]` wanneer iets klaar is.
 
 - [ ] **Development build** maken om echte Face ID te testen en over te stappen op de native
       Google-knop.
-- [ ] **Branding en stijlgids** toepassen op de zwart-witte wireframes.
+- [ ] **Opstartscherm controleren** in een development build (Expo Go toont zijn eigen
+      opstartscherm).
 - [ ] **Vertalingen** toevoegen. De taalkeuze wordt al bewaard, maar de app is enkel Nederlands.
 - [ ] **Koppeling met Apple Health** (en Health Connect op Android).
 - [ ] **Uitloggen tijdens de onboarding** mogelijk maken.

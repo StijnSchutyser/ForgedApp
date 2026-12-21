@@ -1,17 +1,8 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { MailCheck } from 'lucide-react-native';
+import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
@@ -21,7 +12,10 @@ import {
   signInWithGoogle,
   signUpWithEmail,
 } from '../auth/authActions';
-import { colors, controlHeight, radius } from '../theme';
+import PrimaryButton, { LARGE_HEIGHT } from '../components/PrimaryButton';
+import TextField, { FieldMessage } from '../components/TextField';
+import { Icon } from '../design-system/Icon';
+import { colors, icon, layout, radius, space, typography } from '../design-system/theme';
 
 type Mode = 'signIn' | 'signUp';
 type Busy = 'email' | 'google' | 'apple' | null;
@@ -84,16 +78,24 @@ export default function LoginScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-          <Text style={styles.title}>Forged</Text>
-          <Text style={styles.subtitle}>
-            {isSignIn ? 'Log in om verder te gaan met je workouts.' : 'Maak een account aan om te starten.'}
-          </Text>
+          <View style={styles.header}>
+            <Image
+              source={require('../../assets/splash/forged-splash-mark.png')}
+              style={styles.mark}
+              accessibilityIgnoresInvertColors
+              accessible={false}
+            />
+            <Text style={styles.title} accessibilityRole="header">
+              Forged
+            </Text>
+            <Text style={styles.subtitle}>
+              {isSignIn ? 'Log in om verder te gaan met je workouts.' : 'Maak een account aan om te starten.'}
+            </Text>
+          </View>
 
           <View style={styles.form}>
-            <TextInput
-              style={styles.input}
-              placeholder="E-mailadres"
-              placeholderTextColor={colors.textMuted}
+            <TextField
+              label="E-mailadres"
               autoCapitalize="none"
               autoComplete="email"
               keyboardType="email-address"
@@ -102,10 +104,8 @@ export default function LoginScreen() {
               onChangeText={setEmail}
               editable={!disabled}
             />
-            <TextInput
-              style={styles.input}
-              placeholder="Wachtwoord"
-              placeholderTextColor={colors.textMuted}
+            <TextField
+              label="Wachtwoord"
               secureTextEntry
               autoComplete={isSignIn ? 'current-password' : 'new-password'}
               textContentType={isSignIn ? 'password' : 'newPassword'}
@@ -122,28 +122,27 @@ export default function LoginScreen() {
                   router.push({ pathname: '/forgot-password', params: { email: email.trim() } })
                 }
                 disabled={disabled}
-                hitSlop={8}
+                hitSlop={space[3]}
                 style={styles.forgotButton}
               >
-                <Text style={styles.forgotText}>Wachtwoord vergeten?</Text>
+                <Text style={styles.link}>Wachtwoord vergeten?</Text>
               </Pressable>
             )}
 
-            {error && <Text style={styles.error}>{error}</Text>}
-            {notice && <Text style={styles.notice}>{notice}</Text>}
+            {error && <FieldMessage text={error} />}
+            {notice && (
+              <View style={styles.notice} accessibilityRole="alert">
+                <Icon icon={MailCheck} size={icon.sizeInline} color={colors.success} />
+                <Text style={styles.noticeText}>{notice}</Text>
+              </View>
+            )}
 
-            <Pressable
-              accessibilityRole="button"
-              style={({ pressed }) => [styles.primaryButton, (pressed || disabled) && styles.dimmed]}
+            <PrimaryButton
+              label={isSignIn ? 'Inloggen' : 'Account aanmaken'}
               onPress={onSubmitEmail}
-              disabled={disabled}
-            >
-              {busy === 'email' ? (
-                <ActivityIndicator color={colors.onPrimary} />
-              ) : (
-                <Text style={styles.primaryButtonText}>{isSignIn ? 'Inloggen' : 'Account aanmaken'}</Text>
-              )}
-            </Pressable>
+              loading={busy === 'email'}
+              disabled={disabled && busy !== 'email'}
+            />
 
             <Pressable
               accessibilityRole="button"
@@ -153,11 +152,11 @@ export default function LoginScreen() {
                 setNotice(null);
               }}
               disabled={disabled}
-              hitSlop={8}
+              hitSlop={space[3]}
             >
               <Text style={styles.switchText}>
                 {isSignIn ? 'Nog geen account? ' : 'Al een account? '}
-                <Text style={styles.switchLink}>{isSignIn ? 'Account aanmaken' : 'Inloggen'}</Text>
+                <Text style={styles.link}>{isSignIn ? 'Account aanmaken' : 'Inloggen'}</Text>
               </Text>
             </Pressable>
           </View>
@@ -169,28 +168,20 @@ export default function LoginScreen() {
           </View>
 
           <View style={styles.form}>
-            <Pressable
-              accessibilityRole="button"
-              style={({ pressed }) => [styles.googleButton, (pressed || disabled) && styles.dimmed]}
+            <PrimaryButton
+              variant="secondary"
+              label="Doorgaan met Google"
               onPress={() => run('google', signInWithGoogle)}
-              disabled={disabled}
-            >
-              {busy === 'google' ? (
-                <ActivityIndicator color={colors.text} />
-              ) : (
-                <>
-                  <Text style={styles.googleG}>G</Text>
-                  <Text style={styles.googleButtonText}>Doorgaan met Google</Text>
-                </>
-              )}
-            </Pressable>
+              loading={busy === 'google'}
+              disabled={disabled && busy !== 'google'}
+            />
 
             {appleAvailable && (
               <View pointerEvents={disabled ? 'none' : 'auto'} style={disabled && styles.dimmed}>
                 <AppleAuthentication.AppleAuthenticationButton
                   buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
-                  buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
-                  cornerRadius={radius}
+                  buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.WHITE}
+                  cornerRadius={radius.md}
                   style={styles.appleButton}
                   onPress={() => run('apple', signInWithApple)}
                 />
@@ -204,50 +195,23 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.background },
+  safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
   flex: { flex: 1 },
-  container: { flexGrow: 1, justifyContent: 'center', padding: 24, gap: 24 },
-  title: { fontSize: 40, fontWeight: '800', color: colors.text, letterSpacing: -1 },
-  subtitle: { fontSize: 16, color: colors.textMuted, marginTop: -16 },
-  form: { gap: 12 },
-  input: {
-    height: controlHeight,
-    borderRadius: radius,
-    backgroundColor: colors.inputBackground,
-    paddingHorizontal: 16,
-    fontSize: 16,
-    color: colors.text,
-  },
-  error: { color: colors.error, fontSize: 14 },
-  notice: { color: colors.success, fontSize: 14 },
-  primaryButton: {
-    height: controlHeight,
-    borderRadius: radius,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  primaryButtonText: { color: colors.onPrimary, fontSize: 16, fontWeight: '600' },
+  container: { flexGrow: 1, justifyContent: 'center', padding: layout.screenMargin, gap: space[6] },
+  header: { gap: space[2] },
+  // The splash mark is 1024 × 698; keep its proportions.
+  mark: { width: space[12] * 1.5, height: (space[12] * 1.5 * 698) / 1024, marginBottom: space[2] },
+  title: { ...typography.display, color: colors.textPrimary },
+  subtitle: { ...typography.body, color: colors.textSecondary },
+  form: { gap: space[3] },
+  notice: { flexDirection: 'row', gap: space[2], alignItems: 'flex-start' },
+  noticeText: { ...typography.body, flex: 1, color: colors.textPrimary },
   forgotButton: { alignSelf: 'flex-end' },
-  forgotText: { color: colors.text, fontSize: 14, fontWeight: '600' },
-  switchText: { textAlign: 'center', color: colors.textMuted, fontSize: 14, marginTop: 4 },
-  switchLink: { color: colors.text, fontWeight: '600' },
-  dividerRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  dividerLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
-  dividerText: { color: colors.textMuted, fontSize: 14 },
-  googleButton: {
-    height: controlHeight,
-    borderRadius: radius,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.background,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-  },
-  googleG: { fontSize: 18, fontWeight: '700', color: '#4285F4' },
-  googleButtonText: { color: colors.text, fontSize: 16, fontWeight: '600' },
-  appleButton: { width: '100%', height: controlHeight },
-  dimmed: { opacity: 0.6 },
+  link: { ...typography.headline, color: colors.brandPrimary },
+  switchText: { ...typography.body, textAlign: 'center', color: colors.textSecondary, marginTop: space[1] },
+  dividerRow: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  dividerLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: colors.borderDivider },
+  dividerText: { ...typography.label, color: colors.textMuted },
+  appleButton: { width: '100%', height: LARGE_HEIGHT },
+  dimmed: { opacity: 0.38 },
 });

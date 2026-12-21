@@ -1,21 +1,22 @@
 {
   "expo": {
-    "name": "ForgedApp",
+    "name": "Forged",
     "slug": "ForgedApp",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "icon": "./assets/icon/forged-app-icon-ios-1024.png",
+    "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true,
-      "usesAppleSignIn": true
+      "usesAppleSignIn": true,
+      "icon": "./assets/icon/forged-app-icon-ios-1024.png"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#171918",
+        "foregroundImage": "./assets/icon/forged-android-foreground-1024.png",
+        "backgroundImage": "./assets/icon/forged-android-background-1024.png",
+        "monochromeImage": "./assets/icon/forged-android-monochrome-1024.png"
       },
       "predictiveBackGestureEnabled": false
     },
@@ -39,8 +40,17 @@
         {
           "photosPermission": "Forged heeft toegang tot je foto’s nodig om een profielfoto te kiezen."
         }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#101211",
+          "image": "./assets/splash/forged-splash-mark.png",
+          "imageWidth": 120
+        }
       ]
     ],
-    "scheme": "forged"
+    "scheme": "forged",
+    "backgroundColor": "#101211"
   }
 }

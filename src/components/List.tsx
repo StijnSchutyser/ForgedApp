@@ -1,10 +1,16 @@
-import { Children, isValidElement, type ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Children, isValidElement, type ReactNode } from 'react';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, radius } from '../theme';
+import { Icon } from '../design-system/Icon';
+import { colors, icon, radius, space, touch, typography } from '../design-system/theme';
 
-/** A titled group of rows, like the grouped lists in iOS Settings. */
+const ios = Platform.OS === 'ios';
+
+/**
+ * A titled group of rows. iOS: an inset grouped list (rows in a card, inset dividers).
+ * Android (Material 3): rows without dividers, the header in the accent colour.
+ */
 export function ListSection({
   title,
   footer,
@@ -19,12 +25,13 @@ export function ListSection({
     <View style={styles.section}>
       {title && (
         <Text style={styles.sectionTitle} accessibilityRole="header">
-          {title.toUpperCase()}
+          {title}
         </Text>
       )}
       <View style={styles.card}>
         {rows.map((row, i) => (
-          <View key={i} style={i > 0 && styles.divider}>
+          <View key={i}>
+            {ios && i > 0 && <View style={styles.divider} />}
             {row}
           </View>
         ))}
@@ -47,7 +54,10 @@ type RowProps = {
   accessibilityHint?: string;
 };
 
-/** One row in a ListSection: label left, value or control right, chevron when tappable. */
+/**
+ * One row in a ListSection: label left, value or control right.
+ * iOS shows a chevron when the row opens another screen; Android never does (Material 3).
+ */
 export function ListRow({
   label,
   value,
@@ -70,9 +80,9 @@ export function ListRow({
             {value}
           </Text>
         ))}
-      {/* Like iOS Settings: a chevron means "opens a screen"; red actions don't get one. */}
-      {onPress && !trailing && !destructive && (
-        <ChevronRight size={18} color={disabled ? colors.border : colors.textMuted} />
+      {/* A chevron means "opens a screen"; red actions don't get one. */}
+      {ios && onPress && !trailing && !destructive && (
+        <Icon icon={ChevronRight} size={icon.sizeInline} color={disabled ? colors.disabledContent : colors.textMuted} />
       )}
     </>
   );
@@ -92,14 +102,15 @@ export function ListRow({
       accessibilityState={{ disabled }}
       onPress={onPress}
       disabled={disabled}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      android_ripple={{ color: colors.disabledFill }}
+      style={({ pressed }) => [styles.row, ios && pressed && styles.pressed]}
     >
       {content}
     </Pressable>
   );
 }
 
-/** Small grey label, e.g. "Binnenkort". */
+/** Small label on a raised surface, e.g. "Binnenkort". */
 export function Badge({ label }: { label: string }) {
   return (
     <View style={styles.badge}>
@@ -108,42 +119,50 @@ export function Badge({ label }: { label: string }) {
   );
 }
 
+/** Row title: 17pt on iOS (like the system lists), body size on Android. */
+const rowTitle = ios ? { ...typography.headline, fontFamily: typography.body.fontFamily } : typography.body;
+
 const styles = StyleSheet.create({
-  section: { gap: 8 },
-  sectionTitle: {
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 1.2,
-    color: colors.textMuted,
-    paddingHorizontal: 4,
-  },
-  sectionFooter: { fontSize: 13, lineHeight: 18, color: colors.textMuted, paddingHorizontal: 4 },
+  section: { gap: space[2] },
+  sectionTitle: ios
+    ? { ...typography.label, color: colors.textMuted, paddingHorizontal: space[4] }
+    : { ...typography.labelLg, color: colors.brandPrimary, paddingHorizontal: space[4] },
+  sectionFooter: { ...typography.caption, color: colors.textMuted, paddingHorizontal: space[4] },
   card: {
-    borderRadius: radius,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.background,
+    borderRadius: radius.md,
+    backgroundColor: colors.surfaceCard,
     overflow: 'hidden',
   },
-  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+  // Inset divider: starts under the text, not at the card edge.
+  divider: {
+    height: StyleSheet.hairlineWidth,
+    marginLeft: space[4],
+    backgroundColor: colors.borderDivider,
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    minHeight: 52,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
+    gap: space[3],
+    minHeight: ios ? touch.ios : 56,
+    paddingHorizontal: space[4],
+    paddingVertical: space[3],
   },
-  pressed: { backgroundColor: colors.inputBackground },
-  label: { flex: 1, fontSize: 16, color: colors.text },
-  value: { flexShrink: 1, maxWidth: '60%', textAlign: 'right', fontSize: 15, color: colors.textMuted },
-  destructive: { color: colors.error, textAlign: 'center' },
-  muted: { color: colors.textMuted },
+  pressed: { backgroundColor: colors.surfaceRaised },
+  label: { ...rowTitle, flex: 1, color: colors.textPrimary },
+  value: {
+    ...typography.body,
+    flexShrink: 1,
+    maxWidth: '60%',
+    textAlign: 'right',
+    color: colors.textMuted,
+  },
+  destructive: { color: colors.danger, textAlign: 'center' },
+  muted: { color: colors.disabledContent },
   badge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
-    backgroundColor: colors.inputBackground,
+    paddingHorizontal: space[2],
+    paddingVertical: space[1],
+    borderRadius: radius.sm,
+    backgroundColor: colors.surfaceRaised,
   },
-  badgeText: { fontSize: 12, fontWeight: '600', color: colors.textMuted },
+  badgeText: { ...typography.label, color: colors.textSecondary },
 });

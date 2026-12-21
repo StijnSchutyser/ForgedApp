@@ -9,12 +9,13 @@ import { deleteAccount, signOut } from '../../auth/authActions';
 import Avatar from '../../components/Avatar';
 import { Badge, ListRow, ListSection } from '../../components/List';
 import SegmentedControl from '../../components/SegmentedControl';
+import { FieldMessage } from '../../components/TextField';
 import { displayName, languageText } from '../../profile/format';
 import { updateProfile, uploadAvatar } from '../../profile/profileApi';
 import { useProfile } from '../../profile/ProfileProvider';
 import type { UnitSystem } from '../../profile/types';
 import { useAppLock } from '../../security/AppLockProvider';
-import { colors } from '../../theme';
+import { colors, layout, space, typography } from '../../design-system/theme';
 
 export default function SettingsScreen() {
   const { session } = useAuth();
@@ -91,14 +92,14 @@ export default function SettingsScreen() {
   const biometry = appLock.biometryLabel;
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      {error && <Text style={styles.error}>{error}</Text>}
+    <ScrollView contentContainerStyle={styles.container} contentInsetAdjustmentBehavior="automatic">
+      {error && <FieldMessage text={error} />}
 
       <ListSection title="Account">
         <ListRow
           label="Profielfoto"
           leading={<Avatar uri={profile.avatar_url} name={name} size={40} />}
-          trailing={uploading ? <ActivityIndicator color={colors.text} /> : undefined}
+          trailing={uploading ? <ActivityIndicator color={colors.textPrimary} /> : undefined}
           value={profile.avatar_url ? 'Wijzigen' : 'Toevoegen'}
           onPress={uploading ? undefined : pickPhoto}
         />
@@ -125,7 +126,9 @@ export default function SettingsScreen() {
               value={appLock.enabled}
               onValueChange={toggleAppLock}
               disabled={!biometry && !appLock.enabled}
-              trackColor={{ true: colors.primary, false: colors.border }}
+              trackColor={{ true: colors.brandPrimary, false: colors.surfaceRaised }}
+              thumbColor={Platform.OS === 'android' ? colors.textPrimary : undefined}
+              ios_backgroundColor={colors.surfaceRaised}
               accessibilityLabel={`Vergrendelen met ${biometry ?? 'Face ID'}`}
             />
           }
@@ -168,7 +171,7 @@ export default function SettingsScreen() {
         <ListRow
           label={deleting ? 'Account wordt verwijderd…' : 'Account verwijderen'}
           destructive
-          trailing={deleting ? <ActivityIndicator color={colors.error} /> : undefined}
+          trailing={deleting ? <ActivityIndicator color={colors.danger} /> : undefined}
           onPress={deleting ? undefined : confirmDeleteAccount}
           accessibilityHint="Vraagt eerst om bevestiging"
         />
@@ -180,9 +183,8 @@ export default function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 20, gap: 24, paddingBottom: 48 },
-  error: { color: colors.error, fontSize: 14 },
-  unitsRow: { padding: 16, gap: 10 },
-  unitsLabel: { fontSize: 16, color: colors.text },
-  version: { textAlign: 'center', fontSize: 13, color: colors.textMuted },
+  container: { padding: layout.screenMargin, gap: layout.sectionGap, paddingBottom: space[12] },
+  unitsRow: { padding: space[4], gap: space[3] },
+  unitsLabel: { ...typography.body, color: colors.textPrimary },
+  version: { ...typography.caption, textAlign: 'center', color: colors.textMuted },
 });

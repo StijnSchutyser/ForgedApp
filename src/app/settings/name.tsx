@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 
 import { useAuth } from '../../auth/AuthProvider';
 import PrimaryButton from '../../components/PrimaryButton';
+import TextField, { FieldMessage } from '../../components/TextField';
 import { updateProfile } from '../../profile/profileApi';
 import { useProfile } from '../../profile/ProfileProvider';
-import { colors, controlHeight, radius } from '../../theme';
+import { colors, layout, space } from '../../design-system/theme';
 
 export default function NameScreen() {
   const { session } = useAuth();
@@ -40,33 +41,29 @@ export default function NameScreen() {
       keyboardVerticalOffset={100}
     >
       <View style={styles.container}>
-        <Text style={styles.label}>Voornaam</Text>
-        <TextInput
-          style={styles.input}
+        <TextField
+          label="Voornaam"
           value={firstName}
           onChangeText={setFirstName}
-          placeholder="Voornaam"
-          placeholderTextColor={colors.textMuted}
           autoComplete="given-name"
           textContentType="givenName"
+          autoCapitalize="words"
           maxLength={50}
           autoFocus
           returnKeyType="next"
         />
-        <Text style={styles.label}>Achternaam</Text>
-        <TextInput
-          style={styles.input}
+        <TextField
+          label="Achternaam"
           value={lastName}
           onChangeText={setLastName}
-          placeholder="Achternaam"
-          placeholderTextColor={colors.textMuted}
           autoComplete="family-name"
           textContentType="familyName"
+          autoCapitalize="words"
           maxLength={50}
           returnKeyType="done"
           onSubmitEditing={save}
         />
-        {error && <Text style={styles.error}>{error}</Text>}
+        {error && <FieldMessage text={error} />}
       </View>
       <View style={styles.footer}>
         <PrimaryButton label="Opslaan" onPress={save} loading={saving} />
@@ -76,17 +73,7 @@ export default function NameScreen() {
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: colors.background },
-  container: { flex: 1, padding: 20, gap: 8 },
-  label: { fontSize: 13, fontWeight: '600', color: colors.textMuted, marginTop: 8 },
-  input: {
-    height: controlHeight,
-    borderRadius: radius,
-    backgroundColor: colors.inputBackground,
-    paddingHorizontal: 16,
-    fontSize: 16,
-    color: colors.text,
-  },
-  error: { color: colors.error, fontSize: 14, marginTop: 8 },
-  footer: { padding: 20, paddingBottom: 32 },
+  flex: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  container: { flex: 1, padding: layout.screenMargin, gap: space[4] },
+  footer: { padding: layout.screenMargin, paddingBottom: space[8] },
 });

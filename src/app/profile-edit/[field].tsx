@@ -13,7 +13,9 @@ import GoalsStep from '../../onboarding/steps/GoalsStep';
 import { updateProfile } from '../../profile/profileApi';
 import { useProfile } from '../../profile/ProfileProvider';
 import type { Profile, ProfileUpdate } from '../../profile/types';
-import { colors } from '../../theme';
+import { FieldMessage } from '../../components/TextField';
+import { Icon } from '../../design-system/Icon';
+import { colors, icon, layout, space, touch, typography } from '../../design-system/theme';
 
 type Field = 'gender' | 'age' | 'body' | 'goals';
 
@@ -74,9 +76,9 @@ function Editor({ field, profile }: { field: Field; profile: Profile }) {
           accessibilityRole="button"
           accessibilityLabel="Sluiten zonder opslaan"
           onPress={() => router.back()}
-          hitSlop={12}
+          hitSlop={(touch.ios - icon.size) / 2}
         >
-          <X size={26} color={colors.text} />
+          <Icon icon={X} color={colors.textPrimary} />
         </Pressable>
       </View>
 
@@ -110,7 +112,7 @@ function Editor({ field, profile }: { field: Field; profile: Profile }) {
       </ScrollView>
 
       <View style={styles.footer}>
-        {error && <Text style={styles.error}>{error}</Text>}
+        {error && <FieldMessage text={error} />}
         <PrimaryButton
           label="Opslaan"
           onPress={save}
@@ -118,13 +120,7 @@ function Editor({ field, profile }: { field: Field; profile: Profile }) {
           disabled={field === 'goals' && goals.length === 0}
         />
         {field === 'age' && (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setAgeUnspecified(true)}
-            hitSlop={8}
-          >
-            <Text style={styles.skip}>Liever niet zeggen</Text>
-          </Pressable>
+          <PrimaryButton label="Liever niet zeggen" variant="plain" onPress={() => setAgeUnspecified(true)} />
         )}
       </View>
     </SafeAreaView>
@@ -132,12 +128,10 @@ function Editor({ field, profile }: { field: Field; profile: Profile }) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.background },
-  topBar: { paddingHorizontal: 16, paddingTop: 8, alignItems: 'flex-start' },
-  content: { flexGrow: 1, padding: 24, paddingTop: 16 },
-  gap: { gap: 16 },
-  note: { textAlign: 'center', fontSize: 14, color: colors.textMuted },
-  footer: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 8, gap: 14 },
-  error: { color: colors.error, fontSize: 14, textAlign: 'center' },
-  skip: { textAlign: 'center', fontSize: 15, fontWeight: '600', color: colors.textMuted },
+  safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  topBar: { paddingHorizontal: layout.screenMargin, paddingTop: space[2], alignItems: 'flex-start' },
+  content: { flexGrow: 1, padding: layout.screenMargin, paddingTop: space[4] },
+  gap: { gap: space[4] },
+  note: { ...typography.body, textAlign: 'center', color: colors.textMuted },
+  footer: { paddingHorizontal: layout.screenMargin, paddingTop: space[3], paddingBottom: space[2], gap: space[2] },
 });

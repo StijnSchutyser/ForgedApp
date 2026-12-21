@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import RulerPicker from '../../components/RulerPicker';
-import { colors } from '../../theme';
+import { colors, space, typography } from '../../design-system/theme';
 import StepHeader from '../StepHeader';
 
 export const MIN_AGE = 13;
@@ -17,7 +17,7 @@ export default function AgeStep({ value, onChange }: Props) {
         subtitle="Je leeftijd helpt ons je hartslagzones en herstel in te schatten. Alleen jij ziet het."
       />
       <View style={styles.valueRow} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <Text style={styles.value}>{value}</Text>
+        <Text style={styles.value} maxFontSizeMultiplier={1.3}>{value}</Text>
         <Text style={styles.unit}>jaar</Text>
       </View>
       <RulerPicker
@@ -35,8 +35,8 @@ export default function AgeStep({ value, onChange }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 28 },
-  valueRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 6, marginTop: 24 },
-  value: { fontSize: 72, fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] },
-  unit: { fontSize: 18, color: colors.textMuted },
+  container: { gap: space[8] },
+  valueRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: space[1], marginTop: space[6] },
+  value: { ...typography.metric, color: colors.textPrimary },
+  unit: { ...typography.body, color: colors.textMuted },
 });

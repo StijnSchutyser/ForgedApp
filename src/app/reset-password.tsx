@@ -10,7 +10,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -18,7 +17,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../auth/AuthProvider';
 import { createSessionFromUrl, hasAuthResult, updatePassword } from '../auth/authActions';
 import PrimaryButton from '../components/PrimaryButton';
-import { colors, controlHeight, radius } from '../theme';
+import StatusHero from '../components/StatusHero';
+import TextField, { FieldMessage } from '../components/TextField';
+import { Icon } from '../design-system/Icon';
+import { colors, icon, layout, space, typography } from '../design-system/theme';
 
 const MIN_LENGTH = 6;
 
@@ -80,7 +82,7 @@ export default function ResetPasswordScreen() {
   if (status === 'checking') {
     return (
       <View style={[styles.safe, styles.center]}>
-        <ActivityIndicator color={colors.text} />
+        <ActivityIndicator color={colors.textPrimary} />
       </View>
     );
   }
@@ -90,21 +92,15 @@ export default function ResetPasswordScreen() {
     return (
       <SafeAreaView style={styles.safe}>
         <View style={styles.center}>
-          <View style={styles.iconCircle}>
-            {done ? (
-              <Check size={32} color={colors.onPrimary} />
-            ) : (
-              <Clock size={32} color={colors.onPrimary} />
-            )}
-          </View>
-          <Text style={[styles.title, styles.centerText]}>
-            {done ? 'Wachtwoord aangepast' : 'Deze link werkt niet meer'}
-          </Text>
-          <Text style={[styles.body, styles.centerText]}>
-            {done
-              ? 'Je nieuwe wachtwoord is bewaard en je bent ingelogd.'
-              : 'De link is verlopen of al gebruikt. Vraag een nieuwe link aan; die blijft een uur geldig.'}
-          </Text>
+          <StatusHero
+            icon={done ? Check : Clock}
+            title={done ? 'Wachtwoord aangepast' : 'Deze link werkt niet meer'}
+            body={
+              done
+                ? 'Je nieuwe wachtwoord is bewaard en je bent ingelogd.'
+                : 'De link is verlopen of al gebruikt. Vraag een nieuwe link aan; die blijft een uur geldig.'
+            }
+          />
         </View>
         <View style={styles.footer}>
           <PrimaryButton
@@ -112,9 +108,7 @@ export default function ResetPasswordScreen() {
             onPress={() => router.replace(done ? '/' : '/forgot-password')}
           />
           {!done && (
-            <Pressable accessibilityRole="button" onPress={() => router.replace('/')} hitSlop={8}>
-              <Text style={styles.link}>Terug naar inloggen</Text>
-            </Pressable>
+            <PrimaryButton label="Terug naar inloggen" variant="plain" onPress={() => router.replace('/')} />
           )}
         </View>
       </SafeAreaView>
@@ -132,36 +126,28 @@ export default function ResetPasswordScreen() {
             {session?.user.email ? `Voor ${session.user.email}. ` : ''}Minstens {MIN_LENGTH} tekens.
           </Text>
 
-          <View style={styles.inputRow}>
-            <TextInput
-              style={styles.inputFlex}
-              placeholder="Nieuw wachtwoord"
-              placeholderTextColor={colors.textMuted}
-              secureTextEntry={!showPassword}
-              autoComplete="new-password"
-              textContentType="newPassword"
-              value={password}
-              onChangeText={setPassword}
-              autoFocus
-              editable={!saving}
-            />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={showPassword ? 'Wachtwoord verbergen' : 'Wachtwoord tonen'}
-              onPress={() => setShowPassword((v) => !v)}
-              hitSlop={8}
-            >
-              {showPassword ? (
-                <EyeOff size={22} color={colors.textMuted} />
-              ) : (
-                <Eye size={22} color={colors.textMuted} />
-              )}
-            </Pressable>
-          </View>
-          <TextInput
-            style={styles.input}
-            placeholder="Herhaal nieuw wachtwoord"
-            placeholderTextColor={colors.textMuted}
+          <TextField
+            label="Nieuw wachtwoord"
+            secureTextEntry={!showPassword}
+            autoComplete="new-password"
+            textContentType="newPassword"
+            value={password}
+            onChangeText={setPassword}
+            autoFocus
+            editable={!saving}
+            trailing={
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={showPassword ? 'Wachtwoord verbergen' : 'Wachtwoord tonen'}
+                onPress={() => setShowPassword((v) => !v)}
+                hitSlop={space[3]}
+              >
+                <Icon icon={showPassword ? EyeOff : Eye} size={icon.sizeInline} color={colors.textMuted} />
+              </Pressable>
+            }
+          />
+          <TextField
+            label="Herhaal nieuw wachtwoord"
             secureTextEntry={!showPassword}
             autoComplete="new-password"
             textContentType="newPassword"
@@ -171,7 +157,7 @@ export default function ResetPasswordScreen() {
             returnKeyType="done"
             editable={!saving}
           />
-          {error && <Text style={styles.error}>{error}</Text>}
+          {error && <FieldMessage text={error} />}
         </ScrollView>
         <View style={styles.footer}>
           <PrimaryButton label="Wachtwoord opslaan" onPress={save} loading={saving} />
@@ -182,41 +168,11 @@ export default function ResetPasswordScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.background },
+  safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
   flex: { flex: 1 },
-  content: { padding: 24, paddingTop: 48, gap: 12 },
-  center: { flex: 1, padding: 24, alignItems: 'center', justifyContent: 'center', gap: 12 },
-  centerText: { textAlign: 'center' },
-  iconCircle: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 8,
-  },
-  title: { fontSize: 28, fontWeight: '800', color: colors.text, letterSpacing: -0.5 },
-  body: { fontSize: 15, lineHeight: 21, color: colors.textMuted, marginBottom: 8 },
-  inputRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    height: controlHeight,
-    borderRadius: radius,
-    backgroundColor: colors.inputBackground,
-    paddingHorizontal: 16,
-    gap: 8,
-  },
-  inputFlex: { flex: 1, height: '100%', fontSize: 16, color: colors.text },
-  input: {
-    height: controlHeight,
-    borderRadius: radius,
-    backgroundColor: colors.inputBackground,
-    paddingHorizontal: 16,
-    fontSize: 16,
-    color: colors.text,
-  },
-  error: { color: colors.error, fontSize: 14 },
-  footer: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 8, gap: 14 },
-  link: { textAlign: 'center', fontSize: 15, fontWeight: '600', color: colors.textMuted },
+  content: { padding: layout.screenMargin, paddingTop: space[12], gap: space[4] },
+  center: { flex: 1, padding: layout.screenMargin, justifyContent: 'center' },
+  title: { ...typography.display, color: colors.textPrimary },
+  body: { ...typography.body, color: colors.textSecondary },
+  footer: { paddingHorizontal: layout.screenMargin, paddingTop: space[3], paddingBottom: space[2], gap: space[2] },
 });

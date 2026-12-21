@@ -1,64 +1,98 @@
-import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from 'expo-glass-effect';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text } from 'react-native';
 
-import { colors, controlHeight } from '../theme';
+import { colors, radius, space, touch, typography } from '../design-system/theme';
+
+/** Large button height from the Button spec: 50pt on iOS, 56dp on Android (Material 3 large). */
+export const LARGE_HEIGHT = Platform.OS === 'ios' ? 50 : 56;
+
+type Variant = 'primary' | 'secondary' | 'plain' | 'destructive';
 
 type Props = {
   label: string;
   onPress: () => void;
   disabled?: boolean;
   loading?: boolean;
+  /**
+   * primary: the one amber action of a screen (max one per screen).
+   * secondary: a second action. plain: a light text action. destructive: delete or stop.
+   */
+  variant?: Variant;
 };
 
-// Checked once: Liquid Glass needs iOS 26 or later. Elsewhere the button is a plain black pill.
-const useGlass = isLiquidGlassAvailable() && isGlassEffectAPIAvailable();
+const ios = Platform.OS === 'ios';
+
+/** Text colour per variant (Button guidelines in DESIGN.md). */
+const textColor: Record<Variant, string> = {
+  primary: colors.onBrand,
+  secondary: colors.brandPrimary,
+  plain: colors.brandPrimary,
+  destructive: colors.danger,
+};
 
 /**
- * The main action of a screen (Volgende, Opslaan, ...): a black pill.
- * On iOS 26 it is tinted Liquid Glass that reacts to touch, like the main buttons in Apple's apps.
+ * The button from the Forged design system, in each platform's own shape:
+ * iOS a rounded rectangle with a 17pt semibold label, Android a fully round pill (Material 3).
  */
-export default function PrimaryButton({ label, onPress, disabled = false, loading = false }: Props) {
+export default function PrimaryButton({
+  label,
+  onPress,
+  disabled = false,
+  loading = false,
+  variant = 'primary',
+}: Props) {
   const inactive = disabled || loading;
+  const color = disabled ? colors.disabledContent : textColor[variant];
 
-  const content = (
+  return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled: inactive, busy: loading }}
       onPress={onPress}
       disabled={inactive}
-      style={({ pressed }) => [styles.pressable, !useGlass && pressed && styles.pressed]}
+      android_ripple={{ color: colors.disabledFill }}
+      style={({ pressed }) => [
+        styles.base,
+        styles[variant],
+        pressed && pressedStyle[variant],
+        disabled && (variant === 'plain' || (!ios && variant === 'destructive') ? null : styles.disabled),
+      ]}
     >
       {loading ? (
-        <ActivityIndicator color={colors.onPrimary} />
+        <ActivityIndicator color={color} />
       ) : (
-        <Text style={styles.text}>{label}</Text>
+        <Text style={[styles.label, { color }]}>{label}</Text>
       )}
     </Pressable>
   );
-
-  if (useGlass) {
-    // Apple advises against lowering the opacity of glass, so "disabled" uses a grey tint instead.
-    return (
-      <GlassView
-        style={styles.shape}
-        glassEffectStyle="regular"
-        tintColor={inactive && !loading ? colors.disabled : colors.primary}
-        isInteractive={!inactive}
-      >
-        {content}
-      </GlassView>
-    );
-  }
-
-  return <View style={[styles.shape, styles.solid, inactive && styles.dimmed]}>{content}</View>;
 }
 
 const styles = StyleSheet.create({
-  shape: { height: controlHeight, borderRadius: controlHeight / 2, overflow: 'hidden' },
-  solid: { backgroundColor: colors.primary },
-  dimmed: { opacity: 0.4 },
-  pressable: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
-  pressed: { opacity: 0.7 },
-  text: { color: colors.onPrimary, fontSize: 17, fontWeight: '600' },
+  base: {
+    height: LARGE_HEIGHT,
+    minHeight: ios ? touch.ios : touch.android,
+    borderRadius: ios ? radius.md : radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: space[6],
+    overflow: 'hidden',
+  },
+  label: ios ? typography.headline : typography.labelLg,
+  primary: { backgroundColor: colors.brandPrimary },
+  // iOS: the "gray" button style. Android: an outlined button.
+  secondary: ios
+    ? { backgroundColor: colors.surfaceRaised }
+    : { borderWidth: 1, borderColor: colors.borderControl },
+  plain: {},
+  // iOS: red text on a raised surface. Android: a text button in danger.
+  destructive: ios ? { backgroundColor: colors.surfaceRaised } : {},
+  disabled: { backgroundColor: colors.disabledFill, borderColor: colors.disabledFill },
+});
+
+/** Pressed state: amber gets darker on both platforms; Android adds the system ripple. */
+const pressedStyle = StyleSheet.create({
+  primary: { backgroundColor: colors.brandPressed },
+  secondary: ios ? { opacity: 0.7 } : { backgroundColor: colors.surfaceRaised },
+  plain: ios ? { opacity: 0.5 } : { backgroundColor: colors.surfaceRaised },
+  destructive: ios ? { opacity: 0.7 } : { backgroundColor: colors.surfaceRaised },
 });

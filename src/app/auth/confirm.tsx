@@ -8,7 +8,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../auth/AuthProvider';
 import { createSessionFromUrl, hasAuthResult } from '../../auth/authActions';
 import PrimaryButton from '../../components/PrimaryButton';
-import { colors } from '../../theme';
+import StatusHero from '../../components/StatusHero';
+import { colors, layout, space, typography } from '../../design-system/theme';
 
 /**
  * Opened from the link in the "confirm your email" mail. The link confirms the
@@ -47,7 +48,7 @@ export default function ConfirmEmailScreen() {
   if (!failed) {
     return (
       <View style={[styles.safe, styles.center]}>
-        <ActivityIndicator color={colors.text} />
+        <ActivityIndicator color={colors.textPrimary} />
         <Text style={styles.body}>Je e-mailadres wordt bevestigd…</Text>
       </View>
     );
@@ -56,14 +57,11 @@ export default function ConfirmEmailScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.center}>
-        <View style={styles.iconCircle}>
-          <Clock size={32} color={colors.onPrimary} />
-        </View>
-        <Text style={styles.title}>Deze link werkt niet meer</Text>
-        <Text style={styles.body}>
-          De link is verlopen of al gebruikt. Misschien is je e-mailadres al bevestigd: probeer dan
-          gewoon in te loggen.
-        </Text>
+        <StatusHero
+          icon={Clock}
+          title="Deze link werkt niet meer"
+          body="De link is verlopen of al gebruikt. Misschien is je e-mailadres al bevestigd: probeer dan gewoon in te loggen."
+        />
       </View>
       <View style={styles.footer}>
         <PrimaryButton label="Naar inloggen" onPress={() => router.replace('/')} />
@@ -73,18 +71,8 @@ export default function ConfirmEmailScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.background },
-  center: { flex: 1, padding: 24, alignItems: 'center', justifyContent: 'center', gap: 12 },
-  iconCircle: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 8,
-  },
-  title: { fontSize: 28, fontWeight: '800', color: colors.text, letterSpacing: -0.5, textAlign: 'center' },
-  body: { fontSize: 15, lineHeight: 21, color: colors.textMuted, textAlign: 'center' },
-  footer: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 8 },
+  safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  center: { flex: 1, padding: layout.screenMargin, alignItems: 'center', justifyContent: 'center', gap: space[3] },
+  body: { ...typography.body, color: colors.textSecondary, textAlign: 'center' },
+  footer: { paddingHorizontal: layout.screenMargin, paddingTop: space[3], paddingBottom: space[2] },
 });

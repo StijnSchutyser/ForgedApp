@@ -13,7 +13,7 @@ import {
   weightText,
 } from '../../../profile/format';
 import { useProfile } from '../../../profile/ProfileProvider';
-import { colors } from '../../../theme';
+import { colors, layout, space, typography } from '../../../design-system/theme';
 
 /** Profile tab: who you are and the answers from the onboarding, each editable. */
 export default function ProfileScreen() {
@@ -28,7 +28,11 @@ export default function ProfileScreen() {
     router.push({ pathname: '/profile-edit/[field]', params: { field } });
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.container}
+      contentInsetAdjustmentBehavior="automatic"
+    >
       <View style={styles.header}>
         <Avatar uri={profile.avatar_url} name={name} size={88} />
         <Text style={styles.name}>{name}</Text>
@@ -50,9 +54,9 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { backgroundColor: colors.background },
-  container: { padding: 20, gap: 24 },
-  header: { alignItems: 'center', gap: 6, paddingVertical: 8 },
-  name: { fontSize: 22, fontWeight: '800', color: colors.text, marginTop: 8 },
-  email: { fontSize: 14, color: colors.textMuted },
+  screen: { backgroundColor: colors.surfaceCanvas },
+  container: { padding: layout.screenMargin, gap: layout.sectionGap },
+  header: { alignItems: 'center', gap: space[1], paddingVertical: space[2] },
+  name: { ...typography.title, color: colors.textPrimary, marginTop: space[2] },
+  email: { ...typography.body, color: colors.textMuted },
 });

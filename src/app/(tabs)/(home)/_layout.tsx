@@ -1,23 +1,16 @@
 import { Stack } from 'expo-router';
 
-import { colors } from '../../../theme';
+import { mainScreenOptions, stackScreenOptions } from '../../../design-system/navigation';
 
 /**
- * Native tabs have no header of their own, so the Home tab gets a native Stack
- * (like the Profile tab). The (home) folder name is not part of the URL: Home stays "/".
+ * Native tabs have no header of their own, so the Home tab gets a native Stack.
+ * Main screen: on iOS a large title that collapses while scrolling.
+ * The (home) folder name is not part of the URL: Home stays "/".
  */
 export default function HomeLayout() {
   return (
-    <Stack
-      screenOptions={{
-        headerStyle: { backgroundColor: colors.background },
-        headerShadowVisible: false,
-        headerTintColor: colors.text,
-        headerTitleStyle: { fontWeight: '700' },
-        contentStyle: { backgroundColor: colors.background },
-      }}
-    >
-      <Stack.Screen name="index" options={{ title: 'Home' }} />
+    <Stack screenOptions={stackScreenOptions}>
+      <Stack.Screen name="index" options={{ title: 'Home', ...mainScreenOptions }} />
     </Stack>
   );
 }

@@ -4,7 +4,7 @@ import OptionCard from '../../components/OptionCard';
 import RulerPicker from '../../components/RulerPicker';
 import SegmentedControl from '../../components/SegmentedControl';
 import type { UnitSystem } from '../../profile/types';
-import { colors } from '../../theme';
+import { colors, space, typography } from '../../design-system/theme';
 import StepHeader from '../StepHeader';
 import {
   cmToInches,
@@ -52,7 +52,7 @@ export default function BodyStep(props: Props) {
       <View style={styles.section}>
         <Text style={styles.sectionLabel}>LENGTE</Text>
         <View style={styles.valueRow} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Text style={styles.value}>{heightText}</Text>
+          <Text style={styles.value} maxFontSizeMultiplier={1.3}>{heightText}</Text>
           {metric && <Text style={styles.unit}>cm</Text>}
         </View>
         {/* The key remounts the ruler when switching units, so it starts at the right spot. */}
@@ -87,7 +87,7 @@ export default function BodyStep(props: Props) {
       <View style={styles.section}>
         <Text style={styles.sectionLabel}>GEWICHT</Text>
         <View style={styles.valueRow} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Text style={[styles.value, weightUnknown && styles.valueMuted]}>
+          <Text style={[styles.value, weightUnknown && styles.valueMuted]} maxFontSizeMultiplier={1.3}>
             {weightUnknown ? '–' : weightText}
           </Text>
           {!weightUnknown && <Text style={styles.unit}>{metric ? 'kg' : 'lb'}</Text>}
@@ -132,17 +132,11 @@ export default function BodyStep(props: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 24 },
-  section: { gap: 8 },
-  sectionLabel: {
-    textAlign: 'center',
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 1.5,
-    color: colors.textMuted,
-  },
-  valueRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 6 },
-  value: { fontSize: 56, fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] },
-  valueMuted: { color: colors.border },
-  unit: { fontSize: 16, color: colors.textMuted },
+  container: { gap: space[6] },
+  section: { gap: space[2] },
+  sectionLabel: { ...typography.label, textAlign: 'center', color: colors.textMuted },
+  valueRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: space[1] },
+  value: { ...typography.metric, color: colors.textPrimary },
+  valueMuted: { color: colors.disabledContent },
+  unit: { ...typography.body, color: colors.textMuted },
 });

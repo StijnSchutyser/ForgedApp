@@ -2,21 +2,12 @@ import { router, Stack } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
 
 import HeaderIconButton from '../../components/HeaderIconButton';
-import { colors } from '../../theme';
+import { stackScreenOptions } from '../../design-system/navigation';
 
 /** Settings screens get a normal header with a back button. Swiping back keeps working. */
 export default function SettingsLayout() {
   return (
-    <Stack
-      screenOptions={{
-        headerStyle: { backgroundColor: colors.background },
-        headerShadowVisible: false,
-        headerTintColor: colors.text,
-        headerTitleStyle: { fontWeight: '700' },
-        headerBackButtonDisplayMode: 'minimal',
-        contentStyle: { backgroundColor: colors.background },
-      }}
-    >
+    <Stack screenOptions={stackScreenOptions}>
       <Stack.Screen
         name="index"
         options={{

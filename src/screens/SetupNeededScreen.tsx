@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors } from '../theme';
+import { colors, layout, space, typography } from '../design-system/theme';
 
 // Shown during development when .env.local is still missing the Supabase values.
 export default function SetupNeededScreen() {
@@ -19,8 +19,8 @@ export default function SetupNeededScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.background },
-  container: { flex: 1, justifyContent: 'center', padding: 24, gap: 12 },
-  title: { fontSize: 22, fontWeight: '700', color: colors.text },
-  body: { fontSize: 16, lineHeight: 22, color: colors.textMuted },
+  safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  container: { flex: 1, justifyContent: 'center', padding: layout.screenMargin, gap: space[3] },
+  title: { ...typography.title, color: colors.textPrimary },
+  body: { ...typography.body, color: colors.textSecondary },
 });

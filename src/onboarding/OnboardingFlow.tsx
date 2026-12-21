@@ -5,7 +5,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
   type ScrollViewInstance,
 } from 'react-native';
@@ -15,7 +14,9 @@ import { useAuth } from '../auth/AuthProvider';
 import PrimaryButton from '../components/PrimaryButton';
 import { saveOnboarding } from '../profile/profileApi';
 import type { GoalKey, UnitSystem } from '../profile/types';
-import { colors } from '../theme';
+import { FieldMessage } from '../components/TextField';
+import { Icon } from '../design-system/Icon';
+import { colors, layout, radius, space, touch } from '../design-system/theme';
 import AgeStep from './steps/AgeStep';
 import BodyStep from './steps/BodyStep';
 import GenderStep, { type GenderChoice } from './steps/GenderStep';
@@ -111,7 +112,7 @@ export default function OnboardingFlow({ onFinished }: Props) {
           importantForAccessibility={step === 0 ? 'no-hide-descendants' : 'auto'}
           style={[styles.backButton, step === 0 && styles.hidden]}
         >
-          <ChevronLeft size={24} color={colors.text} />
+          <Icon icon={ChevronLeft} color={colors.textPrimary} />
         </Pressable>
         <View
           style={styles.progress}
@@ -163,7 +164,7 @@ export default function OnboardingFlow({ onFinished }: Props) {
       </ScrollView>
 
       <View style={styles.footer}>
-        {error && <Text style={styles.error}>{error}</Text>}
+        {error && <FieldMessage text={error} />}
         <PrimaryButton
           label={isLast ? 'Afronden' : 'Volgende'}
           onPress={() => {
@@ -175,16 +176,14 @@ export default function OnboardingFlow({ onFinished }: Props) {
           loading={saving}
         />
         {step === 1 && (
-          <Pressable
-            accessibilityRole="button"
+          <PrimaryButton
+            label="Liever niet zeggen"
+            variant="plain"
             onPress={() => {
               setAgeSkipped(true);
               goTo(step + 1);
             }}
-            hitSlop={8}
-          >
-            <Text style={styles.skip}>Liever niet zeggen</Text>
-          </Pressable>
+          />
         )}
       </View>
     </SafeAreaView>
@@ -192,15 +191,13 @@ export default function OnboardingFlow({ onFinished }: Props) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.background },
-  topBar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingTop: 8, gap: 8 },
-  backButton: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
+  safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  topBar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space[2], paddingTop: space[2], gap: space[2] },
+  backButton: { width: touch.ios, height: touch.ios, alignItems: 'center', justifyContent: 'center' },
   hidden: { opacity: 0 },
-  progress: { flex: 1, flexDirection: 'row', gap: 6 },
-  progressSegment: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.border },
-  progressSegmentDone: { backgroundColor: colors.primary },
-  content: { flexGrow: 1, padding: 24, paddingTop: 40 },
-  footer: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 8, gap: 14 },
-  error: { color: colors.error, fontSize: 14, textAlign: 'center' },
-  skip: { textAlign: 'center', fontSize: 15, fontWeight: '600', color: colors.textMuted },
+  progress: { flex: 1, flexDirection: 'row', gap: space[1] },
+  progressSegment: { flex: 1, height: space[1], borderRadius: radius.pill, backgroundColor: colors.surfaceRaised },
+  progressSegmentDone: { backgroundColor: colors.brandPrimary },
+  content: { flexGrow: 1, padding: layout.screenMargin, paddingTop: space[8] },
+  footer: { paddingHorizontal: layout.screenMargin, paddingTop: space[3], paddingBottom: space[2], gap: space[2] },
 });

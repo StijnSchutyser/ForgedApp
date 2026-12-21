@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors } from '../theme';
+import { colors, space, typography } from '../design-system/theme';
 
 /** Title and explanation at the top of every onboarding step. */
 export default function StepHeader({ title, subtitle }: { title: string; subtitle: string }) {
@@ -15,7 +15,7 @@ export default function StepHeader({ title, subtitle }: { title: string; subtitl
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 8 },
-  title: { fontSize: 28, fontWeight: '800', color: colors.text, letterSpacing: -0.5 },
-  subtitle: { fontSize: 15, lineHeight: 21, color: colors.textMuted },
+  container: { gap: space[2] },
+  title: { ...typography.display, color: colors.textPrimary },
+  subtitle: { ...typography.body, color: colors.textSecondary },
 });

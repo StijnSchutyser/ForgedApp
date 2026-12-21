@@ -1,5 +1,8 @@
-import { Stack } from 'expo-router';
+import { useFonts } from 'expo-font';
+import { Stack, ThemeProvider } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -11,7 +14,12 @@ import { ProfileProvider, useProfile } from '../profile/ProfileProvider';
 import SetupNeededScreen from '../screens/SetupNeededScreen';
 import { AppLockProvider, useAppLock } from '../security/AppLockProvider';
 import LockScreen from '../security/LockScreen';
-import { colors } from '../theme';
+import { fonts } from '../design-system/fonts';
+import { navigationTheme, stackScreenOptions } from '../design-system/navigation';
+import { colors, layout, space, typography } from '../design-system/theme';
+
+// Keep the splash screen until Inter is loaded, so text never jumps to another font.
+SplashScreen.preventAutoHideAsync();
 
 /**
  * Decides which part of the app is reachable:
@@ -29,19 +37,12 @@ function RootNavigator() {
 
   return (
     <>
-      <Stack screenOptions={{ headerShown: false }}>
+      <Stack screenOptions={{ ...stackScreenOptions, headerShown: false }}>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="login" />
           <Stack.Screen
             name="forgot-password"
-            options={{
-              headerShown: true,
-              title: '',
-              headerShadowVisible: false,
-              headerTintColor: colors.text,
-              headerStyle: { backgroundColor: colors.background },
-              headerBackButtonDisplayMode: 'minimal',
-            }}
+            options={{ headerShown: true, title: '' }}
           />
         </Stack.Protected>
         <Stack.Protected guard={signedIn && !onboarded}>
@@ -75,7 +76,7 @@ function RootNavigator() {
       )}
       {busy && (
         <View style={styles.overlay}>
-          <ActivityIndicator color={colors.text} />
+          <ActivityIndicator color={colors.textPrimary} />
         </View>
       )}
       {locked && <LockScreen />}
@@ -84,19 +85,32 @@ function RootNavigator() {
 }
 
 export default function RootLayout() {
-  if (!isSupabaseConfigured) return <SetupNeededScreen />;
+  const [fontsLoaded, fontError] = useFonts(fonts);
+  const ready = fontsLoaded || !!fontError;
+
+  useEffect(() => {
+    if (ready) SplashScreen.hideAsync();
+  }, [ready]);
+
+  if (!ready) return null;
 
   return (
-    <SafeAreaProvider>
-      <AuthProvider>
-        <ProfileProvider>
-          <AppLockProvider>
-            <RootNavigator />
-            <StatusBar style="dark" />
-          </AppLockProvider>
-        </ProfileProvider>
-      </AuthProvider>
-    </SafeAreaProvider>
+    <ThemeProvider value={navigationTheme}>
+      <SafeAreaProvider>
+        {isSupabaseConfigured ? (
+          <AuthProvider>
+            <ProfileProvider>
+              <AppLockProvider>
+                <RootNavigator />
+              </AppLockProvider>
+            </ProfileProvider>
+          </AuthProvider>
+        ) : (
+          <SetupNeededScreen />
+        )}
+        <StatusBar style="light" />
+      </SafeAreaProvider>
+    </ThemeProvider>
   );
 }
 
@@ -105,10 +119,10 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.background,
+    backgroundColor: colors.surfaceCanvas,
   },
-  padded: { padding: 24, gap: 12, alignItems: 'stretch' },
-  errorTitle: { fontSize: 20, fontWeight: '700', color: colors.text, textAlign: 'center' },
-  errorBody: { fontSize: 14, color: colors.textMuted, textAlign: 'center', marginBottom: 12 },
-  link: { textAlign: 'center', fontSize: 15, fontWeight: '600', color: colors.textMuted, padding: 8 },
+  padded: { padding: layout.screenMargin, gap: space[3], alignItems: 'stretch' },
+  errorTitle: { ...typography.title, color: colors.textPrimary, textAlign: 'center' },
+  errorBody: { ...typography.body, color: colors.textSecondary, textAlign: 'center', marginBottom: space[3] },
+  link: { ...typography.headline, textAlign: 'center', color: colors.brandPrimary, padding: space[3] },
 });

@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import OptionCard from '../../components/OptionCard';
 import type { Gender } from '../../profile/types';
+import { space } from '../../design-system/theme';
 import StepHeader from '../StepHeader';
 
 /** 'unspecified' = "liever niet zeggen"; undefined = nothing chosen yet. */
@@ -42,6 +43,6 @@ export default function GenderStep({ value, onChange }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 28 },
-  options: { gap: 12 },
+  container: { gap: space[8] },
+  options: { gap: space[3] },
 });

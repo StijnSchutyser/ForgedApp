@@ -1,11 +1,12 @@
 import { Lock } from 'lucide-react-native';
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { signOut } from '../auth/authActions';
 import PrimaryButton from '../components/PrimaryButton';
-import { colors } from '../theme';
+import StatusHero from '../components/StatusHero';
+import { colors, layout, space } from '../design-system/theme';
 import { useAppLock } from './AppLockProvider';
 
 /** Covers the whole app until the user unlocks with Face ID / Touch ID. */
@@ -21,36 +22,18 @@ export default function LockScreen() {
   return (
     <SafeAreaView style={styles.overlay}>
       <View style={styles.center}>
-        <View style={styles.iconCircle}>
-          <Lock size={32} color={colors.onPrimary} />
-        </View>
-        <Text style={styles.title}>Forged is vergrendeld</Text>
-        <Text style={styles.body}>Ontgrendel met {label} om verder te gaan.</Text>
+        <StatusHero icon={Lock} title="Forged is vergrendeld" body={`Ontgrendel met ${label} om verder te gaan.`} />
       </View>
       <View style={styles.footer}>
         <PrimaryButton label={`Ontgrendelen met ${label}`} onPress={unlock} />
-        <Pressable accessibilityRole="button" onPress={() => signOut()} hitSlop={8}>
-          <Text style={styles.link}>Uitloggen</Text>
-        </Pressable>
+        <PrimaryButton label="Uitloggen" variant="plain" onPress={() => signOut()} />
       </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: { ...StyleSheet.absoluteFill, backgroundColor: colors.background, padding: 24 },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
-  iconCircle: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 8,
-  },
-  title: { fontSize: 22, fontWeight: '800', color: colors.text },
-  body: { fontSize: 15, color: colors.textMuted, textAlign: 'center' },
-  footer: { gap: 16 },
-  link: { textAlign: 'center', fontSize: 15, fontWeight: '600', color: colors.textMuted },
+  overlay: { ...StyleSheet.absoluteFill, backgroundColor: colors.surfaceCanvas, padding: layout.screenMargin },
+  center: { flex: 1, justifyContent: 'center' },
+  footer: { gap: space[2] },
 });
