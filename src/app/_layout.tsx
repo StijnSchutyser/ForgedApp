@@ -51,6 +51,7 @@ function RootNavigator() {
         <Stack.Protected guard={signedIn && onboarded}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="settings" />
+          <Stack.Screen name="notifications" options={{ headerShown: true, title: 'Meldingen' }} />
           <Stack.Screen name="profile-edit/[field]" options={{ presentation: 'modal' }} />
         </Stack.Protected>
         {/*

@@ -1,44 +1,69 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { Bell } from 'lucide-react-native';
+import { useState } from 'react';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import { useAuth } from '../../../auth/AuthProvider';
+import GlassIconButton from '../../../components/GlassIconButton';
 import ScreenScroll from '../../../components/ScreenScroll';
+import { colors, space, typography } from '../../../design-system/theme';
+import { greetingFor, randomLine } from '../../../home/greeting';
+import NextWorkoutCard from '../../../home/NextWorkoutCard';
+import WeekCard, { type PlannedWorkout } from '../../../home/WeekCard';
 import { useProfile } from '../../../profile/ProfileProvider';
-import { colors, radius, space, typography } from '../../../design-system/theme';
 
-/** Home tab. For now a wireframe with placeholders for the workout features. */
+/** No workouts are logged yet, so the week is still empty. */
+const EMPTY_WEEK = [false, false, false, false, false, false, false];
+/** No schedules exist yet. Later this comes from the schedule the user makes or follows. */
+const NO_PLANNED_WORKOUTS: PlannedWorkout[] = [];
+
+/** Home tab: greeting, the next workout and this week. Pull down for a new line. */
 export default function HomeScreen() {
   const { session } = useAuth();
   const { profile } = useProfile();
   const firstName = profile?.first_name || session?.user.email?.split('@')[0] || 'sporter';
 
+  // Picked when the screen opens and again on every pull to refresh.
+  const [now, setNow] = useState(() => new Date());
+  const [line, setLine] = useState(() => randomLine());
+
+  function refresh() {
+    setNow(new Date());
+    setLine((previous) => randomLine(previous));
+  }
+
   return (
-    <ScreenScroll>
-      <View style={styles.intro}>
-        <Text style={styles.title}>Hallo, {firstName}</Text>
-        <Text style={styles.subtitle}>Klaar voor je volgende training?</Text>
+    <ScreenScroll onRefresh={refresh}>
+      <View style={styles.introRow}>
+        <View style={styles.intro}>
+          <Text style={styles.title} accessibilityRole="header">
+            {greetingFor(now)}, {firstName}
+          </Text>
+          <Text style={styles.subtitle}>{line}</Text>
+        </View>
+        {/* No notifications exist yet, so no red dot: pass badge when there are unread ones. */}
+        <GlassIconButton
+          icon={Bell}
+          accessibilityLabel="Meldingen"
+          onPress={() => router.push('/notifications')}
+        />
       </View>
 
-      {['Workout van vandaag', 'Deze week', 'Recente activiteit'].map((label) => (
-        <View key={label} style={styles.placeholder}>
-          <Text style={styles.placeholderTitle}>{label}</Text>
-          <Text style={styles.placeholderBody}>Komt hier binnenkort.</Text>
-        </View>
-      ))}
+      <NextWorkoutCard
+        onNewWorkout={() => router.push('/plans')}
+        onQuickStart={() =>
+          Alert.alert('Binnenkort', 'Een workout loggen komt in een volgende versie van Forged.')
+        }
+      />
+
+      <WeekCard trainedDays={EMPTY_WEEK} planned={NO_PLANNED_WORKOUTS} streakWeeks={0} today={now} />
     </ScreenScroll>
   );
 }
 
 const styles = StyleSheet.create({
-  intro: { gap: space[1], marginBottom: space[2] },
+  introRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space[3], marginBottom: space[2] },
+  intro: { flex: 1, gap: space[1] },
   title: { ...typography.title, color: colors.textPrimary },
   subtitle: { ...typography.body, color: colors.textSecondary },
-  placeholder: {
-    minHeight: 140,
-    borderRadius: radius.md,
-    backgroundColor: colors.surfaceCard,
-    padding: space[4],
-    justifyContent: 'space-between',
-  },
-  placeholderTitle: { ...typography.headline, color: colors.textPrimary },
-  placeholderBody: { ...typography.body, color: colors.textMuted },
 });

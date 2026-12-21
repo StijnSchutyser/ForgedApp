@@ -61,7 +61,15 @@ export default function PrimaryButton({
       {loading ? (
         <ActivityIndicator color={color} />
       ) : (
-        <Text style={[styles.label, { color }]}>{label}</Text>
+        <Text
+          style={[styles.label, { color }]}
+          numberOfLines={1}
+          // Side-by-side buttons are narrow: shrink a long label a little instead of cutting it.
+          adjustsFontSizeToFit
+          minimumFontScale={0.85}
+        >
+          {label}
+        </Text>
       )}
     </Pressable>
   );
@@ -74,7 +82,7 @@ const styles = StyleSheet.create({
     borderRadius: ios ? radius.md : radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: space[6],
+    paddingHorizontal: space[3],
     overflow: 'hidden',
   },
   label: ios ? typography.headline : typography.labelLg,
