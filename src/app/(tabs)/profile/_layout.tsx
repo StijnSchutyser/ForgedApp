@@ -2,9 +2,9 @@ import { router, Stack } from 'expo-router';
 import { Settings } from 'lucide-react-native';
 
 import HeaderIconButton from '../../../components/HeaderIconButton';
-import { mainScreenOptions, stackScreenOptions } from '../../../design-system/navigation';
+import { stackScreenOptions } from '../../../design-system/navigation';
 
-/** The Profile tab: a main screen with a large title on iOS and the settings button on the right. */
+/** The Profile tab: no title, only the settings button at the top right. */
 export default function ProfileLayout() {
   return (
     <Stack screenOptions={stackScreenOptions}>
@@ -12,7 +12,8 @@ export default function ProfileLayout() {
         name="index"
         options={{
           title: 'Profiel',
-          ...mainScreenOptions,
+          // No visible title (like the other tabs), but the bar stays for the settings button.
+          headerTitle: '',
           headerRight: () => (
             <HeaderIconButton
               icon={Settings}

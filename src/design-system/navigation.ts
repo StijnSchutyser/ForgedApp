@@ -27,12 +27,8 @@ export const stackScreenOptions = {
 };
 
 /**
- * Main screens (Home, Profiel). DESIGN.md asks for a large title that collapses on iOS, but in
- * Expo Go on iOS 26 the native large title inside the native tabs stays invisible (tested in
- * the simulator, also without any custom style). Until that is checked in a development build,
- * main screens use the regular native title, which does show.
- * To try the large title again: return { headerLargeTitleEnabled: true } for iOS and add
- * headerLargeTitleStyle: { fontFamily: typography.display.fontFamily, color: colors.textPrimary }
- * to stackScreenOptions.
+ * Main screens of the tabs (Home, Schema's, Voortgang): no top bar at all. The selected tab
+ * already says where you are, so a title only takes space. The screen itself keeps its content
+ * below the status bar (see ScreenScroll). The title text is still set, for screen readers.
  */
-export const mainScreenOptions = {};
+export const mainScreenOptions = { headerShown: false };
