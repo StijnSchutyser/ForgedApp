@@ -1,11 +1,20 @@
-import ComingSoon from '../../../components/ComingSoon';
+import { ClipboardList } from 'lucide-react-native';
+import { Alert } from 'react-native';
 
-/** Schema's tab. For now a placeholder until the feature is built. */
+import EmptyState from '../../../components/EmptyState';
+
+/** Schema's tab. Empty until schedules can be made. */
 export default function PlansScreen() {
   return (
-    <ComingSoon
-      title="Je schema's komen hier"
-      body="Hier maak je straks je eigen schema's of zie je de schema's van je personal trainer."
+    <EmptyState
+      safeTop
+      icon={ClipboardList}
+      title="Nog geen schema's"
+      body="Maak je eigen schema of kies er een om mee te starten. Je workouts verschijnen dan in je week."
+      action={{
+        label: 'Schema maken',
+        onPress: () => Alert.alert('Binnenkort', "Schema's maken komt in een volgende versie van Forged."),
+      }}
     />
   );
 }

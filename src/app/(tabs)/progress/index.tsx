@@ -1,11 +1,20 @@
-import ComingSoon from '../../../components/ComingSoon';
+import { ChartLine } from 'lucide-react-native';
+import { Alert } from 'react-native';
 
-/** Voortgang tab. For now a placeholder until the feature is built. */
+import EmptyState from '../../../components/EmptyState';
+
+/** Voortgang tab. Empty until workouts can be logged. */
 export default function ProgressScreen() {
   return (
-    <ComingSoon
-      title="Je voortgang komt hier"
-      body="Hier zie je straks je gewichten, volume en persoonlijke records door de tijd heen."
+    <EmptyState
+      safeTop
+      icon={ChartLine}
+      title="Nog geen voortgang"
+      body="Log je eerste workout, dan zie je hier je gewichten, volume en records groeien."
+      action={{
+        label: 'Eerste workout loggen',
+        onPress: () => Alert.alert('Binnenkort', 'Een workout loggen komt in een volgende versie van Forged.'),
+      }}
     />
   );
 }
