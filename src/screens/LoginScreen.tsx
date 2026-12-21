@@ -12,6 +12,7 @@ import {
   signInWithGoogle,
   signUpWithEmail,
 } from '../auth/authActions';
+import GoogleSignInButton from '../components/GoogleSignInButton';
 import PrimaryButton, { LARGE_HEIGHT } from '../components/PrimaryButton';
 import TextField, { FieldMessage } from '../components/TextField';
 import { Icon } from '../design-system/Icon';
@@ -168,9 +169,7 @@ export default function LoginScreen() {
           </View>
 
           <View style={styles.form}>
-            <PrimaryButton
-              variant="secondary"
-              label="Doorgaan met Google"
+            <GoogleSignInButton
               onPress={() => run('google', signInWithGoogle)}
               loading={busy === 'google'}
               disabled={disabled && busy !== 'google'}
