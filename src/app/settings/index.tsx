@@ -204,6 +204,7 @@ export default function SettingsScreen() {
           trailing={<Badge label="Binnenkort" />}
           disabled
         />
+        <ListRow label="Strava" trailing={<Badge label="Binnenkort" />} disabled />
       </ListSection>
 
       <ListSection>

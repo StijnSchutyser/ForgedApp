@@ -13,16 +13,18 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../auth/AuthProvider';
 import PrimaryButton from '../components/PrimaryButton';
 import { saveOnboarding } from '../profile/profileApi';
-import type { GoalKey, UnitSystem } from '../profile/types';
+import type { ExperienceLevel, GoalKey, UnitSystem } from '../profile/types';
 import { FieldMessage } from '../components/TextField';
 import { Icon } from '../design-system/Icon';
 import { colors, layout, radius, space, touch } from '../design-system/theme';
 import AgeStep from './steps/AgeStep';
 import BodyStep from './steps/BodyStep';
+import ConnectStep from './steps/ConnectStep';
+import ExperienceStep from './steps/ExperienceStep';
 import GenderStep, { type GenderChoice } from './steps/GenderStep';
 import GoalsStep from './steps/GoalsStep';
 
-const STEP_COUNT = 4;
+const STEP_COUNT = 6;
 
 // Starting points for the rulers, so users only have to nudge them.
 const DEFAULT_BODY = {
@@ -33,7 +35,7 @@ const DEFAULT_BODY = {
 
 type Props = { onFinished: () => Promise<void> };
 
-/** First-login questions: gender, age, height/weight and goals. Saved to Supabase at the end. */
+/** First-login questions: gender, age, height/weight, experience, goals and connected apps. Saved to Supabase at the end. */
 export default function OnboardingFlow({ onFinished }: Props) {
   const { session } = useAuth();
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -47,6 +49,7 @@ export default function OnboardingFlow({ onFinished }: Props) {
   const [weightKg, setWeightKg] = useState(DEFAULT_BODY.unspecified.weightKg);
   const [bodyTouched, setBodyTouched] = useState(false);
   const [weightUnknown, setWeightUnknown] = useState(false);
+  const [experience, setExperience] = useState<ExperienceLevel | null>(null);
   const [goals, setGoals] = useState<GoalKey[]>([]);
 
   const [saving, setSaving] = useState(false);
@@ -87,6 +90,7 @@ export default function OnboardingFlow({ onFinished }: Props) {
         heightCm,
         weightKg: weightUnknown ? null : weightKg,
         unitSystem,
+        experience,
         goals,
       });
       await onFinished();
@@ -97,7 +101,13 @@ export default function OnboardingFlow({ onFinished }: Props) {
   }
 
   const isLast = step === STEP_COUNT - 1;
-  const canContinue = (step === 0 && gender !== undefined) || step === 1 || step === 2 || (isLast && goals.length > 0);
+  const canContinue =
+    (step === 0 && gender !== undefined) ||
+    step === 1 ||
+    step === 2 ||
+    (step === 3 && experience !== null) ||
+    (step === 4 && goals.length > 0) ||
+    isLast; // connecting apps is optional
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
@@ -160,7 +170,9 @@ export default function OnboardingFlow({ onFinished }: Props) {
             onWeightUnknownChange={setWeightUnknown}
           />
         )}
-        {step === 3 && <GoalsStep value={goals} onChange={setGoals} />}
+        {step === 3 && <ExperienceStep value={experience} onChange={setExperience} />}
+        {step === 4 && <GoalsStep value={goals} onChange={setGoals} />}
+        {step === 5 && <ConnectStep />}
       </ScrollView>
 
       <View style={styles.footer}>

@@ -5,6 +5,8 @@ import {
   Footprints,
   Leaf,
   PersonStanding,
+  Sprout,
+  Trophy,
   type LucideIcon,
 } from 'lucide-react-native';
 
@@ -25,6 +27,8 @@ export type GoalKey =
   | 'improve_mobility'
   | 'stay_healthy';
 
+export type ExperienceLevel = 'beginner' | 'intermediate' | 'advanced';
+
 /** One row of the public.profiles table. */
 export type Profile = {
   id: string;
@@ -40,6 +44,8 @@ export type Profile = {
   last_name?: string | null;
   avatar_url?: string | null;
   language?: Language;
+  // Added by the training_experience migration; empty for profiles from before that question.
+  training_experience?: ExperienceLevel | null;
 };
 
 /** Fields the profile and settings screens may change. */
@@ -56,6 +62,7 @@ export type ProfileUpdate = Partial<
     | 'last_name'
     | 'avatar_url'
     | 'language'
+    | 'training_experience'
   >
 >;
 
@@ -66,8 +73,39 @@ export type OnboardingAnswers = {
   heightCm: number;
   weightKg: number | null;
   unitSystem: UnitSystem;
+  experience: ExperienceLevel | null;
   goals: GoalKey[];
 };
+
+export const EXPERIENCE_LEVELS: {
+  key: ExperienceLevel;
+  label: string;
+  years: string;
+  description: string;
+  icon: LucideIcon;
+}[] = [
+  {
+    key: 'beginner',
+    label: 'Beginner',
+    years: '0 tot 1 jaar ervaring',
+    description: 'Je begint net, of je traint af en toe: maximaal 1 keer per week.',
+    icon: Sprout,
+  },
+  {
+    key: 'intermediate',
+    label: 'Gemiddeld',
+    years: '1 tot 3 jaar ervaring',
+    description: 'Je traint 2 tot 3 keer per week.',
+    icon: Dumbbell,
+  },
+  {
+    key: 'advanced',
+    label: 'Gevorderd',
+    years: 'Meer dan 3 jaar ervaring',
+    description: 'Je traint consistent, 3 keer per week of meer.',
+    icon: Trophy,
+  },
+];
 
 export const GOALS: { key: GoalKey; label: string; icon: LucideIcon }[] = [
   { key: 'lose_weight', label: 'Gewicht verliezen', icon: Flame },

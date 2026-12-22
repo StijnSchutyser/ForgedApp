@@ -8,6 +8,7 @@ import { useAuth } from '../../auth/AuthProvider';
 import PrimaryButton from '../../components/PrimaryButton';
 import AgeStep from '../../onboarding/steps/AgeStep';
 import BodyStep from '../../onboarding/steps/BodyStep';
+import ExperienceStep from '../../onboarding/steps/ExperienceStep';
 import GenderStep, { type GenderChoice } from '../../onboarding/steps/GenderStep';
 import GoalsStep from '../../onboarding/steps/GoalsStep';
 import { updateProfile } from '../../profile/profileApi';
@@ -17,7 +18,7 @@ import { FieldMessage } from '../../components/TextField';
 import { Icon } from '../../design-system/Icon';
 import { colors, icon, layout, space, touch, typography } from '../../design-system/theme';
 
-type Field = 'gender' | 'age' | 'body' | 'goals';
+type Field = 'gender' | 'age' | 'body' | 'experience' | 'goals';
 
 /** Edit one onboarding answer from the profile, reusing the onboarding step screens. */
 export default function ProfileEditScreen() {
@@ -38,6 +39,7 @@ function Editor({ field, profile }: { field: Field; profile: Profile }) {
   const [heightCm, setHeightCm] = useState(profile.height_cm ?? 172);
   const [weightKg, setWeightKg] = useState(profile.weight_kg ?? 72);
   const [weightUnknown, setWeightUnknown] = useState(profile.weight_kg === null);
+  const [experience, setExperience] = useState(profile.training_experience ?? null);
   const [goals, setGoals] = useState(profile.goals);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -50,6 +52,8 @@ function Editor({ field, profile }: { field: Field; profile: Profile }) {
         return { age: ageUnspecified ? null : age };
       case 'body':
         return { unit_system: unitSystem, height_cm: heightCm, weight_kg: weightUnknown ? null : weightKg };
+      case 'experience':
+        return { training_experience: experience };
       case 'goals':
         return { goals };
     }
@@ -108,6 +112,7 @@ function Editor({ field, profile }: { field: Field; profile: Profile }) {
             onWeightUnknownChange={setWeightUnknown}
           />
         )}
+        {field === 'experience' && <ExperienceStep value={experience} onChange={setExperience} />}
         {field === 'goals' && <GoalsStep value={goals} onChange={setGoals} />}
       </ScrollView>
 
@@ -117,7 +122,7 @@ function Editor({ field, profile }: { field: Field; profile: Profile }) {
           label="Opslaan"
           onPress={save}
           loading={saving}
-          disabled={field === 'goals' && goals.length === 0}
+          disabled={(field === 'goals' && goals.length === 0) || (field === 'experience' && !experience)}
         />
         {field === 'age' && (
           <PrimaryButton label="Liever niet zeggen" variant="plain" onPress={() => setAgeUnspecified(true)} />

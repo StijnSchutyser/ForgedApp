@@ -25,6 +25,7 @@ export async function saveOnboarding(userId: string, answers: OnboardingAnswers)
     height_cm: answers.heightCm,
     weight_kg: answers.weightKg,
     unit_system: answers.unitSystem,
+    training_experience: answers.experience,
     goals: answers.goals,
     onboarding_completed_at: new Date().toISOString(),
   });

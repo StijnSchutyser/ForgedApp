@@ -7,6 +7,7 @@ import { ListRow, ListSection } from '../../../components/List';
 import {
   ageText,
   displayName,
+  experienceText,
   genderText,
   goalsText,
   heightText,
@@ -24,7 +25,7 @@ export default function ProfileScreen() {
 
   if (!profile) return null;
 
-  const edit = (field: 'gender' | 'age' | 'body' | 'goals') => () =>
+  const edit = (field: 'gender' | 'age' | 'body' | 'experience' | 'goals') => () =>
     router.push({ pathname: '/profile-edit/[field]', params: { field } });
 
   return (
@@ -44,6 +45,7 @@ export default function ProfileScreen() {
         <ListRow label="Leeftijd" value={ageText(profile)} onPress={edit('age')} />
         <ListRow label="Lengte" value={heightText(profile)} onPress={edit('body')} />
         <ListRow label="Gewicht" value={weightText(profile)} onPress={edit('body')} />
+        <ListRow label="Ervaring" value={experienceText(profile)} onPress={edit('experience')} />
       </ListSection>
 
       <ListSection title="Doelen">

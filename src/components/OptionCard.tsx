@@ -9,6 +9,10 @@ const ios = Platform.OS === 'ios';
 
 type Props = {
   label: string;
+  /** Key fact under the label, e.g. "1 tot 3 jaar ervaring". */
+  detail?: string;
+  /** Longer explanation that sets this option apart from the others. */
+  description?: string;
   /** A Lucide icon component, e.g. Flame. */
   icon?: LucideIcon;
   selected: boolean;
@@ -22,7 +26,7 @@ type Props = {
  * Marker per platform: iOS a circle that fills (like Reminders); Android a Material checkbox
  * or radio button. Selected state in amber.
  */
-export default function OptionCard({ label, icon: glyph, selected, onPress, kind = 'radio' }: Props) {
+export default function OptionCard({ label, detail, description, icon: glyph, selected, onPress, kind = 'radio' }: Props) {
   function press() {
     if (ios) Haptics.selectionAsync();
     onPress();
@@ -44,7 +48,11 @@ export default function OptionCard({ label, icon: glyph, selected, onPress, kind
           <Icon icon={glyph} size={icon.sizeInline} color={selected ? colors.onBrand : colors.textPrimary} />
         </View>
       )}
-      <Text style={styles.label}>{label}</Text>
+      <View style={styles.text}>
+        <Text style={styles.label}>{label}</Text>
+        {detail && <Text style={styles.detail}>{detail}</Text>}
+        {description && <Text style={styles.description}>{description}</Text>}
+      </View>
       <View style={[styles.marker, square && styles.markerSquare, selected && !androidRadio && styles.markerSelected, androidRadio && selected && styles.radioSelected]}>
         {selected && !androidRadio && <Icon icon={Check} size={icon.sizeSmall} color={colors.onBrand} />}
         {selected && androidRadio && <View style={styles.radioDot} />}
@@ -80,7 +88,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceRaised,
   },
   iconCircleSelected: { backgroundColor: colors.brandPrimary },
-  label: { ...typography.headline, flex: 1, color: colors.textPrimary },
+  text: { flex: 1, gap: space[1] },
+  label: { ...typography.headline, color: colors.textPrimary },
+  detail: { ...typography.label, color: colors.textPrimary },
+  description: { ...typography.body, color: colors.textSecondary },
   marker: {
     width: MARKER,
     height: MARKER,

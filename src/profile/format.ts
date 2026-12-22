@@ -1,5 +1,5 @@
 import { cmToInches, formatFeetInches, formatKg, kgToLb } from '../onboarding/units';
-import { GOALS, LANGUAGES, type Profile } from './types';
+import { EXPERIENCE_LEVELS, GOALS, LANGUAGES, type Profile } from './types';
 
 // Turns profile values into readable Dutch text for the profile and settings screens.
 
@@ -35,6 +35,10 @@ export function weightText(profile: Profile) {
   return profile.unit_system === 'imperial'
     ? `${kgToLb(profile.weight_kg)} lb`
     : `${formatKg(profile.weight_kg)} kg`;
+}
+
+export function experienceText(profile: Profile) {
+  return EXPERIENCE_LEVELS.find((l) => l.key === profile.training_experience)?.label ?? 'Niet opgegeven';
 }
 
 export function goalsText(profile: Profile) {
