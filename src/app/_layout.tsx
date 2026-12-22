@@ -69,6 +69,15 @@ function RootNavigator() {
           />
           <Stack.Screen name="plan/[id]" options={{ presentation: 'modal', headerShown: true, title: '' }} />
           <Stack.Screen name="exercises" options={{ presentation: 'modal', headerShown: true, title: '' }} />
+          <Stack.Screen
+            name="exercise-filter"
+            options={{
+              presentation: 'formSheet',
+              sheetAllowedDetents: 'fitToContents',
+              sheetGrabberVisible: true,
+              contentStyle: { backgroundColor: colors.surfaceCard },
+            }}
+          />
           <Stack.Screen name="profile-edit/[field]" options={{ presentation: 'modal' }} />
         </Stack.Protected>
         {/*

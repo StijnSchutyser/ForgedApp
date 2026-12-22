@@ -44,6 +44,8 @@ export function ListSection({
 type RowProps = {
   label: string;
   value?: string;
+  /** Second, quieter line under the label. */
+  detail?: string;
   /** Element on the left, e.g. an avatar. */
   leading?: ReactNode;
   /** Element on the right instead of the value, e.g. a switch or badge. */
@@ -65,6 +67,7 @@ type RowProps = {
 export function ListRow({
   label,
   value,
+  detail,
   leading,
   trailing,
   onPress,
@@ -74,12 +77,14 @@ export function ListRow({
   checked,
   accessibilityHint,
 }: RowProps) {
+  const spoken = [label, detail, value].filter(Boolean).join(', ');
   const content = (
     <>
       {leading}
-      <Text style={[styles.label, destructive && styles.destructive, disabled && styles.muted]}>
-        {label}
-      </Text>
+      <View style={styles.text}>
+        <Text style={[styles.label, destructive && styles.destructive, disabled && styles.muted]}>{label}</Text>
+        {detail && <Text style={styles.detail}>{detail}</Text>}
+      </View>
       {trailing ??
         (value !== undefined && (
           <Text style={styles.value} numberOfLines={2}>
@@ -95,7 +100,7 @@ export function ListRow({
 
   if (!onPress) {
     return (
-      <View style={styles.row} accessible={!trailingIsButton} accessibilityLabel={value ? `${label}, ${value}` : label}>
+      <View style={styles.row} accessible={!trailingIsButton} accessibilityLabel={spoken}>
         {content}
       </View>
     );
@@ -103,7 +108,7 @@ export function ListRow({
   return (
     <Pressable
       accessibilityRole={checked === undefined ? 'button' : 'checkbox'}
-      accessibilityLabel={value ? `${label}, ${value}` : label}
+      accessibilityLabel={spoken}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled, checked }}
       onPress={onPress}
@@ -154,7 +159,9 @@ const styles = StyleSheet.create({
     paddingVertical: space[3],
   },
   pressed: { backgroundColor: colors.surfaceRaised },
-  label: { ...rowTitle, flex: 1, color: colors.textPrimary },
+  text: { flex: 1 },
+  label: { ...rowTitle, color: colors.textPrimary },
+  detail: { ...typography.caption, color: colors.textMuted },
   value: {
     ...typography.body,
     flexShrink: 1,
