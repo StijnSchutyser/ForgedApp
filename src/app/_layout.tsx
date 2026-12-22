@@ -69,7 +69,7 @@ function RootNavigator() {
               contentStyle: { backgroundColor: colors.surfaceCard },
             }}
           />
-          <Stack.Screen name="plan/[id]" options={{ presentation: 'modal', headerShown: true, title: '' }} />
+          <Stack.Screen name="plan/[id]" options={{ headerShown: true, title: '' }} />
           <Stack.Screen name="exercises" options={{ presentation: 'modal', headerShown: true, title: '' }} />
           <Stack.Screen
             name="exercise-filter"

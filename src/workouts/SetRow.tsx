@@ -1,11 +1,13 @@
 import * as Haptics from 'expo-haptics';
 import { Check } from 'lucide-react-native';
-import { useRef, useState, type Ref } from 'react';
-import { Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputInstance } from 'react-native';
+import { useRef } from 'react';
+import { Platform, Pressable, StyleSheet, Text, View, type TextInputInstance } from 'react-native';
 
+import NumberField from '../components/NumberField';
 import { Icon } from '../design-system/Icon';
 import { colors, icon, radius, space, touch, typography } from '../design-system/theme';
 import type { LogType } from '../exercises/types';
+import { amountText, type ExerciseTarget } from '../plans/targets';
 import type { UnitSystem } from '../profile/types';
 import { completeSet, editSet, suggestion } from './draft';
 import { setText, unitLabel } from './format';
@@ -33,23 +35,25 @@ type Props = {
   number: number;
   set: DraftSet;
   previous: LoggedSet | undefined;
+  /** What the plan asks for. */
+  target?: ExerciseTarget;
   logType: LogType;
   units: UnitSystem;
   onChange: (set: DraftSet) => void;
 };
 
 /**
- * One set in the log: number, last time's result, weight, reps and a check. The fields show last
- * time's numbers in grey; ticking the set off without typing takes those over.
+ * One set in the log: number, last time's result, weight, reps and a check. The fields show the
+ * plan's or last time's numbers in grey; ticking the set off without typing takes those over.
  */
-export default function SetRow({ number, set, previous, logType, units, onChange }: Props) {
+export default function SetRow({ number, set, previous, target, logType, units, onChange }: Props) {
   const amountField = useRef<TextInputInstance>(null);
-  const hint = suggestion(previous, units);
+  const hint = suggestion(previous, units, target);
   const previousText = previous ? setText(previous, units) : '–';
 
   function toggle() {
     if (set.done) return onChange({ ...set, done: false });
-    const completed = completeSet(set, previous, units);
+    const completed = completeSet(set, previous, units, target);
     if (!completed) return amountField.current?.focus();
     if (ios) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     else Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Confirm);
@@ -82,7 +86,7 @@ export default function SetRow({ number, set, previous, logType, units, onChange
         style={styles.amount}
         label={`Set ${number}, ${amountLabel(logType).toLowerCase()}`}
         value={set.amount}
-        placeholder={hint.amount}
+        placeholder={hint.amount || amountText(target)}
         onChangeText={(amount) => onChange(editSet(set, { amount }, units))}
       />
       <Pressable
@@ -97,41 +101,6 @@ export default function SetRow({ number, set, previous, logType, units, onChange
         </View>
       </Pressable>
     </View>
-  );
-}
-
-type NumberFieldProps = {
-  ref?: Ref<TextInputInstance>;
-  style: object;
-  label: string;
-  value: string;
-  placeholder: string;
-  decimal?: boolean;
-  onChangeText: (text: string) => void;
-};
-
-function NumberField({ ref, style, label, value, placeholder, decimal = false, onChangeText }: NumberFieldProps) {
-  const [focused, setFocused] = useState(false);
-  return (
-    <TextInput
-      ref={ref}
-      style={[styles.field, style, focused && styles.fieldFocused]}
-      value={value}
-      onChangeText={(text) => onChangeText(text.replace(decimal ? /[^\d.,]/g : /\D/g, ''))}
-      placeholder={placeholder || '–'}
-      placeholderTextColor={colors.textMuted}
-      accessibilityLabel={label}
-      keyboardType={decimal ? 'decimal-pad' : 'number-pad'}
-      keyboardAppearance="dark"
-      selectionColor={colors.brandPrimary}
-      cursorColor={colors.brandPrimary}
-      selectTextOnFocus
-      // 999,75 kg and 9999 reps are more than enough.
-      maxLength={decimal ? 6 : 4}
-      maxFontSizeMultiplier={1.3}
-      onFocus={() => setFocused(true)}
-      onBlur={() => setFocused(false)}
-    />
   );
 }
 
@@ -157,22 +126,6 @@ const styles = StyleSheet.create({
   indexText: { ...typography.headline, fontVariant: ['tabular-nums'], color: colors.textSecondary },
   indexDone: { color: colors.brandPrimary },
   previousText: { ...typography.label, fontVariant: ['tabular-nums'], color: colors.textMuted },
-  field: {
-    ...typography.headline,
-    // A line height makes typed text sit too low in a single-line field on iOS.
-    lineHeight: undefined,
-    fontVariant: ['tabular-nums'],
-    height: ios ? touch.ios - space[1] : touch.android - space[1],
-    paddingVertical: 0,
-    paddingHorizontal: space[1],
-    textAlign: 'center',
-    color: colors.textPrimary,
-    backgroundColor: colors.surfaceRaised,
-    borderRadius: ios ? radius.sm : radius.xs,
-    borderWidth: 2,
-    borderColor: colors.surfaceRaised,
-  },
-  fieldFocused: { borderColor: ios ? colors.brandFocus : colors.brandPrimary },
   check: {
     width: CHECK,
     height: CHECK,
