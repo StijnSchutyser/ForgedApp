@@ -8,6 +8,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AuthProvider, useAuth } from '../auth/AuthProvider';
 import { signOut } from '../auth/authActions';
+import { ExercisePickerProvider } from '../exercises/ExercisePickerProvider';
 import PrimaryButton from '../components/PrimaryButton';
 import ExperienceUpgradePrompt from '../experience/ExperienceUpgradePrompt';
 import { isSupabaseConfigured } from '../lib/supabase';
@@ -67,6 +68,7 @@ function RootNavigator() {
             }}
           />
           <Stack.Screen name="plan/[id]" options={{ presentation: 'modal', headerShown: true, title: '' }} />
+          <Stack.Screen name="exercises" options={{ presentation: 'modal', headerShown: true, title: '' }} />
           <Stack.Screen name="profile-edit/[field]" options={{ presentation: 'modal' }} />
         </Stack.Protected>
         {/*
@@ -124,7 +126,9 @@ export default function RootLayout() {
               <AppLockProvider>
                 <NotificationsProvider>
                   <PlansProvider>
-                    <RootNavigator />
+                    <ExercisePickerProvider>
+                      <RootNavigator />
+                    </ExercisePickerProvider>
                   </PlansProvider>
                 </NotificationsProvider>
               </AppLockProvider>

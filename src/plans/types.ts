@@ -9,10 +9,15 @@ export type Plan = {
   name: string;
   description: string | null;
   tags: string[];
+  /** In order; see exercisesInPart(). */
+  exercises: PlanExercise[];
   created_at: string;
 };
 
-export type PlanInput = Pick<Plan, 'name' | 'description' | 'tags'>;
+/** An exercise in a plan. exercise_id points to the library (src/exercises/library.ts). */
+export type PlanExercise = { part: PartKey; exercise_id: string };
+
+export type PlanInput = Pick<Plan, 'name' | 'description' | 'tags' | 'exercises'>;
 
 export type PartKey = 'warmup' | 'balance' | 'skill' | 'strength' | 'cardio' | 'cooldown';
 
@@ -25,3 +30,13 @@ export const PLAN_PARTS: { key: PartKey; label: string; icon: LucideIcon }[] = [
   { key: 'cardio', label: 'Cardio', icon: HeartPulse },
   { key: 'cooldown', label: 'Cooldown', icon: Snowflake },
 ];
+
+/** The exercise ids in one part of a plan, in order. */
+export function exercisesInPart(exercises: PlanExercise[], part: PartKey): string[] {
+  return exercises.filter((e) => e.part === part).map((e) => e.exercise_id);
+}
+
+/** Replaces the exercises of one part and leaves the other parts alone. */
+export function withPart(exercises: PlanExercise[], part: PartKey, ids: string[]): PlanExercise[] {
+  return [...exercises.filter((e) => e.part !== part), ...ids.map((exercise_id) => ({ part, exercise_id }))];
+}
