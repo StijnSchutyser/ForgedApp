@@ -1,10 +1,9 @@
 import { router, Stack } from 'expo-router';
-import { Circle, CircleCheck, Square, SquareCheck, X } from 'lucide-react-native';
+import { Circle, CircleCheck, Square, SquareCheck } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { FlatList, Platform, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import HeaderIconButton from '../components/HeaderIconButton';
 import { ListRow, ListSection } from '../components/List';
 import PrimaryButton from '../components/PrimaryButton';
 import SearchField from '../components/SearchField';
@@ -76,12 +75,7 @@ export default function ExercisesScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['bottom']}>
-      <Stack.Screen
-        options={{
-          title: 'Oefeningen kiezen',
-          headerLeft: () => <HeaderIconButton icon={X} accessibilityLabel="Sluiten" onPress={() => router.back()} />,
-        }}
-      />
+      <Stack.Screen options={{ title: 'Oefeningen kiezen' }} />
       <View style={styles.top}>
         <SearchField
           value={filter.query}

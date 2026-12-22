@@ -1,10 +1,9 @@
 import { router, Stack } from 'expo-router';
-import { Dumbbell, X } from 'lucide-react-native';
+import { Dumbbell } from 'lucide-react-native';
 import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import HeaderIconButton from '../../components/HeaderIconButton';
 import PrimaryButton from '../../components/PrimaryButton';
 import { FieldMessage } from '../../components/TextField';
 import { Icon } from '../../design-system/Icon';
@@ -97,12 +96,7 @@ export default function ActiveWorkoutScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['bottom']}>
-      <Stack.Screen
-        options={{
-          title: draft?.name ?? 'Workout',
-          headerLeft: () => <HeaderIconButton icon={X} accessibilityLabel="Sluiten" onPress={() => router.back()} />,
-        }}
-      />
+      <Stack.Screen options={{ title: draft?.name ?? 'Workout' }} />
       {draft && (
         <>
           <ScrollView

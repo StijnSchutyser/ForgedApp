@@ -27,6 +27,7 @@ Lees bij twijfel daar de README en de richtlijn van de component. Dit bestand is
 8. **Taal:** Nederlands en Engels, volgens het toestel. Getallen en datums volgen de taal (82,5 / 82.5).
 9. **Eenheden:** kg standaard, lb instelbaar. Sla gewicht altijd op in kg.
 10. **Thema:** voorlopig alleen donker.
+11. **Nooit twee sheets over elkaar.** Een scherm dat zelf een sheet kan openen, is een gewone pagina met een terugpijl. Een sheet is er alleen voor een korte keuze, zoals de filters.
 
 ## iOS en Android in het kort
 
