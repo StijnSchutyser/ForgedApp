@@ -1,3 +1,4 @@
+import { dayNumber, weekOf } from '../lib/weeks';
 import type { ExperienceLevel } from '../profile/types';
 
 /**
@@ -71,14 +72,4 @@ export function suggestUpgrade({
     }
   }
   return null;
-}
-
-/** Days since 1970 for the local calendar date. */
-function dayNumber(date: Date) {
-  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000;
-}
-
-/** Week number since 1970, weeks starting on Monday (1 January 1970 was a Thursday). */
-function weekOf(day: number) {
-  return Math.floor((day + 3) / 7);
 }

@@ -1,20 +1,23 @@
 import { router } from 'expo-router';
 import { Bell } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { useAuth } from '../../../auth/AuthProvider';
 import GlassIconButton from '../../../components/GlassIconButton';
 import ScreenScroll from '../../../components/ScreenScroll';
+import { FieldMessage } from '../../../components/TextField';
 import { colors, space, typography } from '../../../design-system/theme';
 import { greetingFor, randomLine } from '../../../home/greeting';
 import NextWorkoutCard from '../../../home/NextWorkoutCard';
 import { useNotifications } from '../../../notifications/NotificationsProvider';
 import WeekCard, { type PlannedWorkout } from '../../../home/WeekCard';
 import { useProfile } from '../../../profile/ProfileProvider';
+import { useDraft } from '../../../workouts/DraftProvider';
+import { streakWeeks, trainedDaysThisWeek } from '../../../workouts/stats';
+import { useStartWorkout } from '../../../workouts/useStartWorkout';
+import { useWorkouts } from '../../../workouts/WorkoutsProvider';
 
-/** No workouts are logged yet, so the week is still empty. */
-const EMPTY_WEEK = [false, false, false, false, false, false, false];
 /** No schedules exist yet. Later this comes from the schedule the user makes or follows. */
 const NO_PLANNED_WORKOUTS: PlannedWorkout[] = [];
 
@@ -29,7 +32,12 @@ export default function HomeScreen() {
   const { unreadCount } = useNotifications();
   const [line, setLine] = useState(() => randomLine());
 
+  const { workouts, failed, refresh: refreshWorkouts } = useWorkouts();
+  const { draft } = useDraft();
+  const startWorkout = useStartWorkout();
+
   function refresh() {
+    refreshWorkouts();
     setNow(new Date());
     setLine((previous) => randomLine(previous));
   }
@@ -53,12 +61,18 @@ export default function HomeScreen() {
 
       <NextWorkoutCard
         onNewWorkout={() => router.push('/plans')}
-        onQuickStart={() =>
-          Alert.alert('Binnenkort', 'Een workout loggen komt in een volgende versie van Forged.')
-        }
+        onQuickStart={() => startWorkout()}
+        active={draft}
+        onContinue={() => router.push('/workout/active')}
       />
 
-      <WeekCard trainedDays={EMPTY_WEEK} planned={NO_PLANNED_WORKOUTS} streakWeeks={0} today={now} />
+      {failed && <FieldMessage text="Je workouts konden niet geladen worden. Trek omlaag om het opnieuw te proberen." />}
+      <WeekCard
+        trainedDays={trainedDaysThisWeek(workouts ?? [], now)}
+        planned={NO_PLANNED_WORKOUTS}
+        streakWeeks={streakWeeks(workouts ?? [], now)}
+        today={now}
+      />
     </ScreenScroll>
   );
 }

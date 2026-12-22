@@ -1,11 +1,12 @@
-import { router } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 import { useEffect, useRef } from 'react';
 
 import { useProfile } from '../profile/ProfileProvider';
+import { useWorkouts } from '../workouts/WorkoutsProvider';
 import { suggestUpgrade } from './rules';
 
-/** Workouts can't be logged yet. Later: the dates of the user's logged workouts from Supabase. */
-const WORKOUT_DATES: Date[] = [];
+/** Only opens on top of these, so it never interrupts a workout or something being edited. */
+const TABS = ['/', '/plans', '/progress', '/profile'];
 
 /**
  * Opens the congratulations sheet when the user has outgrown their experience level.
@@ -13,17 +14,19 @@ const WORKOUT_DATES: Date[] = [];
  */
 export default function ExperienceUpgradePrompt() {
   const { profile } = useProfile();
+  const { workouts } = useWorkouts();
+  const onTab = TABS.includes(usePathname());
   const shown = useRef(false);
 
   useEffect(() => {
     const since = profile?.training_experience_since ?? profile?.onboarding_completed_at;
-    if (shown.current || !profile?.training_experience || !since) return;
+    if (shown.current || !onTab || !workouts || !profile?.training_experience || !since) return;
 
     const upgrade = suggestUpgrade({
       level: profile.training_experience,
       since: new Date(since),
       declined: profile.training_experience_declined ?? null,
-      workoutDates: WORKOUT_DATES,
+      workoutDates: workouts.map((w) => new Date(w.started_at)),
     });
     if (!upgrade) return;
 
@@ -32,7 +35,7 @@ export default function ExperienceUpgradePrompt() {
       pathname: '/level-up',
       params: { to: upgrade.to, weeks: upgrade.weeksTrained, perWeek: upgrade.perWeek.toFixed(1) },
     });
-  }, [profile]);
+  }, [profile, workouts, onTab]);
 
   return null;
 }
