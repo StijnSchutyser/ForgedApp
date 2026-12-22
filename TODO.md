@@ -4,7 +4,7 @@ Open punten voor Forged. Vink af met `[x]` wanneer iets klaar is.
 
 ## Nu
 
-- [ ] **SQL voor niveauverhoging uitvoeren.** Plak `supabase/migrations/20261222010000_experience_progress.sql`
+- [x] **SQL voor niveauverhoging uitvoeren.** Plak `supabase/migrations/20261222010000_experience_progress.sql`
       in Supabase → SQL Editor en klik op Run. Zonder deze kolommen kan de onboarding niet opslaan.
 - [x] **SQL voor ervaringsniveau uitvoeren.** Plak `supabase/migrations/20261222000000_training_experience.sql`
       in Supabase → SQL Editor en klik op Run. Zonder deze kolom kan de onboarding niet opslaan.
