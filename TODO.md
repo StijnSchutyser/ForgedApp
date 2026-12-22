@@ -6,7 +6,7 @@ Open punten voor Forged. Vink af met `[x]` wanneer iets klaar is.
 
 - [ ] **SQL voor workouts uitvoeren.** Plak `supabase/migrations/20261222040000_workouts.sql` in
       Supabase → SQL Editor en klik op Run. Zonder deze tabel kunnen workouts niet bewaard worden.
-- [ ] **SQL voor oefeningen in schema's uitvoeren.** Plak
+- [x] **SQL voor oefeningen in schema's uitvoeren.** Plak
       `supabase/migrations/20261222030000_workout_plan_exercises.sql` in Supabase → SQL Editor en klik
       op Run. Doe dit vóór je deze versie gebruikt: zonder deze tabel laden je schema's niet.
 - [x] **SQL voor schema's uitvoeren.** Plak `supabase/migrations/20261222020000_workout_plans.sql`

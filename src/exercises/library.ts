@@ -1,104 +1,290 @@
-import type { PartKey } from '../plans/types';
-import type { Exercise } from './types';
+import { GROUPS } from './groups';
+import type { Exercise, GroupKey } from './types';
+
+/** Parts and area come from the group (groups.ts); an exercise only names them when it differs. */
+type Entry = Omit<Exercise, 'group' | 'parts'> & { parts?: Exercise['parts'] };
 
 /**
  * The exercise library: the same for every user and part of the app, so it also works offline.
+ * The app keeps this order, so put variations of an exercise next to each other.
  * Adding an exercise or changing a name is safe. Never change or remove an id: saved plans use it.
  */
-export const EXERCISES: Exercise[] = [
-  // Warm-up
-  { id: 'jumping-jacks', name: 'Jumping jacks', logType: 'time', parts: ['warmup', 'cardio'] },
-  { id: 'high-knees', name: 'Knieheffen op de plaats', logType: 'time', parts: ['warmup', 'cardio'], aliases: ['high knees'] },
-  { id: 'arm-circles', name: 'Armcirkels', logType: 'time', parts: ['warmup'], area: 'upper', aliases: ['arm circles'] },
-  { id: 'leg-swings', name: 'Beenzwaaien', logType: 'reps', parts: ['warmup'], area: 'lower', aliases: ['leg swings'] },
-  { id: 'hip-circles', name: 'Heupcirkels', logType: 'reps', parts: ['warmup'], area: 'lower', aliases: ['hip circles'] },
-  { id: 'cat-cow', name: 'Kat-koe', logType: 'reps', parts: ['warmup', 'cooldown'], area: 'core', aliases: ['cat cow'] },
-  { id: 'inchworm', name: 'Inchworm', logType: 'reps', parts: ['warmup'] },
-  { id: 'band-pull-apart', name: 'Band pull-apart', logType: 'reps', parts: ['warmup'], area: 'upper', aliases: ['weerstandsband'] },
-  { id: 'worlds-greatest-stretch', name: "World's greatest stretch", logType: 'reps', parts: ['warmup'] },
+const LIBRARY: Record<GroupKey, Entry[]> = {
+  chest: [
+    { id: 'bench-press', name: 'Bench press', logType: 'weight_reps', equipment: 'barbell', aliases: ['bankdrukken'] },
+    { id: 'incline-bench-press', name: 'Incline bench press', logType: 'weight_reps', equipment: 'barbell', aliases: ['schuin bankdrukken'] },
+    { id: 'decline-bench-press', name: 'Decline bench press', logType: 'weight_reps', equipment: 'barbell', aliases: ['bankdrukken'] },
+    { id: 'dumbbell-bench-press', name: 'Dumbbell bench press', logType: 'weight_reps', equipment: 'dumbbell', aliases: ['bankdrukken'] },
+    { id: 'incline-dumbbell-press', name: 'Incline dumbbell press', logType: 'weight_reps', equipment: 'dumbbell', aliases: ['schuin bankdrukken'] },
+    { id: 'machine-chest-press', name: 'Chest press', logType: 'weight_reps', equipment: 'machine', aliases: ['bankdrukken'] },
+    { id: 'smith-bench-press', name: 'Smith machine bench press', logType: 'weight_reps', equipment: 'machine', aliases: ['bankdrukken'] },
+    { id: 'push-up', name: 'Push-up', logType: 'reps', equipment: 'none', aliases: ['opdrukken', 'pushup'] },
+    { id: 'incline-push-up', name: 'Incline push-up', logType: 'reps', equipment: 'none', aliases: ['opdrukken', 'verhoogde push-up'] },
+    { id: 'decline-push-up', name: 'Decline push-up', logType: 'reps', equipment: 'none', aliases: ['opdrukken'] },
+    { id: 'knee-push-up', name: 'Push-up op de knieën', logType: 'reps', equipment: 'none', aliases: ['opdrukken', 'knee push-up'] },
+    { id: 'weighted-push-up', name: 'Push-up met gewicht', logType: 'weight_reps', equipment: 'other', aliases: ['opdrukken', 'weighted push-up'] },
+    { id: 'chest-fly', name: 'Dumbbell fly', logType: 'weight_reps', equipment: 'dumbbell', aliases: ['chest fly', 'flyes'] },
+    { id: 'incline-dumbbell-fly', name: 'Incline dumbbell fly', logType: 'weight_reps', equipment: 'dumbbell', aliases: ['chest fly', 'flyes'] },
+    { id: 'cable-fly', name: 'Cable fly', logType: 'weight_reps', equipment: 'cable', aliases: ['chest fly', 'cable crossover', 'flyes'] },
+    { id: 'low-cable-fly', name: 'Low-to-high cable fly', logType: 'weight_reps', equipment: 'cable', aliases: ['chest fly', 'cable crossover'] },
+    { id: 'pec-deck', name: 'Pec deck', logType: 'weight_reps', equipment: 'machine', aliases: ['chest fly', 'butterfly'] },
+    { id: 'dip', name: 'Dips', logType: 'reps', equipment: 'bar', aliases: ['chest dip'] },
+    { id: 'weighted-dip', name: 'Dips met gewicht', logType: 'weight_reps', equipment: 'bar', aliases: ['weighted dip'] },
+  ],
+  back: [
+    { id: 'pull-up', name: 'Pull-up', logType: 'reps', equipment: 'bar', aliases: ['optrekken', 'pullup'] },
+    { id: 'weighted-pull-up', name: 'Pull-up met gewicht', logType: 'weight_reps', equipment: 'bar', aliases: ['optrekken', 'weighted pull-up'] },
+    { id: 'assisted-pull-up', name: 'Pull-up met ondersteuning', logType: 'weight_reps', equipment: 'machine', aliases: ['optrekken', 'assisted pull-up'] },
+    { id: 'band-assisted-pull-up', name: 'Pull-up met weerstandsband', logType: 'reps', equipment: 'band', aliases: ['optrekken', 'assisted pull-up'] },
+    { id: 'neutral-grip-pull-up', name: 'Neutral-grip pull-up', logType: 'reps', equipment: 'bar', aliases: ['optrekken'] },
+    { id: 'chin-up', name: 'Chin-up', logType: 'reps', equipment: 'bar', aliases: ['optrekken'] },
+    { id: 'weighted-chin-up', name: 'Chin-up met gewicht', logType: 'weight_reps', equipment: 'bar', aliases: ['optrekken', 'weighted chin-up'] },
+    { id: 'lat-pulldown', name: 'Lat pulldown', logType: 'weight_reps', equipment: 'cable', aliases: ['lats'] },
+    { id: 'close-grip-lat-pulldown', name: 'Close-grip lat pulldown', logType: 'weight_reps', equipment: 'cable', aliases: ['lats'] },
+    { id: 'straight-arm-pulldown', name: 'Straight-arm pulldown', logType: 'weight_reps', equipment: 'cable', aliases: ['lats'] },
+    { id: 'barbell-row', name: 'Barbell row', logType: 'weight_reps', equipment: 'barbell', aliases: ['roeien', 'bent over row'] },
+    { id: 'pendlay-row', name: 'Pendlay row', logType: 'weight_reps', equipment: 'barbell', aliases: ['roeien'] },
+    { id: 'dumbbell-row', name: 'Dumbbell row', logType: 'weight_reps', equipment: 'dumbbell', aliases: ['roeien', 'one-arm row'] },
+    { id: 'chest-supported-row', name: 'Chest-supported row', logType: 'weight_reps', equipment: 'dumbbell', aliases: ['roeien'] },
+    { id: 'seated-cable-row', name: 'Seated cable row', logType: 'weight_reps', equipment: 'cable', aliases: ['roeien'] },
+    { id: 'machine-row', name: 'Machine row', logType: 'weight_reps', equipment: 'machine', aliases: ['roeien'] },
+    { id: 't-bar-row', name: 'T-bar row', logType: 'weight_reps', equipment: 'barbell', aliases: ['roeien'] },
+    { id: 'inverted-row', name: 'Inverted row', logType: 'reps', equipment: 'bar', aliases: ['roeien', 'australian pull-up'] },
+    { id: 'band-row', name: 'Row met weerstandsband', logType: 'reps', equipment: 'band', aliases: ['roeien', 'band row'] },
+    { id: 'dumbbell-pullover', name: 'Dumbbell pullover', logType: 'weight_reps', equipment: 'dumbbell', aliases: ['lats'] },
+    { id: 'barbell-shrug', name: 'Barbell shrug', logType: 'weight_reps', equipment: 'barbell', aliases: ['traps', 'monnikskap'] },
+    { id: 'dumbbell-shrug', name: 'Dumbbell shrug', logType: 'weight_reps', equipment: 'dumbbell', aliases: ['traps', 'monnikskap'] },
+    { id: 'back-extension', name: 'Back extension', logType: 'reps', equipment: 'other', aliases: ['onderrug', 'hyperextension'] },
+    { id: 'superman', name: 'Superman', logType: 'reps', equipment: 'none', aliases: ['onderrug'] },
+  ],
+  shoulders: [
+    { id: 'overhead-press', name: 'Overhead press', logType: 'weight_reps', equipment: 'barbell', aliases: ['shoulder press', 'schouderdrukken', 'military press'] },
+    { id: 'seated-dumbbell-shoulder-press', name: 'Seated dumbbell shoulder press', logType: 'weight_reps', equipment: 'dumbbell', aliases: ['schouderdrukken', 'overhead press'] },
+    { id: 'arnold-press', name: 'Arnold press', logType: 'weight_reps', equipment: 'dumbbell', aliases: ['shoulder press', 'schouderdrukken'] },
+    { id: 'machine-shoulder-press', name: 'Machine shoulder press', logType: 'weight_reps', equipment: 'machine', aliases: ['schouderdrukken', 'overhead press'] },
+    { id: 'push-press', name: 'Push press', logType: 'weight_reps', equipment: 'barbell', aliases: ['overhead press'] },
+    { id: 'landmine-press', name: 'Landmine press', logType: 'weight_reps', equipment: 'barbell', aliases: ['shoulder press'] },
+    { id: 'pike-push-up', name: 'Pike push-up', logType: 'reps', equipment: 'none', aliases: ['opdrukken'] },
+    { id: 'lateral-raise', name: 'Lateral raise', logType: 'weight_reps', equipment: 'dumbbell', aliases: ['zijwaarts heffen', 'side raise'] },
+    { id: 'cable-lateral-raise', name: 'Cable lateral raise', logType: 'weight_reps', equipment: 'cable', aliases: ['zijwaarts heffen'] },
+    { id: 'machine-lateral-raise', name: 'Machine lateral raise', logType: 'weight_reps', equipment: 'machine', aliases: ['zijwaarts heffen'] },
+    { id: 'front-raise', name: 'Front raise', logType: 'weight_reps', equipment: 'dumbbell', aliases: ['voorwaarts heffen'] },
+    { id: 'rear-delt-fly', name: 'Rear delt fly', logType: 'weight_reps', equipment: 'dumbbell', aliases: ['reverse fly', 'achterkant schouder'] },
+    { id: 'reverse-pec-deck', name: 'Reverse pec deck', logType: 'weight_reps', equipment: 'machine', aliases: ['rear delt fly', 'reverse fly'] },
+    { id: 'face-pull', name: 'Face pull', logType: 'weight_reps', equipment: 'cable' },
+    { id: 'upright-row', name: 'Upright row', logType: 'weight_reps', equipment: 'barbell' },
+    { id: 'band-pull-apart', name: 'Band pull-apart', logType: 'reps', equipment: 'band', parts: ['warmup'] },
+    { id: 'external-rotation', name: 'External rotation', logType: 'weight_reps', equipment: 'cable', aliases: ['rotator cuff'], parts: ['strength', 'warmup'] },
+  ],
+  biceps: [
+    { id: 'biceps-curl', name: 'Biceps curl', logType: 'weight_reps', equipment: 'dumbbell', aliases: ['dumbbell curl'] },
+    { id: 'barbell-curl', name: 'Barbell curl', logType: 'weight_reps', equipment: 'barbell', aliases: ['biceps curl'] },
+    { id: 'ez-bar-curl', name: 'EZ-bar curl', logType: 'weight_reps', equipment: 'barbell', aliases: ['biceps curl'] },
+    { id: 'hammer-curl', name: 'Hammer curl', logType: 'weight_reps', equipment: 'dumbbell' },
+    { id: 'cross-body-hammer-curl', name: 'Cross-body hammer curl', logType: 'weight_reps', equipment: 'dumbbell' },
+    { id: 'rope-hammer-curl', name: 'Hammer curl met touw', logType: 'weight_reps', equipment: 'cable', aliases: ['rope hammer curl'] },
+    { id: 'incline-dumbbell-curl', name: 'Incline dumbbell curl', logType: 'weight_reps', equipment: 'dumbbell', aliases: ['biceps curl'] },
+    { id: 'concentration-curl', name: 'Concentration curl', logType: 'weight_reps', equipment: 'dumbbell', aliases: ['biceps curl'] },
+    { id: 'preacher-curl', name: 'Preacher curl', logType: 'weight_reps', equipment: 'barbell', aliases: ['biceps curl', 'scott curl'] },
+    { id: 'machine-biceps-curl', name: 'Machine biceps curl', logType: 'weight_reps', equipment: 'machine' },
+    { id: 'cable-curl', name: 'Cable curl', logType: 'weight_reps', equipment: 'cable', aliases: ['biceps curl'] },
+    { id: 'band-curl', name: 'Biceps curl met weerstandsband', logType: 'reps', equipment: 'band', aliases: ['band curl'] },
+  ],
+  triceps: [
+    { id: 'triceps-pushdown', name: 'Triceps pushdown', logType: 'weight_reps', equipment: 'cable' },
+    { id: 'rope-triceps-pushdown', name: 'Triceps pushdown met touw', logType: 'weight_reps', equipment: 'cable', aliases: ['rope pushdown'] },
+    { id: 'overhead-triceps-extension', name: 'Overhead triceps extension', logType: 'weight_reps', equipment: 'dumbbell', aliases: ['french press'] },
+    { id: 'cable-overhead-triceps-extension', name: 'Cable overhead triceps extension', logType: 'weight_reps', equipment: 'cable', aliases: ['french press'] },
+    { id: 'skull-crusher', name: 'Skull crusher', logType: 'weight_reps', equipment: 'barbell', aliases: ['lying triceps extension', 'french press'] },
+    { id: 'close-grip-bench-press', name: 'Close-grip bench press', logType: 'weight_reps', equipment: 'barbell', aliases: ['smal bankdrukken'] },
+    { id: 'triceps-kickback', name: 'Triceps kickback', logType: 'weight_reps', equipment: 'dumbbell' },
+    { id: 'bench-dip', name: 'Bench dip', logType: 'reps', equipment: 'none', aliases: ['dips'] },
+    { id: 'diamond-push-up', name: 'Diamond push-up', logType: 'reps', equipment: 'none', aliases: ['opdrukken'] },
+  ],
+  forearms: [
+    { id: 'wrist-curl', name: 'Wrist curl', logType: 'weight_reps', equipment: 'dumbbell', aliases: ['pols'] },
+    { id: 'reverse-wrist-curl', name: 'Reverse wrist curl', logType: 'weight_reps', equipment: 'dumbbell', aliases: ['pols'] },
+    { id: 'reverse-curl', name: 'Reverse curl', logType: 'weight_reps', equipment: 'barbell' },
+    { id: 'dead-hang', name: 'Dead hang', logType: 'time', equipment: 'bar', aliases: ['hangen', 'grip'] },
+    { id: 'plate-pinch', name: 'Plate pinch', logType: 'time', equipment: 'other', aliases: ['grip', 'schijf'] },
+  ],
+  core: [
+    { id: 'plank', name: 'Plank', logType: 'time', equipment: 'none' },
+    { id: 'side-plank', name: 'Zijwaartse plank', logType: 'time', equipment: 'none', aliases: ['side plank'] },
+    { id: 'plank-shoulder-tap', name: 'Plank met schoudertik', logType: 'reps', equipment: 'none', aliases: ['shoulder taps'] },
+    { id: 'weighted-plank', name: 'Plank met gewicht', logType: 'time', equipment: 'other', aliases: ['weighted plank'] },
+    { id: 'hollow-hold', name: 'Hollow hold', logType: 'time', equipment: 'none' },
+    { id: 'dead-bug', name: 'Dead bug', logType: 'reps', equipment: 'none', parts: ['strength', 'warmup'] },
+    { id: 'crunch', name: 'Crunch', logType: 'reps', equipment: 'none' },
+    { id: 'sit-up', name: 'Sit-up', logType: 'reps', equipment: 'none' },
+    { id: 'bicycle-crunch', name: 'Bicycle crunch', logType: 'reps', equipment: 'none', aliases: ['fietscrunch'] },
+    { id: 'reverse-crunch', name: 'Reverse crunch', logType: 'reps', equipment: 'none' },
+    { id: 'cable-crunch', name: 'Cable crunch', logType: 'weight_reps', equipment: 'cable' },
+    { id: 'machine-crunch', name: 'Machine crunch', logType: 'weight_reps', equipment: 'machine' },
+    { id: 'lying-leg-raise', name: 'Lying leg raise', logType: 'reps', equipment: 'none', aliases: ['benen heffen'] },
+    { id: 'hanging-knee-raise', name: 'Hanging knee raise', logType: 'reps', equipment: 'bar', aliases: ['knieën heffen'] },
+    { id: 'hanging-leg-raise', name: 'Hanging leg raise', logType: 'reps', equipment: 'bar', aliases: ['benen heffen'] },
+    { id: 'v-up', name: 'V-up', logType: 'reps', equipment: 'none' },
+    { id: 'flutter-kicks', name: 'Flutter kicks', logType: 'time', equipment: 'none' },
+    { id: 'russian-twist', name: 'Russian twist', logType: 'reps', equipment: 'none', aliases: ['schuine buikspieren'] },
+    { id: 'weighted-russian-twist', name: 'Russian twist met gewicht', logType: 'weight_reps', equipment: 'other', aliases: ['schuine buikspieren', 'weighted russian twist'] },
+    { id: 'cable-woodchop', name: 'Cable woodchop', logType: 'weight_reps', equipment: 'cable', aliases: ['houthakker', 'schuine buikspieren'] },
+    { id: 'pallof-press', name: 'Pallof press', logType: 'weight_reps', equipment: 'cable', aliases: ['anti-rotatie'] },
+    { id: 'ab-wheel', name: 'Ab wheel rollout', logType: 'reps', equipment: 'other', aliases: ['buikwiel'] },
+  ],
+  quads: [
+    { id: 'bodyweight-squat', name: 'Squat zonder gewicht', logType: 'reps', equipment: 'none', aliases: ['air squat', 'kniebuiging'], parts: ['strength', 'warmup'] },
+    { id: 'back-squat', name: 'Back squat', logType: 'weight_reps', equipment: 'barbell', aliases: ['kniebuiging', 'barbell squat'] },
+    { id: 'front-squat', name: 'Front squat', logType: 'weight_reps', equipment: 'barbell', aliases: ['kniebuiging'] },
+    { id: 'goblet-squat', name: 'Goblet squat', logType: 'weight_reps', equipment: 'dumbbell', aliases: ['kniebuiging'] },
+    { id: 'smith-squat', name: 'Smith machine squat', logType: 'weight_reps', equipment: 'machine', aliases: ['kniebuiging'] },
+    { id: 'hack-squat', name: 'Hack squat', logType: 'weight_reps', equipment: 'machine', aliases: ['kniebuiging'] },
+    { id: 'box-squat', name: 'Box squat', logType: 'weight_reps', equipment: 'barbell', aliases: ['kniebuiging'] },
+    { id: 'jump-squat', name: 'Jump squat', logType: 'reps', equipment: 'none', aliases: ['springsquat'] },
+    { id: 'wall-sit', name: 'Wall sit', logType: 'time', equipment: 'none', aliases: ['muurzit'] },
+    { id: 'leg-press', name: 'Leg press', logType: 'weight_reps', equipment: 'machine', aliases: ['beenpers'] },
+    { id: 'leg-extension', name: 'Leg extension', logType: 'weight_reps', equipment: 'machine' },
+    { id: 'bodyweight-lunge', name: 'Lunges zonder gewicht', logType: 'reps', equipment: 'none', aliases: ['uitvalspas'], parts: ['strength', 'warmup'] },
+    { id: 'lunge', name: 'Lunges met dumbbells', logType: 'weight_reps', equipment: 'dumbbell', aliases: ['uitvalspas', 'halters'] },
+    { id: 'walking-lunge', name: 'Walking lunges', logType: 'weight_reps', equipment: 'dumbbell', aliases: ['uitvalspas'] },
+    { id: 'reverse-lunge', name: 'Reverse lunges', logType: 'weight_reps', equipment: 'dumbbell', aliases: ['uitvalspas'] },
+    { id: 'barbell-lunge', name: 'Barbell lunges', logType: 'weight_reps', equipment: 'barbell', aliases: ['uitvalspas'] },
+    { id: 'bulgarian-split-squat', name: 'Bulgarian split squat', logType: 'weight_reps', equipment: 'dumbbell' },
+    { id: 'step-up', name: 'Step-ups', logType: 'weight_reps', equipment: 'dumbbell', aliases: ['opstappen'] },
+  ],
+  hamstrings: [
+    { id: 'deadlift', name: 'Deadlift', logType: 'weight_reps', equipment: 'barbell', aliases: ['conventional deadlift'] },
+    { id: 'sumo-deadlift', name: 'Sumo deadlift', logType: 'weight_reps', equipment: 'barbell' },
+    { id: 'trap-bar-deadlift', name: 'Trap bar deadlift', logType: 'weight_reps', equipment: 'barbell', aliases: ['hex bar deadlift'] },
+    { id: 'romanian-deadlift', name: 'Romanian deadlift', logType: 'weight_reps', equipment: 'barbell', aliases: ['rdl'] },
+    { id: 'dumbbell-romanian-deadlift', name: 'Dumbbell Romanian deadlift', logType: 'weight_reps', equipment: 'dumbbell', aliases: ['rdl'] },
+    { id: 'single-leg-romanian-deadlift', name: 'Single-leg Romanian deadlift', logType: 'weight_reps', equipment: 'dumbbell', aliases: ['rdl', 'op één been'], parts: ['strength', 'balance'] },
+    { id: 'stiff-legged-deadlift', name: 'Stiff-legged deadlift', logType: 'weight_reps', equipment: 'barbell', aliases: ['stiff leg deadlift'] },
+    { id: 'dumbbell-stiff-legged-deadlift', name: 'Dumbbell stiff-legged deadlift', logType: 'weight_reps', equipment: 'dumbbell', aliases: ['stiff leg deadlift'] },
+    { id: 'deficit-deadlift', name: 'Deficit deadlift', logType: 'weight_reps', equipment: 'barbell' },
+    { id: 'rack-pull', name: 'Rack pull', logType: 'weight_reps', equipment: 'barbell', aliases: ['deadlift'] },
+    { id: 'good-morning', name: 'Good morning', logType: 'weight_reps', equipment: 'barbell' },
+    { id: 'leg-curl', name: 'Lying leg curl', logType: 'weight_reps', equipment: 'machine', aliases: ['liggend'] },
+    { id: 'seated-leg-curl', name: 'Seated leg curl', logType: 'weight_reps', equipment: 'machine', aliases: ['zittend'] },
+    { id: 'nordic-curl', name: 'Nordic hamstring curl', logType: 'reps', equipment: 'other' },
+  ],
+  glutes: [
+    { id: 'glute-bridge', name: 'Glute bridge', logType: 'reps', equipment: 'none', aliases: ['bekkenlift'], parts: ['strength', 'warmup'] },
+    { id: 'single-leg-glute-bridge', name: 'Single-leg glute bridge', logType: 'reps', equipment: 'none', aliases: ['bekkenlift', 'op één been'] },
+    { id: 'hip-thrust', name: 'Hip thrust', logType: 'weight_reps', equipment: 'barbell' },
+    { id: 'machine-hip-thrust', name: 'Machine hip thrust', logType: 'weight_reps', equipment: 'machine' },
+    { id: 'cable-kickback', name: 'Cable kickback', logType: 'weight_reps', equipment: 'cable', aliases: ['glute kickback'] },
+    { id: 'donkey-kick', name: 'Donkey kicks', logType: 'reps', equipment: 'none', parts: ['strength', 'warmup'] },
+    { id: 'hip-abduction', name: 'Hip abduction', logType: 'weight_reps', equipment: 'machine', aliases: ['abductoren', 'buitenkant heup'] },
+    { id: 'hip-adduction', name: 'Hip adduction', logType: 'weight_reps', equipment: 'machine', aliases: ['adductoren', 'binnenkant bovenbeen'] },
+    { id: 'clamshell', name: 'Clamshell', logType: 'reps', equipment: 'band', aliases: ['abductoren', 'schelp'], parts: ['strength', 'warmup'] },
+    { id: 'band-walk', name: 'Zijwaarts stappen met weerstandsband', logType: 'reps', equipment: 'band', aliases: ['lateral band walk', 'abductoren'], parts: ['strength', 'warmup'] },
+  ],
+  calves: [
+    { id: 'calf-raise', name: 'Standing calf raise', logType: 'weight_reps', equipment: 'machine', aliases: ['staand'] },
+    { id: 'seated-calf-raise', name: 'Seated calf raise', logType: 'weight_reps', equipment: 'machine', aliases: ['zittend'] },
+    { id: 'dumbbell-calf-raise', name: 'Dumbbell calf raise', logType: 'weight_reps', equipment: 'dumbbell' },
+    { id: 'bodyweight-calf-raise', name: 'Calf raise zonder gewicht', logType: 'reps', equipment: 'none' },
+    { id: 'leg-press-calf-raise', name: 'Calf raise op de leg press', logType: 'weight_reps', equipment: 'machine' },
+    { id: 'tibialis-raise', name: 'Tibialis raise', logType: 'reps', equipment: 'none', aliases: ['scheenbeen'] },
+  ],
+  fullbody: [
+    { id: 'kettlebell-swing', name: 'Kettlebell swing', logType: 'weight_reps', equipment: 'kettlebell' },
+    { id: 'turkish-get-up', name: 'Turkish get-up', logType: 'weight_reps', equipment: 'kettlebell' },
+    { id: 'kettlebell-clean', name: 'Kettlebell clean', logType: 'weight_reps', equipment: 'kettlebell' },
+    { id: 'thruster', name: 'Thruster', logType: 'weight_reps', equipment: 'barbell' },
+    { id: 'power-clean', name: 'Power clean', logType: 'weight_reps', equipment: 'barbell', aliases: ['voorslaan'] },
+    { id: 'clean-and-jerk', name: 'Clean and jerk', logType: 'weight_reps', equipment: 'barbell', aliases: ['voorslaan en stoten'] },
+    { id: 'snatch', name: 'Snatch', logType: 'weight_reps', equipment: 'barbell', aliases: ['trekken'] },
+    { id: 'farmers-walk', name: "Farmer's walk", logType: 'time', equipment: 'dumbbell', aliases: ['farmers carry'] },
+    { id: 'sled-push', name: 'Sled push', logType: 'time', equipment: 'other', aliases: ['slee'] },
+    { id: 'wall-ball', name: 'Wall balls', logType: 'weight_reps', equipment: 'other', aliases: ['medicijnbal'] },
+    { id: 'bear-crawl', name: 'Bear crawl', logType: 'time', equipment: 'none', aliases: ['berenloop'], parts: ['strength', 'warmup'] },
+    { id: 'burpee', name: 'Burpees', logType: 'reps', equipment: 'none', parts: ['cardio'] },
+  ],
+  cardio: [
+    { id: 'running', name: 'Hardlopen', logType: 'time', equipment: 'none', aliases: ['running', 'lopen', 'joggen'] },
+    { id: 'treadmill', name: 'Loopband', logType: 'time', equipment: 'machine', aliases: ['treadmill', 'hardlopen'] },
+    { id: 'interval-sprints', name: 'Sprintintervallen', logType: 'time', equipment: 'none', aliases: ['sprints', 'hiit'] },
+    { id: 'walking', name: 'Wandelen', logType: 'time', equipment: 'none', aliases: ['walking'], parts: ['cardio', 'warmup', 'cooldown'] },
+    { id: 'incline-walk', name: 'Wandelen op helling', logType: 'time', equipment: 'machine', aliases: ['incline walk', 'loopband'] },
+    { id: 'cycling', name: 'Fietsen', logType: 'time', equipment: 'other', aliases: ['cycling'], parts: ['cardio', 'warmup', 'cooldown'] },
+    { id: 'stationary-bike', name: 'Hometrainer', logType: 'time', equipment: 'machine', aliases: ['stationary bike', 'fietsen'], parts: ['cardio', 'warmup', 'cooldown'] },
+    { id: 'air-bike', name: 'Air bike', logType: 'time', equipment: 'machine', aliases: ['assault bike', 'fietsen'] },
+    { id: 'rowing', name: 'Roeien op roeitoestel', logType: 'time', equipment: 'machine', aliases: ['rowing', 'roeier'], parts: ['cardio', 'warmup'] },
+    { id: 'ski-erg', name: 'SkiErg', logType: 'time', equipment: 'machine', aliases: ['skiën'] },
+    { id: 'elliptical', name: 'Crosstrainer', logType: 'time', equipment: 'machine', aliases: ['elliptical'], parts: ['cardio', 'warmup'] },
+    { id: 'stair-climber', name: 'Traploper', logType: 'time', equipment: 'machine', aliases: ['stairmaster', 'stair climber'] },
+    { id: 'swimming', name: 'Zwemmen', logType: 'time', equipment: 'none', aliases: ['swimming'] },
+    { id: 'jump-rope', name: 'Touwtjespringen', logType: 'time', equipment: 'other', aliases: ['jump rope', 'skipping'], parts: ['cardio', 'warmup'] },
+    { id: 'jumping-jacks', name: 'Jumping jacks', logType: 'time', equipment: 'none', parts: ['warmup', 'cardio'] },
+    { id: 'high-knees', name: 'Knieheffen op de plaats', logType: 'time', equipment: 'none', aliases: ['high knees'], parts: ['warmup', 'cardio'] },
+    { id: 'mountain-climber', name: 'Mountain climbers', logType: 'time', equipment: 'none', parts: ['cardio'], area: 'core' },
+    { id: 'box-jump', name: 'Box jumps', logType: 'reps', equipment: 'other', aliases: ['springen'] },
+    { id: 'battle-ropes', name: 'Battle ropes', logType: 'time', equipment: 'other', aliases: ['touwen'] },
+  ],
+  balance: [
+    { id: 'single-leg-stand', name: 'Op één been staan', logType: 'time', equipment: 'none', aliases: ['single leg stand'] },
+    { id: 'single-leg-stand-eyes-closed', name: 'Op één been staan, ogen dicht', logType: 'time', equipment: 'none', aliases: ['single leg stand'] },
+    { id: 'tandem-walk', name: 'Koorddanserspas', logType: 'time', equipment: 'none', aliases: ['tandem walk', 'heel to toe'] },
+    { id: 'single-leg-reach', name: 'Reiken op één been', logType: 'reps', equipment: 'none', aliases: ['single leg reach'] },
+    { id: 'y-balance', name: 'Y-balans reiken', logType: 'reps', equipment: 'none', aliases: ['y-balance', 'star excursion'] },
+    { id: 'balance-board', name: 'Balansbord', logType: 'time', equipment: 'other', aliases: ['balance board'] },
+    { id: 'bosu-squat', name: 'Squat op bosu', logType: 'reps', equipment: 'other', aliases: ['kniebuiging'] },
+    { id: 'bird-dog', name: 'Bird dog', logType: 'reps', equipment: 'none', parts: ['balance', 'warmup'], area: 'core' },
+    { id: 'tree-pose', name: 'Boomhouding', logType: 'time', equipment: 'none', aliases: ['tree pose', 'yoga'] },
+    { id: 'warrior-three', name: 'Krijger 3', logType: 'time', equipment: 'none', aliases: ['warrior three', 'yoga'] },
+  ],
+  skill: [
+    { id: 'wall-handstand', name: 'Handstand tegen de muur', logType: 'time', equipment: 'none', aliases: ['wall handstand'] },
+    { id: 'handstand', name: 'Handstand', logType: 'time', equipment: 'none' },
+    { id: 'handstand-push-up', name: 'Handstand push-up', logType: 'reps', equipment: 'none', aliases: ['opdrukken'] },
+    { id: 'crow-pose', name: 'Kraaihouding', logType: 'time', equipment: 'none', aliases: ['crow pose', 'crow stand'], parts: ['skill', 'balance'] },
+    { id: 'l-sit', name: 'L-sit', logType: 'time', equipment: 'none', area: 'core' },
+    { id: 'tuck-planche', name: 'Tuck planche', logType: 'time', equipment: 'none' },
+    { id: 'full-planche', name: 'Planche', logType: 'time', equipment: 'none' },
+    { id: 'tuck-front-lever', name: 'Tuck front lever', logType: 'time', equipment: 'bar' },
+    { id: 'front-lever', name: 'Front lever', logType: 'time', equipment: 'bar' },
+    { id: 'back-lever', name: 'Back lever', logType: 'time', equipment: 'bar' },
+    { id: 'skin-the-cat', name: 'Skin the cat', logType: 'reps', equipment: 'bar' },
+    { id: 'muscle-up', name: 'Muscle-up', logType: 'reps', equipment: 'bar' },
+    { id: 'human-flag', name: 'Human flag', logType: 'time', equipment: 'bar', area: 'core' },
+    { id: 'pistol-squat', name: 'Pistol squat', logType: 'reps', equipment: 'none', aliases: ['kniebuiging', 'op één been'], parts: ['skill', 'balance'], area: 'lower' },
+  ],
+  mobility: [
+    { id: 'arm-circles', name: 'Armcirkels', logType: 'time', equipment: 'none', aliases: ['arm circles'], parts: ['warmup'] },
+    { id: 'leg-swings', name: 'Beenzwaaien', logType: 'reps', equipment: 'none', aliases: ['leg swings'], parts: ['warmup'] },
+    { id: 'hip-circles', name: 'Heupcirkels', logType: 'reps', equipment: 'none', aliases: ['hip circles'], parts: ['warmup'] },
+    { id: 'ankle-mobility', name: 'Enkelmobiliteit', logType: 'reps', equipment: 'none', aliases: ['ankle mobility'], parts: ['warmup'] },
+    { id: 'thoracic-rotation', name: 'Rotatie bovenrug', logType: 'reps', equipment: 'none', aliases: ['thoracic rotation'], parts: ['warmup'] },
+    { id: 'shoulder-dislocates', name: 'Schouderrotatie met stok of band', logType: 'reps', equipment: 'band', aliases: ['shoulder dislocates'], parts: ['warmup'] },
+    { id: 'deep-squat-hold', name: 'Diepe squat vasthouden', logType: 'time', equipment: 'none', aliases: ['deep squat hold'], parts: ['warmup', 'cooldown'] },
+    { id: 'inchworm', name: 'Inchworm', logType: 'reps', equipment: 'none', parts: ['warmup'] },
+    { id: 'worlds-greatest-stretch', name: "World's greatest stretch", logType: 'reps', equipment: 'none', parts: ['warmup'] },
+    { id: 'cat-cow', name: 'Kat-koe', logType: 'reps', equipment: 'none', aliases: ['cat cow'], parts: ['warmup', 'cooldown'] },
+    { id: 'hamstring-stretch', name: 'Hamstrings rekken', logType: 'time', equipment: 'none' },
+    { id: 'quad-stretch', name: 'Bovenbenen rekken', logType: 'time', equipment: 'none', aliases: ['quadriceps'] },
+    { id: 'calf-stretch', name: 'Kuiten rekken', logType: 'time', equipment: 'none' },
+    { id: 'hip-flexor-stretch', name: 'Heupbuigers rekken', logType: 'time', equipment: 'none' },
+    { id: 'glute-stretch', name: 'Billen rekken', logType: 'time', equipment: 'none', aliases: ['figure four', 'duifhouding'] },
+    { id: 'adductor-stretch', name: 'Binnenkant bovenbenen rekken', logType: 'time', equipment: 'none', aliases: ['adductoren', 'vlinderzit'] },
+    { id: 'chest-stretch', name: 'Borst rekken', logType: 'time', equipment: 'none' },
+    { id: 'shoulder-stretch', name: 'Schouders rekken', logType: 'time', equipment: 'none' },
+    { id: 'lat-stretch', name: 'Lats rekken', logType: 'time', equipment: 'none', aliases: ['zijkant rug'] },
+    { id: 'triceps-stretch', name: 'Triceps rekken', logType: 'time', equipment: 'none' },
+    { id: 'downward-dog', name: 'Neerwaartse hond', logType: 'time', equipment: 'none', aliases: ['downward dog', 'yoga'], parts: ['cooldown', 'warmup'] },
+    { id: 'cobra-stretch', name: 'Cobra', logType: 'time', equipment: 'none', aliases: ['buik rekken', 'yoga'] },
+    { id: 'spinal-twist', name: 'Liggende draai', logType: 'time', equipment: 'none', aliases: ['spinal twist', 'onderrug'] },
+    { id: 'childs-pose', name: 'Kindhouding', logType: 'time', equipment: 'none', aliases: ["child's pose", 'yoga'] },
+    { id: 'foam-rolling', name: 'Foamrollen', logType: 'time', equipment: 'other', aliases: ['foam roller'], parts: ['warmup', 'cooldown'] },
+    { id: 'breathing', name: 'Rustig ademen', logType: 'time', equipment: 'none', aliases: ['ademhaling'] },
+  ],
+};
 
-  // Balance
-  { id: 'single-leg-stand', name: 'Op één been staan', logType: 'time', parts: ['balance'], area: 'lower', aliases: ['single leg stand'] },
-  { id: 'tandem-walk', name: 'Koorddanserspas', logType: 'time', parts: ['balance'], area: 'lower', aliases: ['tandem walk', 'heel to toe'] },
-  { id: 'single-leg-reach', name: 'Reiken op één been', logType: 'reps', parts: ['balance'], area: 'lower', aliases: ['single leg reach'] },
-  { id: 'bird-dog', name: 'Bird dog', logType: 'reps', parts: ['balance', 'warmup'], area: 'core' },
-  { id: 'balance-board', name: 'Balansbord', logType: 'time', parts: ['balance'], area: 'lower', aliases: ['balance board', 'bosu'] },
-  { id: 'tree-pose', name: 'Boomhouding', logType: 'time', parts: ['balance'], area: 'lower', aliases: ['tree pose', 'yoga'] },
-
-  // Skill
-  { id: 'wall-handstand', name: 'Handstand tegen de muur', logType: 'time', parts: ['skill'], area: 'upper', aliases: ['wall handstand'] },
-  { id: 'handstand', name: 'Handstand', logType: 'time', parts: ['skill'], area: 'upper' },
-  { id: 'crow-pose', name: 'Kraaihouding', logType: 'time', parts: ['skill', 'balance'], area: 'upper', aliases: ['crow pose', 'crow stand'] },
-  { id: 'l-sit', name: 'L-sit', logType: 'time', parts: ['skill'], area: 'core' },
-  { id: 'tuck-planche', name: 'Tuck planche', logType: 'time', parts: ['skill'], area: 'upper' },
-  { id: 'tuck-front-lever', name: 'Tuck front lever', logType: 'time', parts: ['skill'], area: 'upper' },
-  { id: 'muscle-up', name: 'Muscle-up', logType: 'reps', parts: ['skill'], area: 'upper' },
-  { id: 'pistol-squat', name: 'Pistol squat', logType: 'reps', parts: ['skill', 'balance'], area: 'lower' },
-
-  // Strength: lower body
-  { id: 'back-squat', name: 'Back squat', logType: 'weight_reps', parts: ['strength'], area: 'lower', aliases: ['kniebuiging', 'barbell squat'] },
-  { id: 'front-squat', name: 'Front squat', logType: 'weight_reps', parts: ['strength'], area: 'lower', aliases: ['kniebuiging'] },
-  { id: 'goblet-squat', name: 'Goblet squat', logType: 'weight_reps', parts: ['strength'], area: 'lower', aliases: ['kniebuiging'] },
-  { id: 'bodyweight-squat', name: 'Squat zonder gewicht', logType: 'reps', parts: ['strength', 'warmup'], area: 'lower', aliases: ['air squat', 'kniebuiging'] },
-  { id: 'deadlift', name: 'Deadlift', logType: 'weight_reps', parts: ['strength'], area: 'lower' },
-  { id: 'romanian-deadlift', name: 'Romanian deadlift', logType: 'weight_reps', parts: ['strength'], area: 'lower', aliases: ['rdl'] },
-  { id: 'hip-thrust', name: 'Hip thrust', logType: 'weight_reps', parts: ['strength'], area: 'lower' },
-  { id: 'glute-bridge', name: 'Glute bridge', logType: 'reps', parts: ['strength', 'warmup'], area: 'lower', aliases: ['bekkenlift'] },
-  { id: 'lunge', name: 'Lunges met dumbbells', logType: 'weight_reps', parts: ['strength'], area: 'lower', aliases: ['uitvalspas', 'halters'] },
-  { id: 'bulgarian-split-squat', name: 'Bulgarian split squat', logType: 'weight_reps', parts: ['strength'], area: 'lower' },
-  { id: 'leg-press', name: 'Leg press', logType: 'weight_reps', parts: ['strength'], area: 'lower' },
-  { id: 'leg-extension', name: 'Leg extension', logType: 'weight_reps', parts: ['strength'], area: 'lower' },
-  { id: 'leg-curl', name: 'Leg curl', logType: 'weight_reps', parts: ['strength'], area: 'lower' },
-  { id: 'calf-raise', name: 'Calf raise', logType: 'weight_reps', parts: ['strength'], area: 'lower', aliases: ['kuiten'] },
-
-  // Strength: upper body
-  { id: 'bench-press', name: 'Bench press', logType: 'weight_reps', parts: ['strength'], area: 'upper', aliases: ['bankdrukken'] },
-  { id: 'incline-dumbbell-press', name: 'Incline dumbbell press', logType: 'weight_reps', parts: ['strength'], area: 'upper', aliases: ['schuin bankdrukken'] },
-  { id: 'overhead-press', name: 'Overhead press', logType: 'weight_reps', parts: ['strength'], area: 'upper', aliases: ['shoulder press', 'schouderdrukken', 'military press'] },
-  { id: 'push-up', name: 'Push-up', logType: 'reps', parts: ['strength'], area: 'upper', aliases: ['opdrukken', 'pushup'] },
-  { id: 'dip', name: 'Dips', logType: 'reps', parts: ['strength'], area: 'upper' },
-  { id: 'chest-fly', name: 'Chest fly', logType: 'weight_reps', parts: ['strength'], area: 'upper', aliases: ['borst'] },
-  { id: 'lateral-raise', name: 'Lateral raise', logType: 'weight_reps', parts: ['strength'], area: 'upper', aliases: ['zijwaarts heffen', 'schouders'] },
-  { id: 'pull-up', name: 'Pull-up', logType: 'reps', parts: ['strength'], area: 'upper', aliases: ['optrekken', 'pullup'] },
-  { id: 'chin-up', name: 'Chin-up', logType: 'reps', parts: ['strength'], area: 'upper', aliases: ['optrekken'] },
-  { id: 'lat-pulldown', name: 'Lat pulldown', logType: 'weight_reps', parts: ['strength'], area: 'upper', aliases: ['rug'] },
-  { id: 'barbell-row', name: 'Barbell row', logType: 'weight_reps', parts: ['strength'], area: 'upper', aliases: ['roeien', 'rug', 'bent over row'] },
-  { id: 'dumbbell-row', name: 'Dumbbell row', logType: 'weight_reps', parts: ['strength'], area: 'upper', aliases: ['roeien', 'rug'] },
-  { id: 'seated-cable-row', name: 'Seated cable row', logType: 'weight_reps', parts: ['strength'], area: 'upper', aliases: ['roeien', 'rug'] },
-  { id: 'face-pull', name: 'Face pull', logType: 'weight_reps', parts: ['strength'], area: 'upper' },
-  { id: 'biceps-curl', name: 'Biceps curl', logType: 'weight_reps', parts: ['strength'], area: 'upper', aliases: ['armen'] },
-  { id: 'hammer-curl', name: 'Hammer curl', logType: 'weight_reps', parts: ['strength'], area: 'upper', aliases: ['biceps', 'armen'] },
-  { id: 'triceps-pushdown', name: 'Triceps pushdown', logType: 'weight_reps', parts: ['strength'], area: 'upper', aliases: ['armen'] },
-
-  // Strength: core
-  { id: 'plank', name: 'Plank', logType: 'time', parts: ['strength'], area: 'core', aliases: ['buik'] },
-  { id: 'side-plank', name: 'Zijwaartse plank', logType: 'time', parts: ['strength'], area: 'core', aliases: ['side plank', 'buik'] },
-  { id: 'dead-bug', name: 'Dead bug', logType: 'reps', parts: ['strength', 'warmup'], area: 'core', aliases: ['buik'] },
-  { id: 'hanging-leg-raise', name: 'Hanging leg raise', logType: 'reps', parts: ['strength'], area: 'core', aliases: ['buik'] },
-  { id: 'crunch', name: 'Crunch', logType: 'reps', parts: ['strength'], area: 'core', aliases: ['buik', 'sit-up'] },
-  { id: 'russian-twist', name: 'Russian twist', logType: 'reps', parts: ['strength'], area: 'core', aliases: ['buik'] },
-
-  // Cardio
-  { id: 'running', name: 'Hardlopen', logType: 'time', parts: ['cardio'], aliases: ['running', 'lopen', 'loopband'] },
-  { id: 'walking', name: 'Wandelen', logType: 'time', parts: ['cardio', 'warmup', 'cooldown'], aliases: ['walking', 'loopband'] },
-  { id: 'cycling', name: 'Fietsen', logType: 'time', parts: ['cardio', 'warmup', 'cooldown'], aliases: ['cycling', 'hometrainer'] },
-  { id: 'rowing', name: 'Roeien op roeitoestel', logType: 'time', parts: ['cardio', 'warmup'], aliases: ['rowing', 'roeier'] },
-  { id: 'elliptical', name: 'Crosstrainer', logType: 'time', parts: ['cardio', 'warmup'], aliases: ['elliptical'] },
-  { id: 'stair-climber', name: 'Traploper', logType: 'time', parts: ['cardio'], aliases: ['stairmaster', 'stair climber'] },
-  { id: 'jump-rope', name: 'Touwtjespringen', logType: 'time', parts: ['cardio', 'warmup'], aliases: ['jump rope', 'skipping'] },
-  { id: 'burpee', name: 'Burpees', logType: 'reps', parts: ['cardio'] },
-  { id: 'mountain-climber', name: 'Mountain climbers', logType: 'time', parts: ['cardio'], area: 'core' },
-
-  // Cooldown
-  { id: 'hamstring-stretch', name: 'Hamstrings rekken', logType: 'time', parts: ['cooldown'], area: 'lower', aliases: ['stretch'] },
-  { id: 'quad-stretch', name: 'Bovenbenen rekken', logType: 'time', parts: ['cooldown'], area: 'lower', aliases: ['stretch', 'quadriceps'] },
-  { id: 'calf-stretch', name: 'Kuiten rekken', logType: 'time', parts: ['cooldown'], area: 'lower', aliases: ['stretch'] },
-  { id: 'hip-flexor-stretch', name: 'Heupbuigers rekken', logType: 'time', parts: ['cooldown'], area: 'lower', aliases: ['stretch'] },
-  { id: 'chest-stretch', name: 'Borst rekken', logType: 'time', parts: ['cooldown'], area: 'upper', aliases: ['stretch'] },
-  { id: 'shoulder-stretch', name: 'Schouders rekken', logType: 'time', parts: ['cooldown'], area: 'upper', aliases: ['stretch'] },
-  { id: 'childs-pose', name: 'Kindhouding', logType: 'time', parts: ['cooldown'], aliases: ["child's pose", 'yoga'] },
-  { id: 'breathing', name: 'Rustig ademen', logType: 'time', parts: ['cooldown'], aliases: ['ademhaling'] },
-];
+/** Every exercise, group by group. */
+export const EXERCISES: Exercise[] = GROUPS.flatMap((group) =>
+  LIBRARY[group.key].map((entry) => ({ parts: group.parts, area: group.area, ...entry, group: group.key })),
+);
 
 const byId = new Map(EXERCISES.map((exercise) => [exercise.id, exercise]));
 
@@ -109,31 +295,4 @@ export function findExercise(id: string): Exercise | undefined {
 
 export function exerciseName(id: string): string {
   return findExercise(id)?.name ?? 'Onbekende oefening';
-}
-
-/** Lower case, without accents and hyphens, so "een been" finds "Op één been staan". */
-function simplify(text: string) {
-  return text
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[-\s]+/g, ' ')
-    .trim();
-}
-
-/** Exercises whose name or aliases contain every word of the query, by name. An empty query gives them all. */
-export function searchExercises(query: string): Exercise[] {
-  const words = simplify(query).split(' ');
-  return EXERCISES.filter((exercise) => {
-    const text = simplify([exercise.name, ...(exercise.aliases ?? [])].join(' '));
-    return words.every((word) => text.includes(word));
-  }).sort((a, b) => a.name.localeCompare(b.name, 'nl'));
-}
-
-/** Splits exercises into those made for a part and the others. */
-export function splitByPart(exercises: Exercise[], part: PartKey) {
-  return {
-    fitting: exercises.filter((e) => e.parts.includes(part)),
-    others: exercises.filter((e) => !e.parts.includes(part)),
-  };
 }

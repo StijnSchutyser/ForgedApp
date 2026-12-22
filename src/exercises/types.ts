@@ -8,12 +8,44 @@ export type LogType = 'weight_reps' | 'reps' | 'time';
 
 export type ExerciseArea = 'upper' | 'lower' | 'core';
 
+export type GroupKey =
+  | 'chest'
+  | 'back'
+  | 'shoulders'
+  | 'biceps'
+  | 'triceps'
+  | 'forearms'
+  | 'core'
+  | 'quads'
+  | 'hamstrings'
+  | 'glutes'
+  | 'calves'
+  | 'fullbody'
+  | 'cardio'
+  | 'balance'
+  | 'skill'
+  | 'mobility';
+
+export type EquipmentKey =
+  | 'none'
+  | 'barbell'
+  | 'dumbbell'
+  | 'kettlebell'
+  | 'machine'
+  | 'cable'
+  | 'band'
+  | 'bar'
+  | 'other';
+
 export type Exercise = {
   /** Saved in plans and logged workouts, so never change or reuse it. The name may change. */
   id: string;
-  /** Dutch name, as shown in the app. */
+  /** Name as shown in the app: Dutch, or English where gyms use the English name. */
   name: string;
   logType: LogType;
+  /** The one group it is listed under: the muscle it trains most, or a kind such as cardio. */
+  group: GroupKey;
+  equipment: EquipmentKey;
   /** The parts of a plan it fits best; the picker shows those first. Any part can hold any exercise. */
   parts: PartKey[];
   /** Mainly trained body area; left out for whole-body exercises. */
