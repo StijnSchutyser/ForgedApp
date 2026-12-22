@@ -69,8 +69,9 @@ function RootNavigator() {
               contentStyle: { backgroundColor: colors.surfaceCard },
             }}
           />
+          {/* Pages, not sheets: these open a sheet or each other, and sheets never stack (DESIGN.md). */}
           <Stack.Screen name="plan/[id]" options={{ headerShown: true, title: '' }} />
-          <Stack.Screen name="exercises" options={{ presentation: 'modal', headerShown: true, title: '' }} />
+          <Stack.Screen name="exercises" options={{ headerShown: true, title: '' }} />
           <Stack.Screen
             name="exercise-filter"
             options={{
@@ -80,8 +81,8 @@ function RootNavigator() {
               contentStyle: { backgroundColor: colors.surfaceCard },
             }}
           />
-          <Stack.Screen name="workout/active" options={{ presentation: 'modal', headerShown: true, title: '' }} />
-          <Stack.Screen name="workout/[id]" options={{ presentation: 'modal', headerShown: true, title: '' }} />
+          <Stack.Screen name="workout/active" options={{ headerShown: true, title: '' }} />
+          <Stack.Screen name="workout/[id]" options={{ headerShown: true, title: '' }} />
           <Stack.Screen name="profile-edit/[field]" options={{ presentation: 'modal' }} />
         </Stack.Protected>
         {/*

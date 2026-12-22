@@ -1,10 +1,8 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { X } from 'lucide-react-native';
 import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import HeaderIconButton from '../../components/HeaderIconButton';
 import { ListRow, ListSection } from '../../components/List';
 import PrimaryButton from '../../components/PrimaryButton';
 import { FieldMessage } from '../../components/TextField';
@@ -53,12 +51,7 @@ export default function WorkoutScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['bottom']}>
-      <Stack.Screen
-        options={{
-          title: workout?.name ?? 'Workout',
-          headerLeft: () => <HeaderIconButton icon={X} accessibilityLabel="Sluiten" onPress={() => router.back()} />,
-        }}
-      />
+      <Stack.Screen options={{ title: workout?.name ?? 'Workout' }} />
       {!workout ? (
         <Text style={styles.missing}>Deze workout is niet gevonden.</Text>
       ) : (
