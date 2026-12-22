@@ -46,6 +46,11 @@ export type Profile = {
   language?: Language;
   // Added by the training_experience migration; empty for profiles from before that question.
   training_experience?: ExperienceLevel | null;
+  // Added by the experience_progress migration.
+  /** When the current level was set. */
+  training_experience_since?: string | null;
+  /** Highest level the user turned down when the app suggested it. */
+  training_experience_declined?: 'intermediate' | 'advanced' | null;
 };
 
 /** Fields the profile and settings screens may change. */
@@ -63,6 +68,8 @@ export type ProfileUpdate = Partial<
     | 'avatar_url'
     | 'language'
     | 'training_experience'
+    | 'training_experience_since'
+    | 'training_experience_declined'
   >
 >;
 

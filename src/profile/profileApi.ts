@@ -1,7 +1,7 @@
 import { File } from 'expo-file-system';
 
 import { supabase } from '../lib/supabase';
-import type { OnboardingAnswers, Profile, ProfileUpdate } from './types';
+import type { ExperienceLevel, OnboardingAnswers, Profile, ProfileUpdate } from './types';
 
 /** Returns null when the user has no profile yet (first login). */
 export async function fetchProfile(userId: string): Promise<Profile | null> {
@@ -25,11 +25,20 @@ export async function saveOnboarding(userId: string, answers: OnboardingAnswers)
     height_cm: answers.heightCm,
     weight_kg: answers.weightKg,
     unit_system: answers.unitSystem,
-    training_experience: answers.experience,
+    ...experienceChange(answers.experience),
     goals: answers.goals,
     onboarding_completed_at: new Date().toISOString(),
   });
   if (error) throw error;
+}
+
+/** Changes for a new experience level: progress towards the next one starts counting from now. */
+export function experienceChange(level: ExperienceLevel | null) {
+  return {
+    training_experience: level,
+    training_experience_since: new Date().toISOString(),
+    training_experience_declined: null,
+  };
 }
 
 export async function updateProfile(userId: string, changes: ProfileUpdate) {

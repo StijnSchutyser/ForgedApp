@@ -11,7 +11,7 @@ import BodyStep from '../../onboarding/steps/BodyStep';
 import ExperienceStep from '../../onboarding/steps/ExperienceStep';
 import GenderStep, { type GenderChoice } from '../../onboarding/steps/GenderStep';
 import GoalsStep from '../../onboarding/steps/GoalsStep';
-import { updateProfile } from '../../profile/profileApi';
+import { experienceChange, updateProfile } from '../../profile/profileApi';
 import { useProfile } from '../../profile/ProfileProvider';
 import type { Profile, ProfileUpdate } from '../../profile/types';
 import { FieldMessage } from '../../components/TextField';
@@ -53,7 +53,8 @@ function Editor({ field, profile }: { field: Field; profile: Profile }) {
       case 'body':
         return { unit_system: unitSystem, height_cm: heightCm, weight_kg: weightUnknown ? null : weightKg };
       case 'experience':
-        return { training_experience: experience };
+        // Saving the same level again must not restart the progress towards the next one.
+        return experience === profile.training_experience ? {} : experienceChange(experience);
       case 'goals':
         return { goals };
     }
@@ -64,8 +65,11 @@ function Editor({ field, profile }: { field: Field; profile: Profile }) {
     setSaving(true);
     setError(null);
     try {
-      await updateProfile(session.user.id, changes());
-      await refresh();
+      const update = changes();
+      if (Object.keys(update).length > 0) {
+        await updateProfile(session.user.id, update);
+        await refresh();
+      }
       router.back();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Opslaan mislukt.');

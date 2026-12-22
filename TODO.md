@@ -4,6 +4,8 @@ Open punten voor Forged. Vink af met `[x]` wanneer iets klaar is.
 
 ## Nu
 
+- [ ] **SQL voor niveauverhoging uitvoeren.** Plak `supabase/migrations/20261222010000_experience_progress.sql`
+      in Supabase → SQL Editor en klik op Run. Zonder deze kolommen kan de onboarding niet opslaan.
 - [x] **SQL voor ervaringsniveau uitvoeren.** Plak `supabase/migrations/20261222000000_training_experience.sql`
       in Supabase → SQL Editor en klik op Run. Zonder deze kolom kan de onboarding niet opslaan.
 - [ ] **Mailtemplates in Supabase plakken.** Plak elke template uit `supabase/templates/` in
@@ -34,6 +36,8 @@ Open punten voor Forged. Vink af met `[x]` wanneer iets klaar is.
 - [ ] **Opstartscherm controleren** in een development build (Expo Go toont zijn eigen
       opstartscherm).
 - [ ] **Vertalingen** toevoegen. De taalkeuze wordt al bewaard, maar de app is enkel Nederlands.
+- [ ] **Niveauverhoging aansluiten op gelogde workouts** zodra die bestaan: de datums invullen in
+      `src/experience/ExperienceUpgradePrompt.tsx`.
 - [ ] **Koppeling met Apple Health** (en Health Connect op Android). Vraagt een development build. Het
       officiële Apple Health-icoon mag pas gebruikt worden als lid van het Apple Developer Program.
 - [ ] **Koppeling met Strava.** Vraagt een app-registratie bij Strava, een Strava-abonnement voor de

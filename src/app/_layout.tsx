@@ -9,6 +9,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../auth/AuthProvider';
 import { signOut } from '../auth/authActions';
 import PrimaryButton from '../components/PrimaryButton';
+import ExperienceUpgradePrompt from '../experience/ExperienceUpgradePrompt';
 import { isSupabaseConfigured } from '../lib/supabase';
 import NotificationTapHandler from '../notifications/NotificationTapHandler';
 import { NotificationsProvider } from '../notifications/NotificationsProvider';
@@ -54,6 +55,16 @@ function RootNavigator() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="settings" />
           <Stack.Screen name="notifications" options={{ headerShown: true, title: 'Meldingen' }} />
+          {/* The user has to choose, so the sheet can't be swiped away. */}
+          <Stack.Screen
+            name="level-up"
+            options={{
+              presentation: 'formSheet',
+              sheetAllowedDetents: 'fitToContents',
+              gestureEnabled: false,
+              contentStyle: { backgroundColor: colors.surfaceCard },
+            }}
+          />
           <Stack.Screen name="profile-edit/[field]" options={{ presentation: 'modal' }} />
         </Stack.Protected>
         {/*
@@ -68,6 +79,8 @@ function RootNavigator() {
 
       {/* Opens the right screen when a lock screen notification is tapped. */}
       {signedIn && onboarded && !busy && <NotificationTapHandler />}
+      {/* Congratulates when the user has outgrown their experience level. */}
+      {signedIn && onboarded && !busy && !locked && <ExperienceUpgradePrompt />}
 
       {/* Overlays: drawn on top of the navigator so it stays mounted. */}
       {signedIn && error && !busy && (
