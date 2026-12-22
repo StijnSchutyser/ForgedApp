@@ -51,6 +51,10 @@ type RowProps = {
   onPress?: () => void;
   disabled?: boolean;
   destructive?: boolean;
+  /** True when trailing is a button of its own, so screen readers can reach it. */
+  trailingIsButton?: boolean;
+  /** For a row that is ticked on and off; put the tick itself in trailing. */
+  checked?: boolean;
   accessibilityHint?: string;
 };
 
@@ -66,6 +70,8 @@ export function ListRow({
   onPress,
   disabled = false,
   destructive = false,
+  trailingIsButton = false,
+  checked,
   accessibilityHint,
 }: RowProps) {
   const content = (
@@ -89,17 +95,17 @@ export function ListRow({
 
   if (!onPress) {
     return (
-      <View style={styles.row} accessible accessibilityLabel={value ? `${label}, ${value}` : label}>
+      <View style={styles.row} accessible={!trailingIsButton} accessibilityLabel={value ? `${label}, ${value}` : label}>
         {content}
       </View>
     );
   }
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={checked === undefined ? 'button' : 'checkbox'}
       accessibilityLabel={value ? `${label}, ${value}` : label}
       accessibilityHint={accessibilityHint}
-      accessibilityState={{ disabled }}
+      accessibilityState={{ disabled, checked }}
       onPress={onPress}
       disabled={disabled}
       android_ripple={{ color: colors.disabledFill }}

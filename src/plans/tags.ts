@@ -1,3 +1,4 @@
+import type { ExerciseArea } from '../exercises/types';
 import type { PartKey } from './types';
 
 /** Tags every user can pick. Users can add their own next to these. */
@@ -20,8 +21,8 @@ type StandardTag = (typeof STANDARD_TAGS)[number];
 
 export const TAG_MAX = 24;
 
-/** What the suggestions need to know about an exercise; the exercise library will fill this in. */
-export type TaggableExercise = { part: PartKey; area?: 'upper' | 'lower' | 'core' };
+/** What the suggestions need to know about an exercise in a plan. */
+export type TaggableExercise = { part: PartKey; area?: ExerciseArea };
 
 /** Whole words (Dutch and English) in the name or description that point to a tag. */
 const WORDS: Record<StandardTag, RegExp> = {

@@ -1,7 +1,7 @@
 import { router, Stack, useLocalSearchParams, usePreventRemove } from 'expo-router';
 import { Plus, X } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import HeaderIconButton from '../../components/HeaderIconButton';
@@ -9,15 +9,22 @@ import { ListRow, ListSection } from '../../components/List';
 import PrimaryButton from '../../components/PrimaryButton';
 import TextField, { FieldMessage } from '../../components/TextField';
 import { Icon } from '../../design-system/Icon';
-import { colors, icon, layout, space, typography } from '../../design-system/theme';
+import { colors, icon, layout, space, touch, typography } from '../../design-system/theme';
+import { useExercisePicker } from '../../exercises/ExercisePickerProvider';
+import { exerciseName, findExercise } from '../../exercises/library';
 import { deletePlan, savePlan } from '../../plans/plansApi';
 import { usePlans } from '../../plans/PlansProvider';
 import TagPicker from '../../plans/TagPicker';
-import { STANDARD_TAGS, suggestTags, type TaggableExercise } from '../../plans/tags';
-import { DESCRIPTION_MAX, NAME_MAX, PLAN_PARTS } from '../../plans/types';
+import { STANDARD_TAGS, suggestTags } from '../../plans/tags';
+import { DESCRIPTION_MAX, exercisesInPart, NAME_MAX, PLAN_PARTS, withPart, type PlanExercise } from '../../plans/types';
 
-/** The exercise library doesn't exist yet. Later: the exercises the user put in this plan. */
-const EXERCISES: TaggableExercise[] = [];
+/** Grows the tap area of the remove icon to the platform's minimum. */
+const REMOVE_SLOP = (touch.android - icon.sizeInline) / 2;
+
+/** The exercises as text, part by part, to see whether anything changed. */
+function fingerprint(exercises: PlanExercise[]) {
+  return PLAN_PARTS.map((part) => exercisesInPart(exercises, part.key).join(',')).join('|');
+}
 
 /** Make a plan (/plan/new) or change an existing one (/plan/<id>). */
 export default function PlanScreen() {
@@ -29,6 +36,8 @@ export default function PlanScreen() {
   const [name, setName] = useState(plan?.name ?? '');
   const [description, setDescription] = useState(plan?.description ?? '');
   const [tags, setTags] = useState<string[]>(plan?.tags ?? []);
+  const [exercises, setExercises] = useState<PlanExercise[]>(plan?.exercises ?? []);
+  const pickExercises = useExercisePicker();
   const [busy, setBusy] = useState<'save' | 'delete' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -36,7 +45,8 @@ export default function PlanScreen() {
   const changed =
     name !== (plan?.name ?? '') ||
     description !== (plan?.description ?? '') ||
-    tags.join('\n') !== (plan?.tags ?? []).join('\n');
+    tags.join('\n') !== (plan?.tags ?? []).join('\n') ||
+    fingerprint(exercises) !== fingerprint(plan?.exercises ?? []);
 
   // Also catches swiping the sheet down and Android's back button.
   const allowLeaving = usePreventRemove(changed && !done, ({ repeat }) => {
@@ -70,7 +80,7 @@ export default function PlanScreen() {
   }
 
   function save() {
-    const input = { name: name.trim(), description: description.trim() || null, tags };
+    const input = { name: name.trim(), description: description.trim() || null, tags, exercises };
     run('save', () => savePlan(input, plan?.id), 'Je schema kon niet opgeslagen worden. Probeer het opnieuw.');
   }
 
@@ -134,7 +144,7 @@ export default function PlanScreen() {
                 Onderdelen
               </Text>
               <ListSection footer="Vul alleen de onderdelen in die je nodig hebt.">
-                {PLAN_PARTS.map((part) => (
+                {PLAN_PARTS.flatMap((part) => [
                   <ListRow
                     key={part.key}
                     label={part.label}
@@ -142,13 +152,37 @@ export default function PlanScreen() {
                     trailing={<Icon icon={Plus} size={icon.sizeInline} color={colors.brandPrimary} />}
                     accessibilityHint="Oefeningen toevoegen"
                     onPress={() =>
-                      Alert.alert(
-                        'Binnenkort',
-                        `Oefeningen toevoegen aan ${part.label} kan zodra de bibliotheek met oefeningen klaar is.`,
-                      )
+                      pickExercises({
+                        part: part.key,
+                        selected: exercisesInPart(exercises, part.key),
+                        onDone: (ids) => setExercises((current) => withPart(current, part.key, ids)),
+                      })
                     }
-                  />
-                ))}
+                  />,
+                  ...exercisesInPart(exercises, part.key).map((exerciseId) => (
+                    <ListRow
+                      key={`${part.key}/${exerciseId}`}
+                      label={exerciseName(exerciseId)}
+                      // Lines the name up with the part's name above it.
+                      leading={<View style={styles.indent} />}
+                      trailingIsButton
+                      trailing={
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel={`${exerciseName(exerciseId)} verwijderen uit ${part.label}`}
+                          onPress={() =>
+                            setExercises((current) =>
+                              current.filter((e) => e.part !== part.key || e.exercise_id !== exerciseId),
+                            )
+                          }
+                          hitSlop={REMOVE_SLOP}
+                        >
+                          <Icon icon={X} size={icon.sizeInline} color={colors.textMuted} />
+                        </Pressable>
+                      }
+                    />
+                  )),
+                ])}
               </ListSection>
             </View>
 
@@ -159,7 +193,11 @@ export default function PlanScreen() {
               <TagPicker
                 value={tags}
                 onChange={setTags}
-                suggested={suggestTags(name, description, EXERCISES)}
+                suggested={suggestTags(
+                  name,
+                  description,
+                  exercises.map((e) => ({ part: e.part, area: findExercise(e.exercise_id)?.area })),
+                )}
                 ownTags={ownTags}
               />
             </View>
@@ -196,6 +234,7 @@ const styles = StyleSheet.create({
   fields: { gap: space[4] },
   section: { gap: space[3] },
   heading: { ...typography.headline, color: colors.textPrimary },
+  indent: { width: icon.size },
   missing: { ...typography.body, color: colors.textSecondary, textAlign: 'center', padding: space[8] },
   footer: { paddingHorizontal: layout.screenMargin, paddingTop: space[3], paddingBottom: space[2], gap: space[2] },
 });
