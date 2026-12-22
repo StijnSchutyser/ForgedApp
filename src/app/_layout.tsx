@@ -13,6 +13,7 @@ import ExperienceUpgradePrompt from '../experience/ExperienceUpgradePrompt';
 import { isSupabaseConfigured } from '../lib/supabase';
 import NotificationTapHandler from '../notifications/NotificationTapHandler';
 import { NotificationsProvider } from '../notifications/NotificationsProvider';
+import { PlansProvider } from '../plans/PlansProvider';
 import { ProfileProvider, useProfile } from '../profile/ProfileProvider';
 import SetupNeededScreen from '../screens/SetupNeededScreen';
 import { AppLockProvider, useAppLock } from '../security/AppLockProvider';
@@ -65,6 +66,7 @@ function RootNavigator() {
               contentStyle: { backgroundColor: colors.surfaceCard },
             }}
           />
+          <Stack.Screen name="plan/[id]" options={{ presentation: 'modal', headerShown: true, title: '' }} />
           <Stack.Screen name="profile-edit/[field]" options={{ presentation: 'modal' }} />
         </Stack.Protected>
         {/*
@@ -121,7 +123,9 @@ export default function RootLayout() {
             <ProfileProvider>
               <AppLockProvider>
                 <NotificationsProvider>
-                  <RootNavigator />
+                  <PlansProvider>
+                    <RootNavigator />
+                  </PlansProvider>
                 </NotificationsProvider>
               </AppLockProvider>
             </ProfileProvider>

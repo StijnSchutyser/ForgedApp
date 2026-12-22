@@ -4,6 +4,8 @@ Open punten voor Forged. Vink af met `[x]` wanneer iets klaar is.
 
 ## Nu
 
+- [ ] **SQL voor schema's uitvoeren.** Plak `supabase/migrations/20261222020000_workout_plans.sql`
+      in Supabase → SQL Editor en klik op Run. Zonder deze tabel kunnen schema's niet bewaard worden.
 - [x] **SQL voor niveauverhoging uitvoeren.** Plak `supabase/migrations/20261222010000_experience_progress.sql`
       in Supabase → SQL Editor en klik op Run. Zonder deze kolommen kan de onboarding niet opslaan.
 - [x] **SQL voor ervaringsniveau uitvoeren.** Plak `supabase/migrations/20261222000000_training_experience.sql`
@@ -31,6 +33,8 @@ Open punten voor Forged. Vink af met `[x]` wanneer iets klaar is.
 
 ## Later
 
+- [ ] **Bibliotheek met oefeningen** aanleggen en koppelen aan de onderdelen van een schema. De
+      tagvoorstellen kijken dan ook naar de gekozen oefeningen (`EXERCISES` in `src/app/plan/[id].tsx`).
 - [ ] **Development build** maken om echte Face ID te testen en over te stappen op de native
       Google-knop.
 - [ ] **Opstartscherm controleren** in een development build (Expo Go toont zijn eigen

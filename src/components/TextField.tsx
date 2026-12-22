@@ -60,7 +60,7 @@ export default function TextField({
       </Text>
       <View style={[styles.field, { borderColor }, (focused || !!error) && styles.fieldActive]}>
         <TextInput
-          style={styles.input}
+          style={[styles.input, rest.multiline && styles.multiline]}
           value={value}
           onChangeText={onChangeText}
           editable={editable}
@@ -138,6 +138,8 @@ const styles = StyleSheet.create({
     paddingVertical: 0,
     color: colors.textPrimary,
   },
+  // Text that wraps starts at the top; this centres the first line in the field.
+  multiline: { paddingTop: ios ? space[2] : space[4], paddingBottom: space[2], textAlignVertical: 'top' },
   message: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingHorizontal: ios ? 0 : space[4] },
   messageText: { ...typography.label, flex: 1, color: colors.danger },
 });
