@@ -1,0 +1,41 @@
+import { router } from 'expo-router';
+import { Alert } from 'react-native';
+
+import { findExercise } from '../exercises/library';
+import { exercisesInPart, PLAN_PARTS, type Plan } from '../plans/types';
+import { useProfile } from '../profile/ProfileProvider';
+import { newExercise } from './draft';
+import { useDraft } from './DraftProvider';
+import { previousSets } from './stats';
+import { useWorkouts } from './WorkoutsProvider';
+
+/** Starts a workout from a plan, or an empty one, and opens the logging screen. */
+export function useStartWorkout() {
+  const { draft, setDraft } = useDraft();
+  const { workouts } = useWorkouts();
+  const { profile } = useProfile();
+
+  function start(plan?: Plan) {
+    const ids = plan ? PLAN_PARTS.flatMap((part) => exercisesInPart(plan.exercises, part.key)) : [];
+    setDraft({
+      planId: plan?.id ?? null,
+      name: plan?.name ?? 'Workout',
+      startedAt: new Date().toISOString(),
+      units: profile?.unit_system ?? 'metric',
+      exercises: ids
+        .map(findExercise)
+        .filter((e) => e !== undefined)
+        .map((e) => newExercise(e, previousSets(workouts ?? [], e.id))),
+    });
+    router.push('/workout/active');
+  }
+
+  return (plan?: Plan) => {
+    if (!draft) return start(plan);
+    Alert.alert('Je hebt nog een workout lopen', `"${draft.name}" is nog niet afgerond.`, [
+      { text: 'Verder gaan', onPress: () => router.push('/workout/active') },
+      { text: 'Weggooien en nieuwe starten', style: 'destructive', onPress: () => start(plan) },
+      { text: 'Annuleren', style: 'cancel' },
+    ]);
+  };
+}

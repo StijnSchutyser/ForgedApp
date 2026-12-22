@@ -4,6 +4,8 @@ Open punten voor Forged. Vink af met `[x]` wanneer iets klaar is.
 
 ## Nu
 
+- [ ] **SQL voor workouts uitvoeren.** Plak `supabase/migrations/20261222040000_workouts.sql` in
+      Supabase → SQL Editor en klik op Run. Zonder deze tabel kunnen workouts niet bewaard worden.
 - [ ] **SQL voor oefeningen in schema's uitvoeren.** Plak
       `supabase/migrations/20261222030000_workout_plan_exercises.sql` in Supabase → SQL Editor en klik
       op Run. Doe dit vóór je deze versie gebruikt: zonder deze tabel laden je schema's niet.
@@ -46,8 +48,9 @@ Open punten voor Forged. Vink af met `[x]` wanneer iets klaar is.
 - [ ] **Opstartscherm controleren** in een development build (Expo Go toont zijn eigen
       opstartscherm).
 - [ ] **Vertalingen** toevoegen. De taalkeuze wordt al bewaard, maar de app is enkel Nederlands.
-- [ ] **Niveauverhoging aansluiten op gelogde workouts** zodra die bestaan: de datums invullen in
-      `src/experience/ExperienceUpgradePrompt.tsx`.
+- [ ] **Rusttimer** tussen sets, volgens het design system.
+- [ ] **Doelen per oefening** in een schema (aantal sets, reps en gewicht), zodat een workout daarmee
+      begint.
 - [ ] **Koppeling met Apple Health** (en Health Connect op Android). Vraagt een development build. Het
       officiële Apple Health-icoon mag pas gebruikt worden als lid van het Apple Developer Program.
 - [ ] **Koppeling met Strava.** Vraagt een app-registratie bij Strava, een Strava-abonnement voor de
