@@ -18,10 +18,10 @@ Lees bij twijfel daar de README en de richtlijn van de component. Dit bestand is
 ## Regels
 
 1. **Nooit een waarde intypen.** Kleuren, tekstgroottes, marges en hoeken komen altijd uit `theme.ts`. Er komt later een licht thema met dezelfde namen.
-2. **Native eerst.** Merk (kleuren, Inter, logo, toon) is gelijk op iOS en Android; vorm en gedrag volgen het platform: Apple Human Interface Guidelines op iOS, Material 3 op Android. Gebruik systeemcomponenten waar ze bestaan (native stack, NativeTabs, Switch, pickers, alerts, menu's, zoekbalk) en geef ze alleen de merkkleur.
+2. **Native eerst.** Merk (kleuren, Inter, logo, toon) is gelijk op iOS en Android; vorm en gedrag volgen het platform: Apple Human Interface Guidelines op iOS, Material 3 op Android. Gebruik systeemcomponenten waar ze bestaan (native stack, NativeTabs, Switch, pickers, alerts, menu's) en geef ze alleen de merkkleur. Uitzondering: zoeken gebruikt `SearchField`, omdat de systeemzoekbalk een te vet icoon en te vette tekst heeft.
 3. **Eén amber knop per scherm** (`colors.brandPrimary`, tekst `colors.onBrand`).
 4. **Tekst:** Inter, één `fontFamily` per gewicht, nooit `fontWeight` op Inter. Cijfers met `fontVariant: ['tabular-nums']`.
-5. **Iconen:** Lucide (`lucide-react-native`), altijd `strokeWidth={1}` met `absoluteStrokeWidth`. Groottes 24 / 20 / 16. Uitzondering: de tabbalk gebruikt systeemiconen (SF Symbols op iOS, Material Symbols op Android), net als andere elementen die het systeem tekent (terugpijl, zoekbalk).
+5. **Iconen:** Lucide (`lucide-react-native`), altijd `strokeWidth={1}` met `absoluteStrokeWidth`. Groottes 24 / 20 / 16. Uitzondering: de tabbalk gebruikt systeemiconen (SF Symbols op iOS, Material Symbols op Android), net als andere elementen die het systeem tekent (terugpijl).
 6. **Tikdoel:** minstens 44 × 44pt (iOS) en 48 × 48dp (Android); gebruik `hitSlop` als het element kleiner is.
 7. **Status nooit alleen met kleur:** `success`, `warning`, `info`, `danger` altijd met icoon of tekst.
 8. **Taal:** Nederlands en Engels, volgens het toestel. Getallen en datums volgen de taal (82,5 / 82.5).

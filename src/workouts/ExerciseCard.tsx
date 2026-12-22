@@ -3,6 +3,7 @@ import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native
 
 import { Icon } from '../design-system/Icon';
 import { colors, icon, radius, space, touch, typography } from '../design-system/theme';
+import { targetText } from '../plans/targets';
 import type { UnitSystem } from '../profile/types';
 import { EMPTY_SET } from './draft';
 import SetRow, { SetHeader } from './SetRow';
@@ -21,7 +22,8 @@ type Props = {
 
 /** One exercise in the workout: its sets, a counter and a button to add a set. */
 export default function ExerciseCard({ exercise, previous, units, onChange, onRemove }: Props) {
-  const { name, logType, sets } = exercise;
+  const { name, logType, sets, target } = exercise;
+  const goal = targetText(target);
   const done = sets.filter((s) => s.done).length;
   const complete = done === sets.length;
 
@@ -44,9 +46,12 @@ export default function ExerciseCard({ exercise, previous, units, onChange, onRe
   return (
     <View style={styles.card}>
       <View style={styles.head}>
-        <Text style={styles.title} accessibilityRole="header">
-          {name}
-        </Text>
+        <View style={styles.titles}>
+          <Text style={styles.title} accessibilityRole="header">
+            {name}
+          </Text>
+          {!!goal && <Text style={styles.goal}>Doel: {goal}</Text>}
+        </View>
         <View
           style={[styles.counter, complete && styles.counterComplete]}
           accessible
@@ -75,6 +80,7 @@ export default function ExerciseCard({ exercise, previous, units, onChange, onRe
               number={i + 1}
               set={set}
               previous={previous[i]}
+              target={target}
               logType={logType}
               units={units}
               onChange={(next) => onChange({ ...exercise, sets: sets.map((s, j) => (j === i ? next : s)) })}
@@ -102,7 +108,9 @@ export default function ExerciseCard({ exercise, previous, units, onChange, onRe
 const styles = StyleSheet.create({
   card: { borderRadius: radius.md, backgroundColor: colors.surfaceCard, overflow: 'hidden' },
   head: { flexDirection: 'row', alignItems: 'center', gap: space[3], padding: space[4], paddingBottom: space[3] },
-  title: { ...(ios ? typography.headline : typography.title), flex: 1, color: colors.textPrimary },
+  title: { ...(ios ? typography.headline : typography.title), color: colors.textPrimary },
+  titles: { flex: 1, gap: space[1] },
+  goal: { ...typography.label, fontVariant: ['tabular-nums'], color: colors.textSecondary },
   counter: {
     paddingHorizontal: space[2],
     paddingVertical: space[1],

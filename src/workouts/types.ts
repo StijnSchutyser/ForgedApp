@@ -1,4 +1,5 @@
 import type { LogType } from '../exercises/types';
+import type { ExerciseTarget } from '../plans/targets';
 import type { UnitSystem } from '../profile/types';
 
 export type LoggedSet = {
@@ -40,6 +41,8 @@ export type DraftExercise = {
   exerciseId: string;
   name: string;
   logType: LogType;
+  /** What the plan asks for; not there for an exercise added during the workout. */
+  target?: ExerciseTarget;
   sets: DraftSet[];
 };
 

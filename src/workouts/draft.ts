@@ -1,4 +1,5 @@
 import type { Exercise } from '../exercises/types';
+import type { ExerciseTarget } from '../plans/targets';
 import type { UnitSystem } from '../profile/types';
 import { parseAmount, parseWeight, weightNumber } from './format';
 import type { Draft, DraftExercise, DraftSet, LoggedSet, WorkoutInput } from './types';
@@ -9,30 +10,39 @@ export const EMPTY_SET: DraftSet = { weight: '', amount: '', done: false };
 /** Sets a new exercise starts with when it was never done before. */
 const STARTING_SETS = 3;
 
-/** An exercise for the draft: as many empty sets as last time. */
-export function newExercise(exercise: Exercise, previous: LoggedSet[]): DraftExercise {
-  const count = previous.length || STARTING_SETS;
+/** An exercise for the draft: as many empty sets as the plan asks, or else as last time. */
+export function newExercise(exercise: Exercise, previous: LoggedSet[], target?: ExerciseTarget): DraftExercise {
+  const count = target?.sets || previous.length || STARTING_SETS;
   return {
     exerciseId: exercise.id,
     name: exercise.name,
     logType: exercise.logType,
+    target,
     sets: Array.from({ length: count }, () => EMPTY_SET),
   };
 }
 
-/** What a set had last time, as text for the fields. */
-export function suggestion(previous: LoggedSet | undefined, units: UnitSystem) {
-  if (!previous) return { weight: '', amount: '' };
+/**
+ * The numbers for a set, as text for the fields: the weight of last time, and the reps or time
+ * from the plan. A rep range leaves the choice open, so then it is last time's number again.
+ */
+export function suggestion(previous: LoggedSet | undefined, units: UnitSystem, target?: ExerciseTarget) {
+  const planned = target?.seconds ?? (target?.reps_max ? null : target?.reps_min);
   return {
-    weight: previous.weight_kg === null ? '' : weightNumber(previous.weight_kg, units),
-    amount: String(previous.seconds ?? previous.reps ?? ''),
+    weight: previous?.weight_kg == null ? '' : weightNumber(previous.weight_kg, units),
+    amount: String(planned ?? previous?.seconds ?? previous?.reps ?? ''),
   };
 }
 
-/** Ticks a set off, taking over last time's numbers for fields left empty. null = no reps yet. */
-export function completeSet(set: DraftSet, previous: LoggedSet | undefined, units: UnitSystem): DraftSet | null {
-  const last = suggestion(previous, units);
-  const filled = { weight: set.weight || last.weight, amount: set.amount || last.amount, done: true };
+/** Ticks a set off, taking over the suggested numbers for fields left empty. null = no reps yet. */
+export function completeSet(
+  set: DraftSet,
+  previous: LoggedSet | undefined,
+  units: UnitSystem,
+  target?: ExerciseTarget,
+): DraftSet | null {
+  const hint = suggestion(previous, units, target);
+  const filled = { weight: set.weight || hint.weight, amount: set.amount || hint.amount, done: true };
   return isValid(filled, units) ? filled : null;
 }
 

@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import HeaderIconButton from '../components/HeaderIconButton';
 import { ListRow, ListSection } from '../components/List';
 import PrimaryButton from '../components/PrimaryButton';
+import SearchField from '../components/SearchField';
 import { Icon } from '../design-system/Icon';
 import { colors, layout, space, typography } from '../design-system/theme';
 import { useExerciseFilter, usePickerRequest } from '../exercises/ExercisePickerProvider';
@@ -79,30 +80,38 @@ export default function ExercisesScreen() {
         options={{
           title: 'Oefeningen kiezen',
           headerLeft: () => <HeaderIconButton icon={X} accessibilityLabel="Sluiten" onPress={() => router.back()} />,
-          headerSearchBarOptions: {
-            placeholder: 'Zoek een oefening',
-            autoCapitalize: 'none',
-            hideWhenScrolling: false,
-            obscureBackground: false,
-            // Keeps the title and close button while searching.
-            hideNavigationBar: false,
-            // Under the title, so it doesn't cover the button at the bottom on iOS 26.
-            placement: 'stacked',
-            tintColor: colors.brandPrimary,
-            textColor: colors.textPrimary,
-            hintTextColor: colors.textMuted,
-            headerIconColor: colors.textPrimary,
-            onChangeText: (event) => changeFilter({ query: event.nativeEvent.text }),
-            // Android closes the search field without a last onChangeText.
-            onClose: () => changeFilter({ query: '' }),
-            onCancelButtonPress: () => changeFilter({ query: '' }),
-          },
         }}
       />
+      <View style={styles.top}>
+        <SearchField
+          value={filter.query}
+          onChangeText={(query) => changeFilter({ query })}
+          placeholder="Zoek een oefening"
+        />
+        <View style={styles.filters}>
+          <FilterButton
+            label={
+              groups.length === 0 ? 'Alle groepen' : groups.length === 1 ? groupLabel(groups[0]) : `${groups.length} groepen`
+            }
+            active={groups.length > 0}
+            onPress={() => router.push({ pathname: '/exercise-filter', params: { kind: 'groups' } })}
+          />
+          <FilterButton
+            label={
+              equipment.length === 0
+                ? 'Alle materialen'
+                : equipment.length === 1
+                  ? equipmentLabel(equipment[0])
+                  : `${equipment.length} materialen`
+            }
+            active={equipment.length > 0}
+            onPress={() => router.push({ pathname: '/exercise-filter', params: { kind: 'equipment' } })}
+          />
+        </View>
+      </View>
       <FlatList
         style={styles.list}
         contentContainerStyle={styles.content}
-        contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         data={blocks}
@@ -110,30 +119,6 @@ export default function ExercisesScreen() {
         renderItem={renderBlock}
         extraData={selected}
         initialNumToRender={3}
-        // The filters stay in view while scrolling.
-        stickyHeaderIndices={[0]}
-        ListHeaderComponent={
-          <View style={styles.filters}>
-            <FilterButton
-              label={
-                groups.length === 0 ? 'Alle groepen' : groups.length === 1 ? groupLabel(groups[0]) : `${groups.length} groepen`
-              }
-              active={groups.length > 0}
-              onPress={() => router.push({ pathname: '/exercise-filter', params: { kind: 'groups' } })}
-            />
-            <FilterButton
-              label={
-                equipment.length === 0
-                  ? 'Alle materialen'
-                  : equipment.length === 1
-                    ? equipmentLabel(equipment[0])
-                    : `${equipment.length} materialen`
-              }
-              active={equipment.length > 0}
-              onPress={() => router.push({ pathname: '/exercise-filter', params: { kind: 'equipment' } })}
-            />
-          </View>
-        }
         ListEmptyComponent={
           <View style={styles.empty}>
             <Text style={styles.emptyText}>Geen oefening gevonden. Probeer een ander woord of wis de filters.</Text>
@@ -160,8 +145,9 @@ export default function ExercisesScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
   list: { flex: 1 },
-  content: { paddingHorizontal: layout.screenMargin, paddingBottom: layout.screenMargin, gap: layout.cardGap },
-  filters: { flexDirection: 'row', gap: space[3], paddingVertical: space[2], backgroundColor: colors.surfaceCanvas },
+  content: { paddingHorizontal: layout.screenMargin, paddingVertical: space[2], gap: layout.cardGap },
+  top: { gap: space[3], paddingHorizontal: layout.screenMargin, paddingVertical: space[2] },
+  filters: { flexDirection: 'row', gap: space[3] },
   heading: { ...typography.headline, color: colors.textPrimary },
   empty: { gap: space[4], paddingVertical: space[8] },
   emptyText: { ...typography.body, color: colors.textSecondary, textAlign: 'center' },
