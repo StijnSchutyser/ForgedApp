@@ -9,12 +9,14 @@ import ScreenScroll from '../../../components/ScreenScroll';
 import { colors, space, typography } from '../../../design-system/theme';
 import PlanCard from '../../../plans/PlanCard';
 import { usePlans } from '../../../plans/PlansProvider';
+import { useStartWorkout } from '../../../workouts/useStartWorkout';
 
 const newPlan = () => router.push('/plan/new');
 
 /** Schema's tab: the user's own plans, or an invitation to make the first one. */
 export default function PlansScreen() {
   const { plans, failed, refresh } = usePlans();
+  const startWorkout = useStartWorkout();
   const [refreshing, setRefreshing] = useState(false);
 
   if (!plans) {
@@ -62,6 +64,7 @@ export default function PlansScreen() {
           key={plan.id}
           plan={plan}
           onPress={() => router.push({ pathname: '/plan/[id]', params: { id: plan.id } })}
+          onStart={() => startWorkout(plan)}
         />
       ))}
     </ScreenScroll>

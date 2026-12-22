@@ -22,6 +22,8 @@ import LockScreen from '../security/LockScreen';
 import { fonts } from '../design-system/fonts';
 import { navigationTheme, stackScreenOptions } from '../design-system/navigation';
 import { colors, layout, space, typography } from '../design-system/theme';
+import { DraftProvider } from '../workouts/DraftProvider';
+import { WorkoutsProvider } from '../workouts/WorkoutsProvider';
 
 // Keep the splash screen until Inter is loaded, so text never jumps to another font.
 SplashScreen.preventAutoHideAsync();
@@ -69,6 +71,8 @@ function RootNavigator() {
           />
           <Stack.Screen name="plan/[id]" options={{ presentation: 'modal', headerShown: true, title: '' }} />
           <Stack.Screen name="exercises" options={{ presentation: 'modal', headerShown: true, title: '' }} />
+          <Stack.Screen name="workout/active" options={{ presentation: 'modal', headerShown: true, title: '' }} />
+          <Stack.Screen name="workout/[id]" options={{ presentation: 'modal', headerShown: true, title: '' }} />
           <Stack.Screen name="profile-edit/[field]" options={{ presentation: 'modal' }} />
         </Stack.Protected>
         {/*
@@ -126,9 +130,13 @@ export default function RootLayout() {
               <AppLockProvider>
                 <NotificationsProvider>
                   <PlansProvider>
-                    <ExercisePickerProvider>
-                      <RootNavigator />
-                    </ExercisePickerProvider>
+                    <WorkoutsProvider>
+                      <DraftProvider>
+                        <ExercisePickerProvider>
+                          <RootNavigator />
+                        </ExercisePickerProvider>
+                      </DraftProvider>
+                    </WorkoutsProvider>
                   </PlansProvider>
                 </NotificationsProvider>
               </AppLockProvider>
