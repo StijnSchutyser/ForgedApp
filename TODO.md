@@ -10,9 +10,6 @@ Open punten voor Forged. Vink af met `[x]` wanneer iets klaar is.
       in Supabase → SQL Editor en klik op Run. Zonder deze kolommen kan de onboarding niet opslaan.
 - [x] **SQL voor ervaringsniveau uitvoeren.** Plak `supabase/migrations/20261222000000_training_experience.sql`
       in Supabase → SQL Editor en klik op Run. Zonder deze kolom kan de onboarding niet opslaan.
-- [ ] **Mailtemplates in Supabase plakken.** Plak elke template uit `supabase/templates/` in
-      Supabase → Authentication → Emails, met het onderwerp uit `supabase/templates/README.md`.
-      Zet daar ook de beveiligingsmeldingen aan die je wil versturen.
 - [ ] **Site URL in Supabase nakijken** (Authentication → URL Configuration). Die staat standaard op
       `http://localhost:3000`; links in oudere mails komen daar terecht.
 - [ ] **Controleren dat "Confirm email" aan staat** (Authentication → Providers → Email), als je dat
@@ -26,6 +23,11 @@ Open punten voor Forged. Vink af met `[x]` wanneer iets klaar is.
       de instellingen in de app.
 - [ ] **Eigen mailservice (SMTP)** instellen in Supabase, bijvoorbeeld Resend of Postmark. De
       ingebouwde mailservice verstuurt maar een paar mails per uur en niet naar elk adres.
+- [ ] **Nederlandse mails in Supabase plakken.** Kan pas na een eigen domein en een eigen mailservice
+      (het punt hierboven): Supabase laat nieuwe gratis projecten de mailteksten anders niet aanpassen.
+      Plak dan elke template uit `supabase/templates/` in Supabase → Authentication → Emails, met het
+      onderwerp uit `supabase/templates/README.md`. Zet daar ook de beveiligingsmeldingen aan die je
+      wil versturen. Stappen: https://claude.ai/artifact/QCUEr7rYekJ552TvWN9cA1
 - [ ] **Website met privacybeleid** op een eigen domein. Nodig voor de App Store en voor Google.
 - [ ] **Google brand verification**, zodat Google-login "Forged" toont in plaats van het
       Supabase-adres. Vraagt een eigen domein, homepagina en privacybeleid.
