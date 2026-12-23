@@ -36,7 +36,8 @@ const ProContext = createContext<ProState>({
 /** Kept on the device, because someone who signs up first leaves the app to confirm their email. */
 const WANTS_KEY = 'forged.wantsPro';
 const modeKey = (userId: string) => `forged.mode.${userId}`;
-const savedMode = (userId: string): Mode => (localStorage.getItem(modeKey(userId)) === 'pro' ? 'pro' : 'personal');
+/** The side that was open last on this device. */
+export const savedMode = (userId: string): Mode => (localStorage.getItem(modeKey(userId)) === 'pro' ? 'pro' : 'personal');
 
 type Loaded = { userId: string; account: ProAccount | null; mode: Mode };
 
