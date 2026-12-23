@@ -8,11 +8,12 @@ import EmptyState from '../../../components/EmptyState';
 import { ListRow, ListSection } from '../../../components/List';
 import PrimaryButton from '../../../components/PrimaryButton';
 import ScreenScroll from '../../../components/ScreenScroll';
-import { colors, layout, typography } from '../../../design-system/theme';
+import SearchField from '../../../components/SearchField';
+import { colors, layout, space, typography } from '../../../design-system/theme';
+import { matches } from '../../../lib/text';
 import { useClients } from '../../../pro/ClientsProvider';
-import type { Client } from '../../../pro/types';
+import { CLIENT_GYM, type Client } from '../../../pro/types';
 import { displayName } from '../../../profile/format';
-import { dateText } from '../../../workouts/format';
 import { trainedDaysThisWeek } from '../../../workouts/stats';
 
 const addClient = () => router.push('/scan-client');
@@ -23,10 +24,13 @@ function weekText({ recent_workouts, weekly_goal }: Client) {
   return weekly_goal ? `${days} van ${weekly_goal}` : String(days);
 }
 
-/** Klanten tab: everyone the trainer is linked to, and how their week is going. */
+const nameOf = (client: Client) => displayName(client, 'Klant zonder naam');
+
+/** Klanten tab: everyone the trainer is linked to, to search by name, and how their week is going. */
 export default function ClientsScreen() {
   const { clients, failed, refresh } = useClients();
   const [refreshing, setRefreshing] = useState(false);
+  const [query, setQuery] = useState('');
 
   // Clients train and unlink while this screen is open, so load again on every visit.
   useFocusEffect(
@@ -69,32 +73,32 @@ export default function ClientsScreen() {
     setRefreshing(false);
   }
 
+  const found = clients.filter((client) => matches(nameOf(client), query));
+
   return (
     <ScreenScroll gap={layout.sectionGap} onRefresh={pullToRefresh} refreshing={refreshing}>
       <Text style={styles.title} accessibilityRole="header">
         Klanten
       </Text>
       <PrimaryButton label="Klant toevoegen" onPress={addClient} />
-      <ListSection title="Trainingsdagen deze week">
-        {clients.map((client) => {
-          const name = displayName(client, 'Klant zonder naam');
-          return (
+      <SearchField value={query} onChangeText={setQuery} placeholder="Zoek een klant" />
+      {found.length === 0 ? (
+        <Text style={styles.nobody}>Geen klant gevonden. Probeer een andere naam.</Text>
+      ) : (
+        <ListSection title="Trainingsdagen deze week">
+          {found.map((client) => (
             <ListRow
               key={client.client_id}
-              label={name}
-              detail={
-                client.last_workout_at
-                  ? `Laatste workout ${dateText(new Date(client.last_workout_at))}`
-                  : 'Nog geen workouts'
-              }
+              label={nameOf(client)}
+              detail={CLIENT_GYM}
               value={weekText(client)}
-              leading={<Avatar uri={client.avatar_url} name={name} size={40} />}
+              leading={<Avatar uri={client.avatar_url} name={nameOf(client)} size={40} />}
               accessibilityHint="Opent het profiel van je klant"
               onPress={() => router.push({ pathname: '/client/[id]', params: { id: client.client_id } })}
             />
-          );
-        })}
-      </ListSection>
+          ))}
+        </ListSection>
+      )}
     </ScreenScroll>
   );
 }
@@ -102,4 +106,5 @@ export default function ClientsScreen() {
 const styles = StyleSheet.create({
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceCanvas },
   title: { ...typography.display, color: colors.textPrimary },
+  nobody: { ...typography.body, color: colors.textSecondary, textAlign: 'center', paddingVertical: space[8] },
 });

@@ -39,6 +39,8 @@ export default function ScreenScroll({ children, hero, gap = layout.cardGap, onR
           style={styles.safe}
           contentContainerStyle={[styles.container, { gap }]}
           contentInsetAdjustmentBehavior="automatic"
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
           refreshControl={refreshControl}
         >
           {children}

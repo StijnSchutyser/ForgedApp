@@ -4,6 +4,9 @@ import type { Workout } from '../workouts/types';
 
 export const BUSINESS_NAME_MAX = 60;
 
+/** Placeholder: every client's gym, until gyms exist in Forged. */
+export const CLIENT_GYM = 'Victory Gym';
+
 /** Which side of the app is open: the user's own workouts, or their clients. */
 export type Mode = 'personal' | 'pro';
 
@@ -51,7 +54,7 @@ export type ClientDetails = {
     | 'weekly_goal'
   >;
   plans: Plan[];
-  /** The last 30, newest first. */
+  /** Newest first. */
   workouts: Workout[];
 };
 

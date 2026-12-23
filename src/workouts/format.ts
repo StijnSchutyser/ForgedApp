@@ -9,6 +9,11 @@ const LB_PER_KG = 2.20462;
 const DAYS = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
 const MONTHS = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
 
+const LONG_MONTHS = [
+  'januari', 'februari', 'maart', 'april', 'mei', 'juni',
+  'juli', 'augustus', 'september', 'oktober', 'november', 'december',
+];
+
 export const unitLabel = (units: UnitSystem) => (units === 'imperial' ? 'lb' : 'kg');
 
 const fromKg = (kg: number, units: UnitSystem) => (units === 'imperial' ? kg * LB_PER_KG : kg);
@@ -48,6 +53,11 @@ export function dateText(date: Date) {
 /** "22 dec" */
 export function shortDate(date: Date) {
   return `${date.getDate()} ${MONTHS[date.getMonth()]}`;
+}
+
+/** "december 2026" */
+export function monthText(date: Date) {
+  return `${LONG_MONTHS[date.getMonth()]} ${date.getFullYear()}`;
 }
 
 /** "14:05" */

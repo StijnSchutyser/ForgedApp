@@ -8,10 +8,10 @@ import { ListRow, ListSection } from '../../../components/List';
 import ScreenScroll from '../../../components/ScreenScroll';
 import SectionHeading from '../../../components/SectionHeading';
 import { colors, layout, space } from '../../../design-system/theme';
-import { amountUnit } from '../../../exercises/amount';
 import { useProfile } from '../../../profile/ProfileProvider';
-import { dateText, setsText, setText } from '../../../workouts/format';
-import { personalRecords, setCount, volumePerWeek } from '../../../workouts/stats';
+import { dateText, setsText } from '../../../workouts/format';
+import RecordsSection from '../../../workouts/RecordsSection';
+import { setCount, volumePerWeek } from '../../../workouts/stats';
 import { useStartWorkout } from '../../../workouts/useStartWorkout';
 import VolumeHero from '../../../workouts/VolumeHero';
 import { useWorkouts } from '../../../workouts/WorkoutsProvider';
@@ -62,7 +62,6 @@ export default function ProgressScreen() {
   }
 
   const weeks = volumePerWeek(workouts, WEEKS);
-  const records = personalRecords(workouts);
 
   return (
     <ScreenScroll
@@ -72,14 +71,7 @@ export default function ProgressScreen() {
       // Someone who only trains with body weight or on time has no volume to show.
       hero={weeks.some((w) => w.kg > 0) ? <VolumeHero weeks={weeks} units={units} /> : undefined}
     >
-      <View style={styles.section}>
-        <SectionHeading>Records</SectionHeading>
-        <ListSection footer="Je zwaarste set per oefening, of de meeste reps of langste tijd.">
-          {records.map((r) => (
-            <ListRow key={r.exerciseId} label={r.name} value={setText(r.best, units, amountUnit(r.exerciseId))} />
-          ))}
-        </ListSection>
-      </View>
+      <RecordsSection workouts={workouts} units={units} />
 
       <View style={styles.section}>
         <SectionHeading>Laatste workouts</SectionHeading>

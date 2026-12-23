@@ -11,6 +11,7 @@ import PrimaryButton from '../../../components/PrimaryButton';
 import ProfileHeader from '../../../components/ProfileHeader';
 import { FieldMessage } from '../../../components/TextField';
 import { colors, layout } from '../../../design-system/theme';
+import { exercisesText } from '../../../plans/types';
 import ClientMissing from '../../../pro/ClientMissing';
 import { useClient } from '../../../pro/ClientsProvider';
 import { unlink } from '../../../pro/proApi';
@@ -25,10 +26,10 @@ import {
   weightText,
 } from '../../../profile/format';
 import { useProfile } from '../../../profile/ProfileProvider';
-import { dateText, setsText } from '../../../workouts/format';
-import { setCount, trainedDaysThisWeek } from '../../../workouts/stats';
+import { dateText } from '../../../workouts/format';
+import { trainedDaysThisWeek } from '../../../workouts/stats';
 
-/** A client, as their trainer sees them: body data, goals, plans and the latest workouts. */
+/** A client, as their trainer sees them: to send and change plans, and to follow their training. */
 export default function ClientScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useAuth();
@@ -45,13 +46,14 @@ export default function ClientScreen() {
   // In the trainer's own units.
   const profile = { ...client.profile, unit_system: own?.unit_system ?? 'metric' };
   const name = displayName(profile, 'Klant zonder naam');
+  const last = client.workouts[0];
   const days = trainedDaysThisWeek(client.workouts).filter(Boolean).length;
 
   function confirmUnlink(trainerId: string) {
     openActionSheet({
       icon: Link2Off,
       title: `Koppeling met ${name} stoppen?`,
-      body: 'Je ziet de gegevens en workouts dan niet meer. Opnieuw koppelen kan met een nieuwe QR-code.',
+      body: 'Je ziet de gegevens en workouts dan niet meer. De schema’s blijven bij je klant. Opnieuw koppelen kan met een nieuwe QR-code.',
       actions: [
         {
           label: 'Koppeling stoppen',
@@ -87,6 +89,41 @@ export default function ClientScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={pullToRefresh} tintColor={colors.textMuted} />}
       >
         <ProfileHeader name={name} detail={goalsText(profile)} avatarUrl={profile.avatar_url} />
+        <PrimaryButton
+          label="Schema sturen"
+          onPress={() => router.push({ pathname: '/client/[id]/send', params: { id } })}
+        />
+
+        <ListSection title="Opvolgen">
+          <ListRow
+            label="Voortgang"
+            detail="Volume per week en records"
+            onPress={() => router.push({ pathname: '/client/[id]/progress', params: { id } })}
+          />
+          <ListRow
+            label="Voorbije workouts"
+            detail={last ? `Laatste op ${dateText(new Date(last.started_at))}` : 'Nog geen workouts'}
+            value={last && String(client.workouts.length)}
+            onPress={() => router.push({ pathname: '/client/[id]/workouts', params: { id } })}
+          />
+        </ListSection>
+
+        <ListSection title="Schema’s">
+          {client.plans.length === 0 ? (
+            <ListRow label="Nog geen schema’s" disabled />
+          ) : (
+            client.plans.map((plan) => (
+              <ListRow
+                key={plan.id}
+                label={plan.name}
+                detail={plan.trainer_id === session.user.id ? 'Door jou gestuurd' : undefined}
+                value={exercisesText(plan)}
+                accessibilityHint="Opent het schema om het aan te passen"
+                onPress={() => router.push({ pathname: '/client/[id]/plan/[planId]', params: { id, planId: plan.id } })}
+              />
+            ))
+          )}
+        </ListSection>
 
         <ListSection title="Training">
           <ListRow label="Deze week" value={`${days} ${days === 1 ? 'dag' : 'dagen'} getraind`} />
@@ -99,41 +136,6 @@ export default function ClientScreen() {
           <ListRow label="Leeftijd" value={ageText(profile)} />
           <ListRow label="Lengte" value={heightText(profile)} />
           <ListRow label="Gewicht" value={weightText(profile)} />
-        </ListSection>
-
-        <ListSection title="Schema’s">
-          {client.plans.length === 0 ? (
-            <ListRow label="Nog geen schema’s" disabled />
-          ) : (
-            client.plans.map((plan) => (
-              <ListRow
-                key={plan.id}
-                label={plan.name}
-                value={plan.exercises.length === 1 ? '1 oefening' : `${plan.exercises.length} oefeningen`}
-                onPress={() => router.push({ pathname: '/client/[id]/plan/[planId]', params: { id, planId: plan.id } })}
-              />
-            ))
-          )}
-        </ListSection>
-
-        <ListSection title="Laatste workouts">
-          {client.workouts.length === 0 ? (
-            <ListRow label="Nog geen workouts" disabled />
-          ) : (
-            client.workouts.map((workout) => (
-              <ListRow
-                key={workout.id}
-                label={workout.name}
-                value={`${dateText(new Date(workout.started_at))} · ${setsText(setCount(workout))}`}
-                onPress={() =>
-                  router.push({
-                    pathname: '/client/[id]/workout/[workoutId]',
-                    params: { id, workoutId: workout.id },
-                  })
-                }
-              />
-            ))
-          )}
         </ListSection>
 
         {(error || failed) && <FieldMessage text={error ?? 'Vernieuwen is niet gelukt. Je ziet de vorige gegevens.'} />}

@@ -1,3 +1,4 @@
+import { simplify } from '../lib/text';
 import type { PartKey } from '../plans/types';
 import { equipmentLabel, GROUPS } from './groups';
 import { EXERCISES } from './library';
@@ -7,16 +8,6 @@ import type { EquipmentKey, Exercise, GroupKey } from './types';
 export type ExerciseFilter = { query: string; groups: GroupKey[]; equipment: EquipmentKey[] };
 
 export const NO_FILTER: ExerciseFilter = { query: '', groups: [], equipment: [] };
-
-/** Lower case, without accents and hyphens, so "een been" finds "Op één been staan". */
-function simplify(text: string) {
-  return text
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[-\s]+/g, ' ')
-    .trim();
-}
 
 /** Everything an exercise can be found by: names, group and equipment. */
 const searchText = new Map(

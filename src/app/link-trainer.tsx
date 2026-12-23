@@ -30,12 +30,18 @@ const STEPS = [
   'Je ziet het hier meteen als de koppeling gelukt is.',
 ];
 
-/** Everything client_details() in Supabase shares. Keep this list complete: it is what the user agrees to. */
+/** Everything client_details() in Supabase shares. Keep both lists complete: they are what the user agrees to. */
 const SHARED = [
   ['Over jou', 'Naam, foto, geslacht, leeftijd, lengte en gewicht'],
   ['Je training', 'Ervaring, doelen en weekdoel'],
   ['Je schema’s', 'Met oefeningen en notities'],
-  ['Je workouts', 'De laatste 30, met sets, gewichten en notities'],
+  ['Je workouts', 'Allemaal, met sets, gewichten en notities'],
+] as const;
+
+/** Everything save_client_plan() lets a trainer change. */
+const ALLOWED = [
+  ['Schema’s sturen', 'Ze staan meteen tussen je eigen schema’s'],
+  ['Je schema’s aanpassen', 'Ook de schema’s die je zelf maakte'],
 ] as const;
 
 const nameOf = (trainer: Trainer) => trainer.name ?? 'Je trainer';
@@ -98,7 +104,7 @@ export default function LinkTrainerScreen() {
     openActionSheet({
       icon: Link2Off,
       title: `Koppeling met ${nameOf(trainer)} stoppen?`,
-      body: 'Je trainer ziet je gegevens en workouts dan niet meer.',
+      body: 'Je trainer ziet je gegevens en workouts dan niet meer. De schema’s die je kreeg, blijven staan.',
       actions: [
         {
           label: 'Koppeling stoppen',
@@ -127,7 +133,7 @@ export default function LinkTrainerScreen() {
           <StatusHero
             icon={UserCheck}
             title="Gekoppeld!"
-            body={`${nameOf(linked)} kan je training nu volgen. Je kan de koppeling altijd stoppen in je profiel.`}
+            body={`${nameOf(linked)} kan je training nu volgen en je schema’s sturen. Je kan de koppeling altijd stoppen in je profiel.`}
           />
         </ScrollView>
         <View style={styles.footer}>
@@ -163,7 +169,7 @@ export default function LinkTrainerScreen() {
           <Text style={styles.title} accessibilityRole="header">
             Train samen met je personal trainer
           </Text>
-          <Text style={styles.body}>Je trainer scant je QR-code en kan daarna je training volgen in Forged.</Text>
+          <Text style={styles.body}>Je trainer scant je QR-code en kan daarna je training volgen en je schema’s sturen.</Text>
         </View>
 
         {!!trainers?.length && (
@@ -182,8 +188,16 @@ export default function LinkTrainerScreen() {
           </ListSection>
         )}
 
-        <ListSection title="Dit ziet je trainer" footer="Je trainer kan niets aanpassen. Je kan de koppeling altijd stoppen.">
+        <ListSection title="Dit ziet je trainer">
           {SHARED.map(([label, detail]) => (
+            <ListRow key={label} label={label} detail={detail} />
+          ))}
+        </ListSection>
+        <ListSection
+          title="Dit kan je trainer doen"
+          footer="Je trainer kan geen schema’s verwijderen, en je workouts en gegevens niet aanpassen. Je kan de koppeling altijd stoppen."
+        >
+          {ALLOWED.map(([label, detail]) => (
             <ListRow key={label} label={label} detail={detail} />
           ))}
         </ListSection>
