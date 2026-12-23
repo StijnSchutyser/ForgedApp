@@ -1,6 +1,7 @@
-import { HStack, Image, ProgressView, Spacer, Text, VStack } from '@expo/ui/swift-ui';
+import { Button, HStack, Image, ProgressView, Spacer, Text, VStack } from '@expo/ui/swift-ui';
 import {
   activityBackgroundTint,
+  buttonStyle,
   font,
   foregroundStyle,
   frame,
@@ -11,9 +12,11 @@ import {
   progressViewStyle,
   tint,
 } from '@expo/ui/swift-ui/modifiers';
-import { createLiveActivity, type LiveActivityEnvironment } from 'expo-widgets';
+import { addUserInteractionListener, createLiveActivity, type LiveActivityEnvironment } from 'expo-widgets';
 
 import { colors } from '../design-system/theme';
+import { ADD, CLOSE } from './buttons';
+import { REST_STEP } from './rest';
 
 // Only load this file through outside.ts: Expo Go doesn't have expo-widgets.
 
@@ -22,7 +25,9 @@ type Props = {
   from: number;
   to: number;
   text: string;
-  /** Passed in, because the function below can't reach anything outside itself. */
+  /** This and what follows is passed in, because the function below can't reach anything outside itself. */
+  add: { target: string; label: string };
+  close: { target: string };
   color: { back: string; brand: string; done: string; text: string; muted: string };
 };
 
@@ -59,11 +64,23 @@ const RestActivity = createLiveActivity('RestActivity', (props: Props, environme
   );
   const next = (
     <Text modifiers={[font({ size: 13 }), foregroundStyle(color.muted), lineLimit(1)]}>
-      {text ? `Hierna: ${text}` : 'Tijd voor je volgende set'}
+      {!text ? 'Tijd om aan de slag te gaan' : over ? `Aan de slag: ${text}` : `Hierna: ${text}`}
     </Text>
   );
   const bar = over ? null : (
     <ProgressView timerInterval={range} countsDown modifiers={[progressViewStyle('linear'), tint(accent)]} />
+  );
+
+  // Always there, so there is something to do at 0:00 as well when iOS is late with "stale".
+  const buttons = (
+    <HStack spacing={8}>
+      <Button target={props.add.target} label={props.add.label} modifiers={[buttonStyle('bordered'), tint(accent)]} />
+      <Button
+        target={props.close.target}
+        label={over ? 'Sluiten' : 'Overslaan'}
+        modifiers={[buttonStyle('bordered'), tint(color.text)]}
+      />
+    </HStack>
   );
 
   return {
@@ -78,6 +95,7 @@ const RestActivity = createLiveActivity('RestActivity', (props: Props, environme
           <Spacer />
           {time(34, 110)}
         </HStack>
+        {buttons}
       </VStack>
     ),
     compactLeading: symbol,
@@ -90,6 +108,7 @@ const RestActivity = createLiveActivity('RestActivity', (props: Props, environme
       <VStack alignment="leading" spacing={8} modifiers={[padding({ horizontal: 8, bottom: 8 })]}>
         {next}
         {bar}
+        {buttons}
       </VStack>
     ),
   };
@@ -100,6 +119,8 @@ export async function show(endsAt: number, total: number, text: string) {
     from: endsAt - total,
     to: endsAt,
     text,
+    add: { target: ADD, label: `+${REST_STEP} s` },
+    close: { target: CLOSE },
     color: {
       back: colors.surfaceCard,
       brand: colors.brandPrimary,
@@ -118,4 +139,9 @@ export async function show(endsAt: number, total: number, text: string) {
 
 export async function hide() {
   await Promise.all(RestActivity.getInstances().map((activity) => activity.end('immediate')));
+}
+
+/** Tells which button was tapped. iOS wakes the app for it, without opening it. */
+export function onButton(listener: (target: string) => void) {
+  return addUserInteractionListener(({ target }) => listener(target));
 }

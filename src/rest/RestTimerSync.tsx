@@ -1,12 +1,20 @@
 import * as Haptics from 'expo-haptics';
-import { useEffect } from 'react';
+import { BellRing } from 'lucide-react-native';
+import { useEffect, useRef } from 'react';
 import { AccessibilityInfo, AppState, Platform } from 'react-native';
 
+import { openActionSheet } from '../components/ActionSheet';
 import { useNotifications } from '../notifications/NotificationsProvider';
 import { useDraft } from '../workouts/DraftProvider';
-import { moveRest, REST_DONE_MS, setNumberText } from './rest';
-import { changedOutside, hideRest, showRest } from './outside';
+import { ADD } from './buttons';
+import { addToRest, moveRest, REST_DONE_MS, REST_STEP, setNumberText } from './rest';
+import { changedOutside, hideRest, onOutsideButton, showRest } from './outside';
 import { useRest } from './useRest';
+
+/** Whether the user was asked for notifications at the end of a rest. Once per phone. */
+const ASKED_KEY = 'forged.restAlert.asked';
+/** Lets the big timer slide in first. */
+const ASK_DELAY = 1000;
 
 /**
  * Keeps the rest timer on the lock screen, in the Dynamic Island and between the notifications the
@@ -15,7 +23,7 @@ import { useRest } from './useRest';
 export default function RestTimerSync() {
   const { rest, next } = useRest();
   const { setDraft } = useDraft();
-  const { enabled } = useNotifications();
+  const { enabled, permission, setEnabled, openSystemSettings } = useNotifications();
   const { startedAt, endsAt, total } = rest ?? {};
   const text = next ? `${next.name} · ${setNumberText(next)}` : '';
 
@@ -23,6 +31,43 @@ export default function RestTimerSync() {
     if (!startedAt || !endsAt || !total) hideRest();
     else if (endsAt > Date.now()) showRest({ id: startedAt, endsAt, total, text, alert: enabled });
   }, [startedAt, endsAt, total, text, enabled]);
+
+  // Without permission nothing can tell outside the app that the rest is over, so ask at the first rest.
+  const firstRest = useRef(startedAt);
+  useEffect(() => {
+    if (!startedAt || startedAt === firstRest.current) return;
+    if (permission === 'granted' || localStorage.getItem(ASKED_KEY)) return;
+    const timer = setTimeout(() => {
+      localStorage.setItem(ASKED_KEY, 'true');
+      const blocked = permission === 'blocked';
+      openActionSheet({
+        icon: BellRing,
+        title: 'Een seintje als je rust voorbij is?',
+        body: `Dan weet je ook in een andere app wanneer je weer aan de slag kan. ${
+          blocked ? 'Zet meldingen voor Forged aan in de instellingen van je toestel.' : 'Hiermee zet je alle meldingen van Forged aan.'
+        }`,
+        actions: [
+          blocked
+            ? { label: 'Naar instellingen', onPress: openSystemSettings }
+            : { label: 'Aanzetten', onPress: () => void setEnabled(true) },
+        ],
+        cancel: 'Niet nu',
+      });
+    }, ASK_DELAY);
+    return () => clearTimeout(timer);
+    // Only when a rest starts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startedAt]);
+
+  useEffect(
+    () =>
+      onOutsideButton((button) =>
+        setDraft((now) => now?.rest ? { ...now, rest: button === ADD ? addToRest(now.rest, REST_STEP) : null } : now),
+      ),
+    // setDraft always changes the newest workout.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
 
   // Signed out: nothing may stay on the lock screen.
   useEffect(() => () => hideRest(), []);

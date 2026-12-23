@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Check, SkipForward } from 'lucide-react-native';
+import { Check, SkipForward, X } from 'lucide-react-native';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '../design-system/Icon';
@@ -46,28 +46,24 @@ function Bar({ rest, next, add, skip }: Props) {
           )}
         </View>
       </Pressable>
-      {!done && (
-        <>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${REST_STEP} seconden langer rusten`}
-            onPress={() => add(REST_STEP)}
-            android_ripple={{ color: colors.disabledFill }}
-            style={({ pressed }) => [styles.button, pressed && styles.pressed]}
-          >
-            <Text style={styles.buttonText}>+{REST_STEP} s</Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Rust overslaan"
-            onPress={skip}
-            android_ripple={{ color: colors.disabledFill }}
-            style={({ pressed }) => [styles.button, pressed && styles.pressed]}
-          >
-            <Icon icon={SkipForward} size={icon.sizeInline} color={colors.textPrimary} />
-          </Pressable>
-        </>
-      )}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${REST_STEP} seconden langer rusten`}
+        onPress={() => add(REST_STEP)}
+        android_ripple={{ color: colors.disabledFill }}
+        style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+      >
+        <Text style={styles.buttonText}>+{REST_STEP} s</Text>
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={done ? 'Timer sluiten' : 'Rust overslaan'}
+        onPress={skip}
+        android_ripple={{ color: colors.disabledFill }}
+        style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+      >
+        <Icon icon={done ? X : SkipForward} size={icon.sizeInline} color={colors.textPrimary} />
+      </Pressable>
     </View>
   );
 }

@@ -55,7 +55,7 @@ internal object RestNotification {
       .addAction(0, rest.skipLabel, tell(context, RestTimerReceiver.SKIP))
       .build()
 
-    NotificationManagerCompat.from(context).cancel(DONE)
+    cancelDone(context)
     post(context, COUNTDOWN, notification)
   }
 
@@ -79,6 +79,8 @@ internal object RestNotification {
       .setPriority(NotificationCompat.PRIORITY_HIGH)
       .setDefaults(NotificationCompat.DEFAULT_ALL)
       .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+      .addAction(0, rest.addLabel, tell(context, RestTimerReceiver.ADD))
+      .addAction(0, rest.closeLabel, tell(context, RestTimerReceiver.CLOSE))
       .build()
     post(context, DONE, notification)
   }
@@ -86,10 +88,12 @@ internal object RestNotification {
   fun hide(context: Context) {
     Rest.clear(context)
     cancelCountdown(context)
-    NotificationManagerCompat.from(context).cancel(DONE)
+    cancelDone(context)
   }
 
   fun cancelCountdown(context: Context) = NotificationManagerCompat.from(context).cancel(COUNTDOWN)
+
+  fun cancelDone(context: Context) = NotificationManagerCompat.from(context).cancel(DONE)
 
   fun endOf(context: Context, id: Long): Long? = Rest.saved(context)?.takeIf { it.id == id }?.endsAt
 
