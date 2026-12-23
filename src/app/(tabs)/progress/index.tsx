@@ -8,6 +8,7 @@ import { ListRow, ListSection } from '../../../components/List';
 import ScreenScroll from '../../../components/ScreenScroll';
 import SectionHeading from '../../../components/SectionHeading';
 import { colors, layout, space } from '../../../design-system/theme';
+import { amountUnit } from '../../../exercises/amount';
 import { useProfile } from '../../../profile/ProfileProvider';
 import { dateText, setsText, setText } from '../../../workouts/format';
 import { personalRecords, setCount, volumePerWeek } from '../../../workouts/stats';
@@ -75,7 +76,7 @@ export default function ProgressScreen() {
         <SectionHeading>Records</SectionHeading>
         <ListSection footer="Je zwaarste set per oefening, of de meeste reps of langste tijd.">
           {records.map((r) => (
-            <ListRow key={r.exerciseId} label={r.name} value={setText(r.best, units)} />
+            <ListRow key={r.exerciseId} label={r.name} value={setText(r.best, units, amountUnit(r.exerciseId))} />
           ))}
         </ListSection>
       </View>

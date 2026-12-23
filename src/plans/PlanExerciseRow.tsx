@@ -1,12 +1,13 @@
-import { SlidersHorizontal, X } from 'lucide-react-native';
+import { X } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import Chip from '../components/Chip';
 import NumberField from '../components/NumberField';
+import TextLink from '../components/TextLink';
 import { Icon } from '../design-system/Icon';
 import { colors, icon, space, touch, typography } from '../design-system/theme';
-import { exerciseName, findExercise } from '../exercises/library';
+import { amountUnit } from '../exercises/amount';
+import { exerciseName } from '../exercises/library';
 import ExerciseOptions, { type Partner } from './ExerciseOptions';
 import RepsFields from './RepsFields';
 import { optionsText, withSets, type ExerciseTarget } from './targets';
@@ -23,7 +24,7 @@ type Props = {
 export default function PlanExerciseRow({ exercise, onChange, onRemove, partners }: Props) {
   const [open, setOpen] = useState(false);
   const name = exerciseName(exercise.exercise_id);
-  const timed = findExercise(exercise.exercise_id)?.logType === 'time';
+  const unit = amountUnit(exercise.exercise_id);
   const inBlock = !!exercise.block;
   const summary = optionsText(exercise, inBlock);
   const change = (target: ExerciseTarget) => onChange({ ...exercise, ...target });
@@ -48,12 +49,12 @@ export default function PlanExerciseRow({ exercise, onChange, onRemove, partners
             <Text style={styles.sign}>×</Text>
           </>
         )}
-        <RepsFields name={name} timed={timed} target={exercise} onChange={change} />
-        <View style={styles.chip}>
-          <Chip
+        <RepsFields name={name} unit={unit} target={exercise} onChange={change} />
+        <View style={styles.link}>
+          <TextLink
             label={open ? 'Sluiten' : 'Opties'}
             accessibilityLabel={`Opties voor ${name} ${open ? 'sluiten' : 'openen'}`}
-            icon={SlidersHorizontal}
+            expanded={open}
             onPress={() => setOpen(!open)}
           />
         </View>
@@ -61,7 +62,7 @@ export default function PlanExerciseRow({ exercise, onChange, onRemove, partners
       {open ? (
         <ExerciseOptions
           name={name}
-          timed={timed}
+          timed={unit !== 'reps'}
           target={exercise}
           onChange={change}
           inBlock={inBlock}
@@ -96,6 +97,9 @@ export function SetsField({ name, label, value, onChange }: SetsFieldProps) {
   );
 }
 
+/** Height of a NumberField. */
+const FIELD = (Platform.OS === 'ios' ? touch.ios : touch.android) - space[1];
+
 const styles = StyleSheet.create({
   row: { gap: space[2], paddingHorizontal: space[4], paddingVertical: space[3] },
   head: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
@@ -105,8 +109,8 @@ const styles = StyleSheet.create({
   caption: { ...typography.caption, color: colors.textMuted },
   field: { width: space[12] },
   sign: { ...typography.body, color: colors.textMuted, paddingBottom: space[2] },
-  // Centred on the fields, which are a little higher than a chip.
-  chip: { marginLeft: 'auto', paddingBottom: space[1] / 2 },
+  // Centred on the fields.
+  link: { marginLeft: 'auto', alignSelf: 'flex-end', height: FIELD, justifyContent: 'center' },
   summary: { ...typography.caption, fontVariant: ['tabular-nums'], color: colors.textMuted },
   note: { ...typography.caption, color: colors.textSecondary },
 });

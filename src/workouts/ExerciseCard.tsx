@@ -9,7 +9,7 @@ import ExerciseOptions, { type Partner } from '../plans/ExerciseOptions';
 import RepsFields from '../plans/RepsFields';
 import { optionsText, targetText, withSets } from '../plans/targets';
 import type { UnitSystem } from '../profile/types';
-import { EMPTY_SET, fullTarget } from './draft';
+import { EMPTY_SET, fullTarget, unitOf } from './draft';
 import SetRow, { SetHeader } from './SetRow';
 import type { DraftExercise, LoggedSet } from './types';
 
@@ -33,9 +33,9 @@ export default function ExerciseCard({ exercise, previous, units, onChange, onRe
   // A pyramid has a number of reps for every set, also for ones added during the workout.
   const asked = fullTarget(exercise.target);
   const target = asked.reps_per_set ? withSets(asked, sets.length) : asked;
-  const timed = logType === 'time';
+  const unit = unitOf(exercise);
   const inBlock = !!exercise.block;
-  const goal = targetText(target);
+  const goal = targetText(target, unit);
   const summary = optionsText(target, inBlock);
   const done = sets.filter((s) => s.done).length;
   const complete = done === sets.length;
@@ -96,7 +96,7 @@ export default function ExerciseCard({ exercise, previous, units, onChange, onRe
       </View>
 
       <View style={styles.sets}>
-        <SetHeader logType={logType} units={units} />
+        <SetHeader logType={logType} unit={unit} units={units} />
         {sets.map((set, i) => (
           <View key={i}>
             {ios && i > 0 && <View style={styles.divider} />}
@@ -106,6 +106,7 @@ export default function ExerciseCard({ exercise, previous, units, onChange, onRe
               previous={previous[i]}
               target={target}
               logType={logType}
+              unit={unit}
               units={units}
               onChange={(next) => onChange({ ...exercise, sets: sets.map((s, j) => (j === i ? next : s)) })}
             />
@@ -117,7 +118,7 @@ export default function ExerciseCard({ exercise, previous, units, onChange, onRe
         <View style={styles.options}>
           <ExerciseOptions
             name={name}
-            timed={timed}
+            timed={unit !== 'reps'}
             target={target}
             onChange={(next) => onChange({ ...exercise, target: next })}
             inBlock={inBlock}
@@ -125,7 +126,7 @@ export default function ExerciseCard({ exercise, previous, units, onChange, onRe
             reps={
               <RepsFields
                 name={name}
-                timed={timed}
+                unit={unit}
                 target={target}
                 onChange={(next) => onChange({ ...exercise, target: next })}
               />
@@ -153,7 +154,7 @@ export default function ExerciseCard({ exercise, previous, units, onChange, onRe
           android_ripple={{ color: colors.disabledFill }}
           style={({ pressed }) => [styles.add, ios && pressed && styles.pressed]}
         >
-          <Icon icon={SlidersHorizontal} size={icon.sizeInline} color={colors.textPrimary} />
+          {!open && <Icon icon={SlidersHorizontal} size={icon.sizeInline} color={colors.textPrimary} />}
           <Text style={styles.addText}>{open ? 'Sluiten' : 'Opties'}</Text>
         </Pressable>
       </View>

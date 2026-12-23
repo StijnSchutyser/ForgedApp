@@ -1,3 +1,4 @@
+import type { AmountUnit } from '../exercises/amount';
 import type { LogType } from '../exercises/types';
 import type { ExerciseTarget } from '../plans/targets';
 import type { UnitSystem } from '../profile/types';
@@ -37,7 +38,7 @@ export type WorkoutInput = Omit<Workout, 'id'>;
 /** A set while training: what the user typed, in their own unit. */
 export type DraftSet = {
   weight: string;
-  /** Reps, or seconds for an exercise on time. */
+  /** Reps, seconds or minutes; see DraftExercise.unit. */
   amount: string;
   done: boolean;
 };
@@ -46,6 +47,8 @@ export type DraftExercise = {
   exerciseId: string;
   name: string;
   logType: LogType;
+  /** What the amounts are typed in. Workouts started with an older version miss it: reps or seconds. */
+  unit?: AmountUnit;
   /** What to aim for. Workouts started with an older version of the app miss it, or some of it. */
   target?: Partial<ExerciseTarget>;
   /** Exercises with the same number are a superset or circuit; see plans/blocks.ts. */

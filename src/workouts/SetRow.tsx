@@ -6,6 +6,7 @@ import { Platform, Pressable, StyleSheet, Text, View, type TextInputInstance } f
 import NumberField from '../components/NumberField';
 import { Icon } from '../design-system/Icon';
 import { colors, icon, radius, space, touch, typography } from '../design-system/theme';
+import { AMOUNT_LABEL, type AmountUnit } from '../exercises/amount';
 import type { LogType } from '../exercises/types';
 import { amountText, type ExerciseTarget } from '../plans/targets';
 import type { UnitSystem } from '../profile/types';
@@ -15,16 +16,16 @@ import type { DraftSet, LoggedSet } from './types';
 
 const ios = Platform.OS === 'ios';
 
-const amountLabel = (logType: LogType) => (logType === 'time' ? 'Seconden' : 'Reps');
+const SHORT_LABEL: Record<AmountUnit, string> = { reps: 'Reps', seconds: 'Sec', minutes: 'Min' };
 
 /** Column titles above the first set. */
-export function SetHeader({ logType, units }: { logType: LogType; units: UnitSystem }) {
+export function SetHeader({ logType, unit, units }: { logType: LogType; unit: AmountUnit; units: UnitSystem }) {
   return (
     <View style={styles.header} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Text style={[styles.headerText, styles.index]}>Set</Text>
       <Text style={[styles.headerText, styles.previous]}>Vorige</Text>
       {logType === 'weight_reps' && <Text style={[styles.headerText, styles.weight]}>{unitLabel(units)}</Text>}
-      <Text style={[styles.headerText, styles.amount]}>{logType === 'time' ? 'Sec' : 'Reps'}</Text>
+      <Text style={[styles.headerText, styles.amount]}>{SHORT_LABEL[unit]}</Text>
       <Text style={[styles.headerText, styles.checkHeader]}>Klaar</Text>
     </View>
   );
@@ -37,6 +38,7 @@ type Props = {
   previous: LoggedSet | undefined;
   target: ExerciseTarget;
   logType: LogType;
+  unit: AmountUnit;
   units: UnitSystem;
   onChange: (set: DraftSet) => void;
 };
@@ -45,14 +47,14 @@ type Props = {
  * One set in the log: number, last time's result, weight, reps and a check. The fields show the
  * plan's or last time's numbers in grey; ticking the set off without typing takes those over.
  */
-export default function SetRow({ number, set, previous, target, logType, units, onChange }: Props) {
+export default function SetRow({ number, set, previous, target, logType, unit, units, onChange }: Props) {
   const amountField = useRef<TextInputInstance>(null);
-  const hint = suggestion(previous, units, target, number - 1);
-  const previousText = previous ? setText(previous, units) : '–';
+  const hint = suggestion(previous, units, target, number - 1, unit);
+  const previousText = previous ? setText(previous, units, unit) : '–';
 
   function toggle() {
     if (set.done) return onChange({ ...set, done: false });
-    const completed = completeSet(set, previous, units, target, number - 1);
+    const completed = completeSet(set, previous, units, target, number - 1, unit);
     if (!completed) return amountField.current?.focus();
     if (ios) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     else Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Confirm);
@@ -77,16 +79,17 @@ export default function SetRow({ number, set, previous, target, logType, units, 
           value={set.weight}
           placeholder={hint.weight}
           decimal
-          onChangeText={(weight) => onChange(editSet(set, { weight }, units))}
+          onChangeText={(weight) => onChange(editSet(set, { weight }, units, unit))}
         />
       )}
       <NumberField
         ref={amountField}
         style={styles.amount}
-        label={`Set ${number}, ${amountLabel(logType).toLowerCase()}`}
+        label={`Set ${number}, ${AMOUNT_LABEL[unit].toLowerCase()}`}
         value={set.amount}
-        placeholder={hint.amount || amountText(target, number - 1)}
-        onChangeText={(amount) => onChange(editSet(set, { amount }, units))}
+        placeholder={hint.amount || amountText(target, number - 1, unit)}
+        decimal={unit === 'minutes'}
+        onChangeText={(amount) => onChange(editSet(set, { amount }, units, unit))}
       />
       <Pressable
         accessibilityRole="checkbox"

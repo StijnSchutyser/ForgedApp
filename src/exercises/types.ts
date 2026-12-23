@@ -43,6 +43,8 @@ export type Exercise = {
   /** Name as shown in the app: Dutch, or English where gyms use the English name. */
   name: string;
   logType: LogType;
+  /** On time, and long enough to count in minutes instead of seconds. */
+  inMinutes?: boolean;
   /** The one group it is listed under: the muscle it trains most, or a kind such as cardio. */
   group: GroupKey;
   equipment: EquipmentKey;
