@@ -50,6 +50,16 @@ export default function RestTimerSync() {
     return () => subscription.remove();
   }, []);
 
+  async function turnOnAlarm() {
+    const answer = await askAlarmPermission();
+    setAlarmState(answer);
+    // No alarm after all (the simulator of iOS 27 always refuses): the notification is the backup.
+    if (answer !== 'granted' && permission === 'undetermined') {
+      localStorage.setItem(ASKED_KEY, 'true');
+      await setEnabled(true);
+    }
+  }
+
   // Without permission nothing can tell outside the app that the rest is over, so ask at the first rest.
   const firstRest = useRef(startedAt);
   useEffect(() => {
@@ -64,7 +74,7 @@ export default function RestTimerSync() {
           icon: AlarmClock,
           title: 'Een alarm als je rust voorbij is?',
           body: 'Dan weet je altijd wanneer je weer aan de slag kan, ook in een andere app of met je iPhone op stil.',
-          actions: [{ label: 'Aanzetten', onPress: () => void askAlarmPermission().then(setAlarmState) }],
+          actions: [{ label: 'Aanzetten', onPress: turnOnAlarm }],
           cancel: 'Niet nu',
         });
         return;
