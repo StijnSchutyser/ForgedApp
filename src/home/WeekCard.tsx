@@ -1,4 +1,4 @@
-import { Check, ChevronRight, CircleCheck, Clock, Dumbbell, Flame, Target, type LucideIcon } from 'lucide-react-native';
+import { Check, ChevronRight, CircleCheck, Clock, Dumbbell, Flag, Flame, type LucideIcon } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
@@ -111,7 +111,7 @@ export default function WeekCard({ trainedDays, planned, goal, status, onSetGoal
             hitSlop={space[3]}
             style={({ pressed }) => [styles.goalRow, pressed && styles.pressed]}
           >
-            <Icon icon={Target} size={icon.sizeInline} color={colors.textPrimary} />
+            <Icon icon={Flag} size={icon.sizeInline} color={colors.textPrimary} />
             <Text style={styles.setGoal}>Stel je weekdoel in</Text>
             <Icon icon={ChevronRight} size={icon.sizeInline} color={colors.textMuted} />
           </Pressable>
@@ -170,10 +170,10 @@ const STREAK_HINT = 'Train deze week om je streak te houden.';
 
 /** The text next to it always says the same, so the colour is only an extra. */
 const STATUS_ICON: Record<WeekStatus['kind'], { icon: LucideIcon; color: string }> = {
-  onTrack: { icon: Target, color: colors.textPrimary },
+  onTrack: { icon: Flag, color: colors.textPrimary },
   atRisk: { icon: Clock, color: colors.warning },
-  starting: { icon: Target, color: colors.textPrimary },
-  missed: { icon: Target, color: colors.textMuted },
+  starting: { icon: Flag, color: colors.textPrimary },
+  missed: { icon: Flag, color: colors.textMuted },
   reached: { icon: CircleCheck, color: colors.success },
 };
 

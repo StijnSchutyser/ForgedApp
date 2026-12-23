@@ -36,8 +36,6 @@ type Value = {
   openSystemSettings: () => void;
   markRead: (id: string) => void;
   markAllRead: () => void;
-  /** Empty the list, and remove them from Notification Centre so they don't come back. */
-  clearAll: () => void;
   /** Add a notification: in the list, and on the lock screen when notifications are on. */
   notify: (notification: NewNotification) => Promise<void>;
   /** Add a notification the system delivered (e.g. tapped on the lock screen); returns its id. */
@@ -144,10 +142,6 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       openSystemSettings: () => Linking.openSettings(),
       markRead: (id) => save((current) => current.map((n) => (n.id === id ? { ...n, read: true } : n))),
       markAllRead: () => save((current) => current.map((n) => ({ ...n, read: true }))),
-      clearAll: () => {
-        save(() => []);
-        Notifications.dismissAllNotificationsAsync();
-      },
       notify: async ({ kind, title, body, href }) => {
         if (!enabled) {
           save((current) => [newItem({ kind, title, body, href }), ...current]);

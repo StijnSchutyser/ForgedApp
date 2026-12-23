@@ -42,4 +42,4 @@ Docs: https://docs.expo.dev/eas/index.md
 
 ## Design system
 
-Read `DESIGN.md` before building or changing any UI. Take every colour, text style, spacing and radius from `src/design-system/theme.ts`; never hard-code values. Colours, shapes and text styles are the same on iOS and Android; behaviour follows the platform: Apple Human Interface Guidelines on iOS, Material 3 on Android, with native system components wherever they exist. Icons: `lucide-react-native` with `strokeWidth={1}` and `absoluteStrokeWidth`.
+Read `DESIGN.md` before building or changing any UI. Take every colour, text style, spacing and radius from `src/design-system/theme.ts`; never hard-code values. Colours, shapes and text styles are the same on iOS and Android; behaviour follows the platform: Apple Human Interface Guidelines on iOS, Material 3 on Android, with native system components wherever they exist. Icons: `lucide-react-native` with `strokeWidth={2}` and `absoluteStrokeWidth`.

@@ -9,7 +9,7 @@ type Props = {
   color: string;
 };
 
-/** Every Lucide icon in the app goes through here, so the 1px line from DESIGN.md always applies. */
+/** Every Lucide icon in the app goes through here, so the 2px line from DESIGN.md always applies. */
 export function Icon({ icon: Glyph, size = iconTokens.size, color }: Props) {
   return (
     <Glyph
