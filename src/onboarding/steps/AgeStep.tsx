@@ -18,7 +18,7 @@ export default function AgeStep({ value, onChange }: Props) {
     <View style={styles.container}>
       <StepHeader
         title="Hoe oud ben je?"
-        subtitle="Optioneel. Schuif naar je leeftijd, of sla deze vraag over. Alleen jij ziet het."
+        subtitle="Optioneel. Schuif naar je leeftijd, of sla deze vraag over. Alleen jij ziet het, en een trainer die je zelf koppelt."
       />
       <View style={styles.valueRow} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <Text style={[styles.value, value === null && styles.valueEmpty]} maxFontSizeMultiplier={1.3}>
