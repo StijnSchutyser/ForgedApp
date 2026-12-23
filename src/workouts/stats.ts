@@ -3,10 +3,12 @@ import type { LoggedExercise, LoggedSet, Workout } from './types';
 
 // Everything the app shows about past workouts is worked out here, from the saved workouts.
 
-const dayOf = (workout: Workout) => dayNumber(new Date(workout.started_at));
+type Started = Pick<Workout, 'started_at'>;
+
+const dayOf = (workout: Started) => dayNumber(new Date(workout.started_at));
 
 /** Seven values, Monday to Sunday of this week: did the user train that day? */
-export function trainedDaysThisWeek(workouts: Workout[], now = new Date()): boolean[] {
+export function trainedDaysThisWeek(workouts: Started[], now = new Date()): boolean[] {
   const today = dayNumber(now);
   const days = new Set(workouts.map(dayOf));
   const monday = today - ((now.getDay() + 6) % 7);

@@ -74,3 +74,12 @@ Tabs (via `NativeTabs`, `tintColor={colors.brandPrimary}`):
 | Schema's | `list.bullet.clipboard` / `list.bullet.clipboard.fill` | `assignment` |
 | Voortgang | `chart.line.uptrend.xyaxis` | `show_chart` |
 | Profiel | `person` / `person.fill` | `person` |
+
+De professionele kant (`src/app/pro/`) heeft een eigen tabbalk. Wisselen gaat met `AccountSwitch`, bovenaan Profiel en Account:
+
+| Tab | iOS `sf` (normaal / gekozen) | Android `md` |
+| --- | --- | --- |
+| Klanten | `person.2` / `person.2.fill` | `group` |
+| Account | `briefcase` / `briefcase.fill` | `work` |
+
+QR-codes komen uit `src/pro/QrCode.tsx`: carbon op chalk, afgeronde blokjes, het logo in het midden. Draai de kleuren niet om en maak de blokjes niet losser of het logo groter, want dan lezen sommige scanners de code niet meer.

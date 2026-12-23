@@ -1,10 +1,12 @@
 import { router } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 
 import { useAuth } from '../../../auth/AuthProvider';
-import Avatar from '../../../components/Avatar';
 import { ListRow, ListSection } from '../../../components/List';
-import Scene from '../../../components/Scene';
+import ProfileHeader from '../../../components/ProfileHeader';
+import AccountSwitch from '../../../pro/AccountSwitch';
+import { usePro } from '../../../pro/ProProvider';
+import { planText } from '../../../pro/types';
 import {
   ageText,
   displayName,
@@ -16,12 +18,13 @@ import {
   weightText,
 } from '../../../profile/format';
 import { useProfile } from '../../../profile/ProfileProvider';
-import { colors, layout, radius, space, surfaces, typography } from '../../../design-system/theme';
+import { colors, layout } from '../../../design-system/theme';
 
 /** Profile tab: who you are and the answers from the onboarding, each editable. */
 export default function ProfileScreen() {
   const { session } = useAuth();
   const { profile } = useProfile();
+  const { account } = usePro();
   const email = session?.user.email ?? '';
   const name = displayName(profile, email);
 
@@ -36,15 +39,9 @@ export default function ProfileScreen() {
       contentContainerStyle={styles.container}
       contentInsetAdjustmentBehavior="automatic"
     >
-      <Scene>
-        <View style={styles.header}>
-          <View style={styles.photo}>
-            <Avatar uri={profile.avatar_url} name={name} size={88} />
-          </View>
-          <Text style={styles.name}>{name}</Text>
-          {name !== email && <Text style={styles.email}>{email}</Text>}
-        </View>
-      </Scene>
+      <ProfileHeader name={name} detail={name !== email ? email : undefined} avatarUrl={profile.avatar_url}>
+        <AccountSwitch />
+      </ProfileHeader>
 
       <ListSection title="Over jou" footer="Tik op een gegeven om het aan te passen.">
         <ListRow label="Geslacht" value={genderText(profile)} onPress={edit('gender')} />
@@ -58,6 +55,27 @@ export default function ProfileScreen() {
         <ListRow label="Mijn doelen" value={goalsText(profile)} onPress={edit('goals')} />
         <ListRow label="Weekdoel" value={weeklyGoalText(profile)} onPress={edit('weekly-goal')} />
       </ListSection>
+
+      <ListSection title="Personal trainer" footer="Laat je trainer je QR-code scannen om je training te volgen.">
+        <ListRow label="Koppelen met je trainer" onPress={() => router.push('/link-trainer')} />
+      </ListSection>
+
+      <ListSection title="Voor professionals">
+        {account ? (
+          <ListRow
+            label="Professioneel account"
+            value={planText(account)}
+            accessibilityHint="Opent het beheer en je abonnement"
+            onPress={() => router.push('/pro-account')}
+          />
+        ) : (
+          <ListRow
+            label="Forged voor professionals"
+            detail="Volg je klanten op als personal trainer"
+            onPress={() => router.push('/pro-info')}
+          />
+        )}
+      </ListSection>
     </ScrollView>
   );
 }
@@ -65,18 +83,4 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   screen: { backgroundColor: colors.surfaceCanvas },
   container: { padding: layout.screenMargin, gap: layout.sectionGap },
-  // On the panel colour, because the bright part of the glow is too light for text.
-  header: {
-    alignSelf: 'stretch',
-    alignItems: 'center',
-    gap: space[1],
-    margin: space[4],
-    marginTop: space[12] * 2,
-    paddingHorizontal: space[4],
-    paddingBottom: space[6],
-    ...surfaces.panel,
-  },
-  photo: { marginTop: -space[12], padding: space[1], borderRadius: radius.pill, backgroundColor: colors.surfaceCard },
-  name: { ...typography.title, color: colors.textPrimary, textAlign: 'center' },
-  email: { ...typography.body, color: colors.textMuted, textAlign: 'center' },
 });

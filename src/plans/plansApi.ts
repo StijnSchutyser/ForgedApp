@@ -1,6 +1,6 @@
 import { supabase } from '../lib/supabase';
 import { DEFAULT_REST, tidyTarget } from './targets';
-import type { Plan, PlanInput } from './types';
+import type { Plan, PlanExercise, PlanInput } from './types';
 
 /** The user's own plans (row level security), newest first. */
 export async function fetchPlans(): Promise<Plan[]> {
@@ -10,23 +10,24 @@ export async function fetchPlans(): Promise<Plan[]> {
     .order('created_at', { ascending: false })
     .order('position', { referencedTable: 'exercises' });
   if (error) throw error;
-  return data.map((plan) => ({
-    ...plan,
-    // Options are missing as long as their columns don't exist yet.
-    exercises: plan.exercises.map((e) => ({
-      part: e.part,
-      exercise_id: e.exercise_id,
-      sets: e.sets ?? null,
-      reps_min: e.reps_min ?? null,
-      reps_max: e.reps_max ?? null,
-      reps_per_set: e.reps_per_set ?? null,
-      seconds: e.seconds ?? null,
-      rest_seconds: e.rest_seconds ?? DEFAULT_REST,
-      tempo: e.tempo ?? null,
-      note: e.note ?? null,
-      block: e.block ?? null,
-    })),
-  }));
+  return data.map((plan) => ({ ...plan, exercises: plan.exercises.map(toPlanExercise) }));
+}
+
+/** A row of workout_plan_exercises. Options are missing as long as their columns don't exist yet. */
+export function toPlanExercise(e: Partial<PlanExercise> & Pick<PlanExercise, 'part' | 'exercise_id'>): PlanExercise {
+  return {
+    part: e.part,
+    exercise_id: e.exercise_id,
+    sets: e.sets ?? null,
+    reps_min: e.reps_min ?? null,
+    reps_max: e.reps_max ?? null,
+    reps_per_set: e.reps_per_set ?? null,
+    seconds: e.seconds ?? null,
+    rest_seconds: e.rest_seconds ?? DEFAULT_REST,
+    tempo: e.tempo ?? null,
+    note: e.note ?? null,
+    block: e.block ?? null,
+  };
 }
 
 /** Creates a plan, or changes the existing one when an id is given. Its exercises are saved in the same step. */

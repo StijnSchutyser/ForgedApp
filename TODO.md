@@ -4,6 +4,10 @@ Open punten voor Forged. Vink af met `[x]` wanneer iets klaar is.
 
 ## Nu
 
+- [ ] **SQL voor Forged voor professionals uitvoeren.** Plak
+      `supabase/migrations/20261223020000_professional_accounts.sql` in Supabase → SQL Editor en klik op
+      Run. Zonder deze stap werkt de rest van de app gewoon, maar kan niemand een professioneel account
+      starten of een QR-code tonen.
 - [ ] **SQL voor de opties per oefening uitvoeren.** Plak
       `supabase/migrations/20261223010000_plan_exercise_options.sql` in Supabase → SQL Editor en klik
       op Run. Zonder deze stap kunnen schema's niet opgeslagen worden.
@@ -47,6 +51,12 @@ Open punten voor Forged. Vink af met `[x]` wanneer iets klaar is.
 
 ## Later
 
+- [ ] **Abonnement voor professionals.** Nu is een professioneel account gratis en meteen actief. Bepaal
+      prijs en voorwaarden, en koppel de betaling aan `pro_accounts.plan` en `has_pro_access()` in Supabase.
+      De plek voor betaalmethode en facturen staat al klaar in het beheer.
+- [ ] **Schema's sturen naar klanten.** Staat als "Binnenkort" in de uitleg van Forged voor professionals.
+- [ ] **QR-code scannen testen** met twee echte telefoons. De simulator heeft geen camera; daar kan je de
+      code intypen.
 - [ ] **Bibliotheek met oefeningen nakijken.** De eerste lijst staat in `src/exercises/library.ts`. Namen
       aanpassen en oefeningen toevoegen mag altijd; verander nooit een `id`, want bewaarde schema's
       gebruiken die.
