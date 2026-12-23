@@ -24,14 +24,14 @@ export function ageText(profile: Profile) {
 }
 
 export function heightText(profile: Profile) {
-  if (profile.height_cm === null) return '–';
+  if (profile.height_cm === null) return 'Niet opgegeven';
   return profile.unit_system === 'imperial'
     ? formatFeetInches(cmToInches(profile.height_cm))
     : `${Math.round(profile.height_cm)} cm`;
 }
 
 export function weightText(profile: Profile) {
-  if (profile.weight_kg === null) return 'Weet ik niet';
+  if (profile.weight_kg === null) return 'Niet opgegeven';
   return profile.unit_system === 'imperial'
     ? `${kgToLb(profile.weight_kg)} lb`
     : `${formatKg(profile.weight_kg)} kg`;
@@ -44,6 +44,14 @@ export function experienceText(profile: Profile) {
 export function goalsText(profile: Profile) {
   const labels = GOALS.filter((g) => profile.goals.includes(g.key)).map((g) => g.label);
   return labels.join(', ') || '–';
+}
+
+export function weeklyGoalText(profile: Profile) {
+  return profile.weekly_goal ? timesPerWeek(profile.weekly_goal) : 'Instellen';
+}
+
+export function timesPerWeek(days: number) {
+  return `${days} ${days === 1 ? 'dag' : 'dagen'} per week`;
 }
 
 export function languageText(profile: Profile | null) {

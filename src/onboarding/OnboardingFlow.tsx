@@ -2,6 +2,8 @@ import { ChevronLeft } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import {
   BackHandler,
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -11,6 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAuth } from '../auth/AuthProvider';
+import { nameFromLogin } from '../auth/loginName';
 import PrimaryButton from '../components/PrimaryButton';
 import { saveOnboarding } from '../profile/profileApi';
 import type { ExperienceLevel, GoalKey, UnitSystem } from '../profile/types';
@@ -19,12 +22,17 @@ import { Icon } from '../design-system/Icon';
 import { colors, layout, radius, space, touch } from '../design-system/theme';
 import AgeStep from './steps/AgeStep';
 import BodyStep from './steps/BodyStep';
-import ConnectStep from './steps/ConnectStep';
 import ExperienceStep from './steps/ExperienceStep';
 import GenderStep, { type GenderChoice } from './steps/GenderStep';
 import GoalsStep from './steps/GoalsStep';
+import NameStep from './steps/NameStep';
+import WeeklyGoalStep from './steps/WeeklyGoalStep';
 
-const STEP_COUNT = 6;
+type StepKey = 'name' | 'goals' | 'experience' | 'weeklyGoal' | 'gender' | 'age' | 'body';
+
+const STEPS: StepKey[] = ['goals', 'experience', 'weeklyGoal', 'gender', 'age', 'body'];
+/** Nobody has to share these: they can be skipped. */
+const OPTIONAL: StepKey[] = ['gender', 'age', 'body'];
 
 // Starting points for the rulers, so users only have to nudge them.
 const DEFAULT_BODY = {
@@ -35,22 +43,27 @@ const DEFAULT_BODY = {
 
 type Props = { onFinished: () => Promise<void> };
 
-/** First-login questions: gender, age, height/weight, experience, goals and connected apps. Saved to Supabase at the end. */
+/**
+ * First-login questions, saved to Supabase at the end: name (only when the login didn't pass it),
+ * goals, experience and days a week, then the optional gender, age and height/weight.
+ */
 export default function OnboardingFlow({ onFinished }: Props) {
   const { session } = useAuth();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const [step, setStep] = useState(0);
 
+  const [name, setName] = useState(() => nameFromLogin(session?.user));
+  // Decided once at the start, so the step doesn't disappear while someone is typing.
+  const [steps] = useState<StepKey[]>(() => (name.firstName && name.lastName ? STEPS : ['name', ...STEPS]));
+
   const [gender, setGender] = useState<GenderChoice>(undefined);
-  const [age, setAge] = useState(30);
-  const [ageSkipped, setAgeSkipped] = useState(false);
+  const [age, setAge] = useState<number | null>(null);
   const [unitSystem, setUnitSystem] = useState<UnitSystem>('metric');
-  const [heightCm, setHeightCm] = useState(DEFAULT_BODY.unspecified.heightCm);
-  const [weightKg, setWeightKg] = useState(DEFAULT_BODY.unspecified.weightKg);
-  const [bodyTouched, setBodyTouched] = useState(false);
-  const [weightUnknown, setWeightUnknown] = useState(false);
+  const [heightCm, setHeightCm] = useState<number | null>(null);
+  const [weightKg, setWeightKg] = useState<number | null>(null);
   const [experience, setExperience] = useState<ExperienceLevel | null>(null);
   const [goals, setGoals] = useState<GoalKey[]>([]);
+  const [weeklyGoal, setWeeklyGoal] = useState<number | null>(null);
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -71,27 +84,22 @@ export default function OnboardingFlow({ onFinished }: Props) {
     return () => sub.remove();
   }, [step]);
 
-  function chooseGender(choice: GenderChoice) {
-    setGender(choice);
-    if (choice && !bodyTouched) {
-      setHeightCm(DEFAULT_BODY[choice].heightCm);
-      setWeightKg(DEFAULT_BODY[choice].weightKg);
-    }
-  }
-
-  async function finish() {
-    if (!session) return;
+  /** `skipped` = leave the last question empty, whatever was filled in. */
+  async function finish(skipped = false) {
+    if (!session || !weeklyGoal) return;
     setSaving(true);
     setError(null);
     try {
       await saveOnboarding(session.user.id, {
+        ...name,
         gender: gender === 'female' || gender === 'male' ? gender : null,
-        age: ageSkipped ? null : age,
-        heightCm,
-        weightKg: weightUnknown ? null : weightKg,
+        age,
+        heightCm: skipped ? null : heightCm,
+        weightKg: skipped ? null : weightKg,
         unitSystem,
         experience,
         goals,
+        weeklyGoal,
       });
       await onFinished();
     } catch (e) {
@@ -100,14 +108,33 @@ export default function OnboardingFlow({ onFinished }: Props) {
     }
   }
 
-  const isLast = step === STEP_COUNT - 1;
-  const canContinue =
-    (step === 0 && gender !== undefined) ||
-    step === 1 ||
-    step === 2 ||
-    (step === 3 && experience !== null) ||
-    (step === 4 && goals.length > 0) ||
-    isLast; // connecting apps is optional
+  const current = steps[step];
+  const isLast = step === steps.length - 1;
+  const answered: Record<StepKey, boolean> = {
+    name: name.firstName.trim() !== '' && name.lastName.trim() !== '',
+    goals: goals.length > 0,
+    experience: experience !== null,
+    weeklyGoal: weeklyGoal !== null,
+    gender: gender !== undefined,
+    age: age !== null,
+    body: heightCm !== null || weightKg !== null,
+  };
+
+  function next() {
+    if (isLast) finish();
+    else goTo(step + 1);
+  }
+
+  function skip() {
+    if (current === 'gender') setGender(undefined);
+    if (current === 'age') setAge(null);
+    if (current === 'body') {
+      setHeightCm(null);
+      setWeightKg(null);
+    }
+    if (isLast) finish(true);
+    else goTo(step + 1);
+  }
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
@@ -128,82 +155,62 @@ export default function OnboardingFlow({ onFinished }: Props) {
           style={styles.progress}
           accessible
           accessibilityRole="progressbar"
-          accessibilityLabel={`Stap ${step + 1} van ${STEP_COUNT}`}
+          accessibilityLabel={`Stap ${step + 1} van ${steps.length}`}
         >
-          {Array.from({ length: STEP_COUNT }, (_, i) => (
+          {Array.from({ length: steps.length }, (_, i) => (
             <View key={i} style={[styles.progressSegment, i <= step && styles.progressSegmentDone]} />
           ))}
         </View>
         <View style={styles.backButton} />
       </View>
 
-      <ScrollView
-        ref={scrollRef}
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-      >
-        {step === 0 && <GenderStep value={gender} onChange={chooseGender} />}
-        {step === 1 && (
-          <AgeStep
-            value={age}
-            onChange={(v) => {
-              setAge(v);
-              setAgeSkipped(false);
-            }}
-          />
-        )}
-        {step === 2 && (
-          <BodyStep
-            unitSystem={unitSystem}
-            onUnitSystemChange={setUnitSystem}
-            heightCm={heightCm}
-            onHeightChange={(cm) => {
-              setHeightCm(cm);
-              setBodyTouched(true);
-            }}
-            weightKg={weightKg}
-            onWeightChange={(kg) => {
-              setWeightKg(kg);
-              setBodyTouched(true);
-            }}
-            weightUnknown={weightUnknown}
-            onWeightUnknownChange={setWeightUnknown}
-          />
-        )}
-        {step === 3 && <ExperienceStep value={experience} onChange={setExperience} />}
-        {step === 4 && <GoalsStep value={goals} onChange={setGoals} />}
-        {step === 5 && <ConnectStep />}
-      </ScrollView>
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView
+          ref={scrollRef}
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+        >
+          {current === 'name' && (
+            <NameStep value={name} onChange={setName} onDone={() => answered.name && next()} />
+          )}
+          {current === 'goals' && <GoalsStep value={goals} onChange={setGoals} />}
+          {current === 'experience' && <ExperienceStep value={experience} onChange={setExperience} />}
+          {current === 'weeklyGoal' && <WeeklyGoalStep value={weeklyGoal} onChange={setWeeklyGoal} />}
+          {current === 'gender' && <GenderStep value={gender} onChange={setGender} canDecline={false} />}
+          {current === 'age' && <AgeStep value={age} onChange={setAge} />}
+          {current === 'body' && (
+            <BodyStep
+              unitSystem={unitSystem}
+              onUnitSystemChange={setUnitSystem}
+              heightCm={heightCm}
+              onHeightChange={setHeightCm}
+              weightKg={weightKg}
+              onWeightChange={setWeightKg}
+              start={DEFAULT_BODY[gender ?? 'unspecified']}
+            />
+          )}
+        </ScrollView>
 
-      <View style={styles.footer}>
-        {error && <FieldMessage text={error} />}
-        <PrimaryButton
-          label={isLast ? 'Afronden' : 'Volgende'}
-          onPress={() => {
-            if (step === 1) setAgeSkipped(false);
-            if (isLast) finish();
-            else goTo(step + 1);
-          }}
-          disabled={!canContinue}
-          loading={saving}
-        />
-        {step === 1 && (
+        <View style={styles.footer}>
+          {error && <FieldMessage text={error} />}
           <PrimaryButton
-            label="Liever niet zeggen"
-            variant="plain"
-            onPress={() => {
-              setAgeSkipped(true);
-              goTo(step + 1);
-            }}
+            label={isLast ? 'Afronden' : 'Volgende'}
+            onPress={next}
+            disabled={!answered[current]}
+            loading={saving}
           />
-        )}
-      </View>
+          {OPTIONAL.includes(current) && (
+            <PrimaryButton label="Overslaan" variant="plain" onPress={skip} disabled={saving} />
+          )}
+        </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  flex: { flex: 1 },
   topBar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space[2], paddingTop: space[2], gap: space[2] },
   backButton: { width: touch.ios, height: touch.ios, alignItems: 'center', justifyContent: 'center' },
   hidden: { opacity: 0 },

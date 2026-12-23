@@ -11,6 +11,7 @@ import {
   genderText,
   goalsText,
   heightText,
+  weeklyGoalText,
   weightText,
 } from '../../../profile/format';
 import { useProfile } from '../../../profile/ProfileProvider';
@@ -25,7 +26,7 @@ export default function ProfileScreen() {
 
   if (!profile) return null;
 
-  const edit = (field: 'gender' | 'age' | 'body' | 'experience' | 'goals') => () =>
+  const edit = (field: 'gender' | 'age' | 'body' | 'experience' | 'goals' | 'weekly-goal') => () =>
     router.push({ pathname: '/profile-edit/[field]', params: { field } });
 
   return (
@@ -50,6 +51,7 @@ export default function ProfileScreen() {
 
       <ListSection title="Doelen">
         <ListRow label="Mijn doelen" value={goalsText(profile)} onPress={edit('goals')} />
+        <ListRow label="Weekdoel" value={weeklyGoalText(profile)} onPress={edit('weekly-goal')} />
       </ListSection>
     </ScrollView>
   );

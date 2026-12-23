@@ -13,6 +13,7 @@ import PrimaryButton from '../components/PrimaryButton';
 import ExperienceUpgradePrompt from '../experience/ExperienceUpgradePrompt';
 import { isSupabaseConfigured } from '../lib/supabase';
 import NotificationTapHandler from '../notifications/NotificationTapHandler';
+import WeeklyGoalReminder from '../notifications/WeeklyGoalReminder';
 import { NotificationsProvider } from '../notifications/NotificationsProvider';
 import { PlansProvider } from '../plans/PlansProvider';
 import { ProfileProvider, useProfile } from '../profile/ProfileProvider';
@@ -97,6 +98,8 @@ function RootNavigator() {
 
       {/* Opens the right screen when a lock screen notification is tapped. */}
       {signedIn && onboarded && !busy && <NotificationTapHandler />}
+      {/* Plans a nudge for when the weekly goal gets tight. */}
+      {signedIn && onboarded && !busy && <WeeklyGoalReminder />}
       {/* Congratulates when the user has outgrown their experience level. */}
       {signedIn && onboarded && !busy && !locked && <ExperienceUpgradePrompt />}
 

@@ -1,6 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import OptionCard from '../../components/OptionCard';
 import RulerPicker from '../../components/RulerPicker';
 import SegmentedControl from '../../components/SegmentedControl';
 import type { UnitSystem } from '../../profile/types';
@@ -18,16 +17,23 @@ import {
 type Props = {
   unitSystem: UnitSystem;
   onUnitSystemChange: (value: UnitSystem) => void;
-  heightCm: number;
-  onHeightChange: (cm: number) => void;
-  weightKg: number;
-  onWeightChange: (kg: number) => void;
-  weightUnknown: boolean;
-  onWeightUnknownChange: (value: boolean) => void;
+  /** null = not given: the ruler shows a dash until the user moves it. */
+  heightCm: number | null;
+  onHeightChange: (cm: number | null) => void;
+  weightKg: number | null;
+  onWeightChange: (kg: number | null) => void;
+  /** Where the rulers start while nothing is given. */
+  start?: { heightCm: number; weightKg: number };
 };
 
+const START = { heightCm: 172, weightKg: 72 };
+
 export default function BodyStep(props: Props) {
-  const { unitSystem, heightCm, weightKg, weightUnknown } = props;
+  const { unitSystem, start = START } = props;
+  const hasHeight = props.heightCm !== null;
+  const hasWeight = props.weightKg !== null;
+  const heightCm = props.heightCm ?? start.heightCm;
+  const weightKg = props.weightKg ?? start.weightKg;
   const metric = unitSystem === 'metric';
 
   const heightText = metric ? `${Math.round(heightCm)}` : formatFeetInches(cmToInches(heightCm));
@@ -37,7 +43,7 @@ export default function BodyStep(props: Props) {
     <View style={styles.container}>
       <StepHeader
         title="Je lengte en gewicht"
-        subtitle="Ongeveer is prima. Je kan dit later altijd nog aanpassen."
+        subtitle="Optioneel, en ongeveer is prima. Je kan dit later altijd nog aanpassen."
       />
 
       <SegmentedControl
@@ -52,8 +58,10 @@ export default function BodyStep(props: Props) {
       <View style={styles.section}>
         <Text style={styles.sectionLabel}>LENGTE</Text>
         <View style={styles.valueRow} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Text style={styles.value} maxFontSizeMultiplier={1.3}>{heightText}</Text>
-          {metric && <Text style={styles.unit}>cm</Text>}
+          <Text style={[styles.value, !hasHeight && styles.valueEmpty]} maxFontSizeMultiplier={1.3}>
+            {hasHeight ? heightText : '–'}
+          </Text>
+          {hasHeight && metric && <Text style={styles.unit}>cm</Text>}
         </View>
         {/* The key remounts the ruler when switching units, so it starts at the right spot. */}
         {metric ? (
@@ -66,7 +74,7 @@ export default function BodyStep(props: Props) {
             value={Math.round(heightCm)}
             onChange={props.onHeightChange}
             accessibilityLabel="Lengte"
-            accessibilityValueText={`${Math.round(heightCm)} centimeter`}
+            accessibilityValueText={hasHeight ? `${Math.round(heightCm)} centimeter` : EMPTY}
           />
         ) : (
           <RulerPicker
@@ -79,18 +87,19 @@ export default function BodyStep(props: Props) {
             onChange={(inches) => props.onHeightChange(inchesToCm(inches))}
             formatLabel={(inches) => formatFeetInches(inches)}
             accessibilityLabel="Lengte"
-            accessibilityValueText={formatFeetInches(cmToInches(heightCm))}
+            accessibilityValueText={hasHeight ? formatFeetInches(cmToInches(heightCm)) : EMPTY}
           />
         )}
+        <ClearButton label="Lengte wissen" visible={hasHeight} onPress={() => props.onHeightChange(null)} />
       </View>
 
       <View style={styles.section}>
         <Text style={styles.sectionLabel}>GEWICHT</Text>
         <View style={styles.valueRow} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Text style={[styles.value, weightUnknown && styles.valueMuted]} maxFontSizeMultiplier={1.3}>
-            {weightUnknown ? '–' : weightText}
+          <Text style={[styles.value, !hasWeight && styles.valueEmpty]} maxFontSizeMultiplier={1.3}>
+            {hasWeight ? weightText : '–'}
           </Text>
-          {!weightUnknown && <Text style={styles.unit}>{metric ? 'kg' : 'lb'}</Text>}
+          {hasWeight && <Text style={styles.unit}>{metric ? 'kg' : 'lb'}</Text>}
         </View>
         {metric ? (
           <RulerPicker
@@ -103,8 +112,7 @@ export default function BodyStep(props: Props) {
             onChange={props.onWeightChange}
             formatLabel={(kg) => String(Math.round(kg))}
             accessibilityLabel="Gewicht"
-            accessibilityValueText={`${formatKg(weightKg)} kilogram`}
-            disabled={weightUnknown}
+            accessibilityValueText={hasWeight ? `${formatKg(weightKg)} kilogram` : EMPTY}
           />
         ) : (
           <RulerPicker
@@ -116,18 +124,33 @@ export default function BodyStep(props: Props) {
             value={kgToLb(weightKg)}
             onChange={(lb) => props.onWeightChange(lbToKg(lb))}
             accessibilityLabel="Gewicht"
-            accessibilityValueText={`${kgToLb(weightKg)} pond`}
-            disabled={weightUnknown}
+            accessibilityValueText={hasWeight ? `${kgToLb(weightKg)} pond` : EMPTY}
           />
         )}
-        <OptionCard
-          kind="checkbox"
-          label="Ik weet mijn gewicht niet"
-          selected={weightUnknown}
-          onPress={() => props.onWeightUnknownChange(!weightUnknown)}
-        />
+        <ClearButton label="Gewicht wissen" visible={hasWeight} onPress={() => props.onWeightChange(null)} />
       </View>
     </View>
+  );
+}
+
+/** Read out while nothing is given. */
+const EMPTY = 'Niet ingevuld';
+
+/** Keeps its place while hidden, so the ruler doesn't jump under the user's thumb. */
+function ClearButton({ label, visible, onPress }: { label: string; visible: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityElementsHidden={!visible}
+      importantForAccessibility={visible ? 'auto' : 'no-hide-descendants'}
+      disabled={!visible}
+      onPress={onPress}
+      hitSlop={space[3]}
+      style={({ pressed }) => [styles.clear, !visible && styles.hidden, pressed && styles.pressed]}
+    >
+      <Text style={styles.clearText}>Wissen</Text>
+    </Pressable>
   );
 }
 
@@ -137,6 +160,10 @@ const styles = StyleSheet.create({
   sectionLabel: { ...typography.label, textAlign: 'center', color: colors.textMuted },
   valueRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: space[1] },
   value: { ...typography.metric, color: colors.textPrimary },
-  valueMuted: { color: colors.disabledContent },
+  valueEmpty: { color: colors.disabledContent },
+  clear: { alignSelf: 'center' },
+  clearText: { ...typography.label, color: colors.textSecondary },
+  hidden: { opacity: 0 },
+  pressed: { opacity: 0.5 },
   unit: { ...typography.body, color: colors.textMuted },
 });

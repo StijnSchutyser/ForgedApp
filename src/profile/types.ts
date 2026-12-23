@@ -51,6 +51,9 @@ export type Profile = {
   training_experience_since?: string | null;
   /** Highest level the user turned down when the app suggested it. */
   training_experience_declined?: 'intermediate' | 'advanced' | null;
+  // Added by the weekly_goal migration; empty for profiles from before that question.
+  /** Days a week the user wants to train, 1 to 7. */
+  weekly_goal?: number | null;
 };
 
 /** Fields the profile and settings screens may change. */
@@ -70,18 +73,22 @@ export type ProfileUpdate = Partial<
     | 'training_experience'
     | 'training_experience_since'
     | 'training_experience_declined'
+    | 'weekly_goal'
   >
 >;
 
-/** What the onboarding flow collects. null means "rather not say" or "don't know". */
+/** What the onboarding flow collects. null means the user skipped it. */
 export type OnboardingAnswers = {
+  firstName: string;
+  lastName: string;
   gender: Gender | null;
   age: number | null;
-  heightCm: number;
+  heightCm: number | null;
   weightKg: number | null;
   unitSystem: UnitSystem;
   experience: ExperienceLevel | null;
   goals: GoalKey[];
+  weeklyGoal: number;
 };
 
 export const EXPERIENCE_LEVELS: {

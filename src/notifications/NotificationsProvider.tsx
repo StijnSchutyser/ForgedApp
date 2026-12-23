@@ -1,8 +1,9 @@
 import * as Notifications from 'expo-notifications';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { AppState, Linking, Platform } from 'react-native';
+import { AppState, Linking } from 'react-native';
 
 import { useAuth } from '../auth/AuthProvider';
+import { ANDROID_CHANNEL, ensureAndroidChannel } from './channel';
 import type { AppNotification, NotificationKind, OsPermission } from './types';
 
 // Show notifications as a banner too while the app is open.
@@ -19,7 +20,6 @@ Notifications.setNotificationHandler({
 const MAX_ITEMS = 100;
 /** The user's own on/off switch in Settings (on top of what the system allows). */
 const ENABLED_KEY = 'forged.notifications.enabled';
-const ANDROID_CHANNEL = 'default';
 const WEEKLY_ID = 'weekly-kickoff';
 
 type NewNotification = { kind: NotificationKind; title: string; body: string; href?: string };
@@ -184,14 +184,6 @@ function toOsPermission(response: Notifications.NotificationPermissionsStatus): 
     return 'granted';
   }
   return response.status === 'undetermined' && response.canAskAgain ? 'undetermined' : 'blocked';
-}
-
-async function ensureAndroidChannel() {
-  if (Platform.OS !== 'android') return;
-  await Notifications.setNotificationChannelAsync(ANDROID_CHANNEL, {
-    name: 'Meldingen',
-    importance: Notifications.AndroidImportance.DEFAULT,
-  });
 }
 
 /** Monday 8:00: a nudge to look at the week. Same identifier, so it is never scheduled twice. */

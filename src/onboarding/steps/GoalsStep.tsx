@@ -16,7 +16,7 @@ export default function GoalsStep({ value, onChange }: Props) {
     <View style={styles.container}>
       <StepHeader
         title="Wat wil je bereiken?"
-        subtitle="Kies alles wat bij je past. We stemmen je trainingen hierop af."
+        subtitle="Kies alles wat bij je past. Je kan dit later altijd aanpassen in je profiel."
       />
       <View style={styles.options}>
         {GOALS.map((goal) => (

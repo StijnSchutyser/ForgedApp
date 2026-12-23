@@ -20,6 +20,8 @@ export async function fetchProfile(userId: string): Promise<Profile | null> {
 export async function saveOnboarding(userId: string, answers: OnboardingAnswers) {
   const { error } = await supabase.from('profiles').upsert({
     id: userId,
+    first_name: answers.firstName.trim() || null,
+    last_name: answers.lastName.trim() || null,
     gender: answers.gender,
     age: answers.age,
     height_cm: answers.heightCm,
@@ -27,6 +29,7 @@ export async function saveOnboarding(userId: string, answers: OnboardingAnswers)
     unit_system: answers.unitSystem,
     ...experienceChange(answers.experience),
     goals: answers.goals,
+    weekly_goal: answers.weeklyGoal,
     onboarding_completed_at: new Date().toISOString(),
   });
   if (error) throw error;
