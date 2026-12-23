@@ -17,7 +17,7 @@ export type LoggedExercise = {
   /** Not there in workouts from before these options. */
   tempo?: string | null;
   note?: string | null;
-  /** Exercises with the same number were a superset. */
+  /** Exercises with the same number were a superset or circuit. */
   block?: number | null;
   sets: LoggedSet[];
 };
@@ -48,7 +48,7 @@ export type DraftExercise = {
   logType: LogType;
   /** What to aim for. Workouts started with an older version of the app miss it, or some of it. */
   target?: Partial<ExerciseTarget>;
-  /** Exercises with the same number are a superset; see plans/blocks.ts. */
+  /** Exercises with the same number are a superset or circuit; see plans/blocks.ts. */
   block?: number | null;
   sets: DraftSet[];
 };

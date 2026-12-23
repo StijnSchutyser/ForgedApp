@@ -22,7 +22,7 @@ export type Plan = {
 export type PlanExercise = ExerciseTarget & {
   part: PartKey;
   exercise_id: string;
-  /** Exercises with the same number are a superset; see blocks.ts. */
+  /** Exercises with the same number are a superset or circuit; see blocks.ts. */
   block: number | null;
 };
 

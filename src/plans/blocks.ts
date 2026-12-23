@@ -1,8 +1,11 @@
-// Exercises that are done one after the other without rest: a superset. They share a number
-// (block), stand next to each other, and have the same number of sets (rounds) and the same rest,
-// which comes after every round. Used for plans and for the workout that is going on.
+// Exercises that are done one after the other without rest: a superset of two, or a circuit of
+// three or more. They share a number (block), stand next to each other, and have the same number
+// of sets (rounds) and the same rest, which comes after every round. Used for plans and workouts.
 
 export type InBlock = { block?: number | null };
+
+/** What a block with this many exercises is called. */
+export const blockName = (size: number) => (size > 2 ? 'Circuit' : 'Superset');
 
 /** An exercise with its place in the whole list. */
 export type Placed<T> = { item: T; index: number };
