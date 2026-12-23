@@ -1,8 +1,9 @@
 import { useFocusEffect } from 'expo-router';
-import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { useAuth } from '../auth/AuthProvider';
 import { fetchClient, fetchClients } from './proApi';
+import { savedMode } from './ProProvider';
 import type { Client, ClientDetails } from './types';
 
 type ClientsState = {
@@ -26,7 +27,7 @@ const ClientsContext = createContext<ClientsState>({
 
 const EMPTY = { clients: null, details: {} };
 
-/** The trainer's clients, shared by the list and the screens of one client. Loads when a screen asks for it. */
+/** The trainer's clients, shared by the list and the screens of one client. Loads when a screen asks for it, and at app start. */
 export function ClientsProvider({ children }: { children: ReactNode }) {
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
@@ -37,6 +38,8 @@ export function ClientsProvider({ children }: { children: ReactNode }) {
   });
   const [failed, setFailed] = useState(false);
   const latest = useRef(0);
+  /** The request whose clients are on screen. */
+  const shown = useRef(0);
 
   const keep = useCallback(
     (update: (now: Pick<ClientsState, 'clients' | 'details'>) => Partial<Pick<ClientsState, 'clients' | 'details'>>) =>
@@ -52,11 +55,19 @@ export function ClientsProvider({ children }: { children: ReactNode }) {
     setFailed(false);
     try {
       const clients = await fetchClients();
-      if (request === latest.current) keep(() => ({ clients }));
+      // An answer to an earlier request is fine until a newer one is there.
+      if (request < shown.current) return;
+      shown.current = request;
+      keep(() => ({ clients }));
     } catch {
       if (request === latest.current) setFailed(true);
     }
   }, [keep]);
+
+  // Opening on the professional side: load the clients together with the profile, not after it.
+  useEffect(() => {
+    if (userId && savedMode(userId) === 'pro') refresh();
+  }, [userId, refresh]);
 
   const loadDetails = useCallback(
     async (clientId: string) => {
