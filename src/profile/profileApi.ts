@@ -64,3 +64,19 @@ export async function uploadAvatar(userId: string, localUri: string, mimeType = 
   // The ?v= part makes the app load the new photo instead of a cached old one.
   await updateProfile(userId, { avatar_url: `${data.publicUrl}?v=${Date.now()}` });
 }
+
+/** Deletes every photo in avatars/<user id>/; there can be more than one, e.g. a .jpeg and a .png. */
+export async function deleteAvatarFiles(userId: string) {
+  const avatars = supabase.storage.from('avatars');
+  const { data: files, error: listError } = await avatars.list(userId);
+  if (listError) throw listError;
+  if (!files || files.length === 0) return;
+  const { error } = await avatars.remove(files.map((file) => `${userId}/${file.name}`));
+  if (error) throw error;
+}
+
+/** Back to initials. The files go first: if that fails the photo stays, so the user can try again. */
+export async function removeAvatar(userId: string) {
+  await deleteAvatarFiles(userId);
+  await updateProfile(userId, { avatar_url: null });
+}

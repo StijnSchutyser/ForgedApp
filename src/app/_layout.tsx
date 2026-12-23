@@ -101,6 +101,7 @@ function RootNavigator() {
           />
           <Stack.Screen name="workout/active" options={{ headerShown: true, title: '' }} />
           <Stack.Screen name="workout/[id]" options={{ headerShown: true, title: '' }} />
+          <Stack.Screen name="profile-name" options={{ headerShown: true, title: 'Naam' }} />
           <Stack.Screen name="profile-edit/[field]" options={{ presentation: 'modal' }} />
         </Stack.Protected>
         <Stack.Protected guard={signedIn && onboarded} redirectTo={home}>

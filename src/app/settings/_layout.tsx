@@ -22,7 +22,6 @@ export default function SettingsLayout() {
           ),
         }}
       />
-      <Stack.Screen name="name" options={{ title: 'Naam' }} />
       <Stack.Screen name="language" options={{ title: 'Taal' }} />
     </Stack>
   );

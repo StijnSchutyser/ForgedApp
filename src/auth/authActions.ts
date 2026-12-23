@@ -3,6 +3,7 @@ import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 
 import { supabase } from '../lib/supabase';
+import { deleteAvatarFiles } from '../profile/profileApi';
 import { NAME_MAX, rememberAppleName } from './loginName';
 
 // Closes the browser popup correctly when the app comes back from a login page.
@@ -150,13 +151,7 @@ export async function signOut() {
  */
 export async function deleteAccount(userId: string) {
   // 1. Profile photos in avatars/<user id>/ (the database can't remove storage files itself).
-  const avatars = supabase.storage.from('avatars');
-  const { data: files, error: listError } = await avatars.list(userId);
-  if (listError) throw listError;
-  if (files && files.length > 0) {
-    const { error: removeError } = await avatars.remove(files.map((file) => `${userId}/${file.name}`));
-    if (removeError) throw removeError;
-  }
+  await deleteAvatarFiles(userId);
 
   // 2. The account itself; the profile row is removed with it.
   const { error } = await supabase.rpc('delete_own_account');
