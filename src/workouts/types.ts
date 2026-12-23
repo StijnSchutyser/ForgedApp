@@ -56,6 +56,18 @@ export type DraftExercise = {
   sets: DraftSet[];
 };
 
+/** The rest that is going on, after ticking off a set. Times are in milliseconds, so it goes on while the app is closed. */
+export type Rest = {
+  startedAt: number;
+  endsAt: number;
+  /** The whole rest, for the ring. Grows when time is added. */
+  total: number;
+  /** The set it came after: the exercise, its place in the workout, and the place of the set. */
+  exerciseId: string;
+  exercise: number;
+  set: number;
+};
+
 /** The workout that is going on right now. Kept on the device until it is saved. */
 export type Draft = {
   planId: string | null;
@@ -63,4 +75,8 @@ export type Draft = {
   startedAt: string;
   units: UnitSystem;
   exercises: DraftExercise[];
+  /** The rest timer; null or missing when the user isn't resting. */
+  rest?: Rest | null;
+  /** The user made the timer small, so the next ones start small too. */
+  restSmall?: boolean;
 };

@@ -81,7 +81,12 @@ Run. Je ziet dan per bestand of het in orde is.
 - [ ] **Opstartscherm controleren** in een development build (Expo Go toont zijn eigen
       opstartscherm).
 - [ ] **Vertalingen** toevoegen. De taalkeuze wordt al bewaard, maar de app is enkel Nederlands.
-- [ ] **Rusttimer** tussen sets, volgens het design system.
+- [x] **Rusttimer** tussen sets, volgens het design system.
+- [ ] **Rusttimer buiten de app testen** in een eigen versie van Forged: `npx expo run:ios` voor het Dynamic
+      Island en het vergrendelscherm, `npx expo run:android` voor de aftellende melding. In Expo Go werkt de
+      timer in de app wel, maar daar komt er buiten de app enkel een melding als de rust voorbij is.
+- [ ] **Bundle ID vastleggen.** Nu staat er voorlopig `com.stijnschutyser.forged` in `app.json` (iOS en
+      Android). Na de eerste publicatie in de App Store of Play Store kan dat niet meer veranderen.
 - [ ] **Doelen per oefening** in een schema (aantal sets, reps en gewicht), zodat een workout daarmee
       begint.
 - [ ] **Koppeling met Apple Health** (en Health Connect op Android). Vraagt een development build. Het

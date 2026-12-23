@@ -3,14 +3,18 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { AppState, Linking } from 'react-native';
 
 import { useAuth } from '../auth/AuthProvider';
-import { ANDROID_CHANNEL, ensureAndroidChannel } from './channel';
+import { ANDROID_CHANNEL, REST_KIND, ensureAndroidChannel } from './channel';
 import type { AppNotification, NotificationKind, OsPermission } from './types';
 
-// Show notifications as a banner too while the app is open.
+const isRest = (notification: Notifications.Notification) =>
+  notification.request.content.data?.kind === REST_KIND;
+
+// Show notifications as a banner too while the app is open. The end of a rest only makes its sound:
+// the timer on the screen already shows it.
 Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowBanner: true,
-    shouldShowList: true,
+  handleNotification: async (notification) => ({
+    shouldShowBanner: !isRest(notification),
+    shouldShowList: !isRest(notification),
     shouldPlaySound: true,
     shouldSetBadge: false,
   }),
@@ -78,7 +82,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
 
   const addFromSystem = useCallback(
     (notification: Notifications.Notification) => {
-      if (!isFor(notification, userId)) return null;
+      if (isRest(notification) || !isFor(notification, userId)) return null;
       const item = fromSystem(notification);
       save((current) => (current.some((n) => n.id === item.id) ? current : [item, ...current]));
       return item.id;

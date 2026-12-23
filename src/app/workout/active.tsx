@@ -1,7 +1,7 @@
 import { router, Stack } from 'expo-router';
 import { CircleCheck, Dumbbell, Flag, Trash2 } from 'lucide-react-native';
-import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Keyboard, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { openActionSheet } from '../../components/ActionSheet';
@@ -16,6 +16,8 @@ import BlockFrame from '../../plans/BlockFrame';
 import { groupBlocks, linkToBlock, tidyBlocks, unlinkBlock } from '../../plans/blocks';
 import type { Partner } from '../../plans/ExerciseOptions';
 import { restText } from '../../plans/targets';
+import { changeExercise } from '../../rest/rest';
+import RestBar from '../../rest/RestBar';
 import { countSets, fullTarget, newExercise, toWorkout, withChosen } from '../../workouts/draft';
 import { useDraft } from '../../workouts/DraftProvider';
 import ExerciseCard from '../../workouts/ExerciseCard';
@@ -44,6 +46,17 @@ export default function ActiveWorkoutScreen() {
   const pickExercises = useExercisePicker();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // A new rest opens the big timer, unless the user made the last one small.
+  const rest = draft?.rest;
+  const lastRest = useRef(rest?.startedAt);
+  useEffect(() => {
+    if (!rest || rest.startedAt === lastRest.current) return;
+    lastRest.current = rest.startedAt;
+    if (draft?.restSmall) return;
+    Keyboard.dismiss();
+    router.push('/workout/rest');
+  }, [rest, draft?.restSmall]);
 
   const previousFor = (exerciseId: string) => previousSets(workouts ?? [], exerciseId);
 
@@ -138,7 +151,7 @@ export default function ActiveWorkoutScreen() {
         exercise={exercise}
         previous={previousFor(exercise.exerciseId)}
         units={current.units}
-        onChange={(next) => changeExercises((all) => all.map((e, j) => (j === index ? next : e)))}
+        onChange={(next) => setDraft((now) => now && changeExercise(now, index, next))}
         onRemove={() => changeExercises((all) => tidyBlocks(all.filter((_, j) => j !== index)))}
         partners={exercise.block ? [] : partnersOf(current.exercises, index)}
       />
@@ -208,6 +221,7 @@ export default function ActiveWorkoutScreen() {
 
           <View style={styles.footer}>
             {error && <FieldMessage text={error} />}
+            <RestBar />
             <PrimaryButton label="Workout afronden" onPress={() => finish(draft)} loading={saving} />
           </View>
         </>
