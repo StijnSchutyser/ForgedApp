@@ -5,6 +5,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import EmptyState from '../../components/EmptyState';
 import { colors, space, typography } from '../../design-system/theme';
+import { DATABASE_BEHIND, isDatabaseBehind } from '../../lib/supabase';
 import PlanEditor from '../../plans/PlanEditor';
 import { deletePlan, savePlan } from '../../plans/plansApi';
 import { usePlans } from '../../plans/PlansProvider';
@@ -42,8 +43,8 @@ function OwnPlan({ id }: { id: string }) {
   async function run(action: Promise<void>, failure: string) {
     try {
       await action;
-    } catch {
-      throw new Error(failure);
+    } catch (e) {
+      throw new Error(isDatabaseBehind(e) ? DATABASE_BEHIND : failure);
     }
     await refresh();
   }
