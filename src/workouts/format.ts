@@ -1,3 +1,4 @@
+import { timeAmountText, type AmountUnit } from '../exercises/amount';
 import { roundTo } from '../onboarding/units';
 import type { UnitSystem } from '../profile/types';
 import type { LoggedSet } from './types';
@@ -33,14 +34,9 @@ export function parseWeight(text: string, units: UnitSystem): number | null {
   return roundTo(units === 'imperial' ? value / LB_PER_KG : value, 2);
 }
 
-/** Reps or seconds: a whole number above zero, otherwise null. */
-export function parseAmount(text: string): number | null {
-  return /^\d+$/.test(text.trim()) && Number(text) > 0 ? Number(text) : null;
-}
-
-/** "80 kg × 8", "12 reps" or "45 s". */
-export function setText(set: LoggedSet, units: UnitSystem) {
-  if (set.seconds !== null) return `${set.seconds} s`;
+/** "80 kg × 8", "12 reps", "45 s" or "30 min". */
+export function setText(set: LoggedSet, units: UnitSystem, unit: AmountUnit) {
+  if (set.seconds !== null) return timeAmountText(set.seconds, unit);
   return set.weight_kg ? `${weightText(set.weight_kg, units)} × ${set.reps}` : `${set.reps} reps`;
 }
 

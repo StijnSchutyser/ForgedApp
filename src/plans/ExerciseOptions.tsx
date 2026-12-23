@@ -78,7 +78,7 @@ export default function ExerciseOptions({ name, timed, target, onChange, inBlock
       )}
       <TextField
         label="Notitie"
-        placeholder="Bijvoorbeeld: ellebogen dicht bij je lichaam"
+        placeholder="Bijvoorbeeld: rug recht"
         value={target.note ?? ''}
         onChangeText={(note) => onChange({ ...target, note })}
         maxLength={NOTE_MAX}

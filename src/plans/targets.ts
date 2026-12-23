@@ -1,3 +1,4 @@
+import { timeNumber, type AmountUnit } from '../exercises/amount';
 import type { Exercise } from '../exercises/types';
 import type { PartKey } from './types';
 
@@ -97,20 +98,19 @@ export function tidyTarget(target: ExerciseTarget): ExerciseTarget {
   };
 }
 
-/** The reps or seconds of one set: "8", "8–12" or "30"; empty when it is left open. */
-export function amountText(target: ExerciseTarget | undefined, setIndex: number): string {
-  if (!target) return '';
-  if (target.seconds) return String(target.seconds);
+/** The reps or time of one set: "8", "8–12" or "30"; empty when it is left open. */
+export function amountText(target: ExerciseTarget, setIndex: number, unit: AmountUnit): string {
+  if (target.seconds) return timeNumber(target.seconds, unit);
   if (target.reps_per_set) return String(target.reps_per_set[setIndex] || '');
   if (!target.reps_min) return '';
   return target.reps_max ? `${target.reps_min}–${target.reps_max}` : String(target.reps_min);
 }
 
-/** "3 × 8–12 reps", "3 × 30 s", "12 · 10 · 8 reps" or "3 sets"; empty when everything is left open. */
-export function targetText(target: ExerciseTarget): string {
+/** "3 × 8–12 reps", "1 × 30 min", "12 · 10 · 8 reps" or "3 sets"; empty when everything is left open. */
+export function targetText(target: ExerciseTarget, amountUnit: AmountUnit): string {
   if (target.reps_per_set) return `${target.reps_per_set.filter(Boolean).join(' · ')} reps`;
-  const amount = amountText(target, 0);
-  const unit = target.seconds ? 's' : 'reps';
+  const amount = amountText(target, 0, amountUnit);
+  const unit = { reps: 'reps', seconds: 's', minutes: 'min' }[amountUnit];
   if (!amount) return target.sets ? `${target.sets} ${target.sets === 1 ? 'set' : 'sets'}` : '';
   return target.sets ? `${target.sets} × ${amount} ${unit}` : `${amount} ${unit}`;
 }

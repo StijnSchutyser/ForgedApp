@@ -12,6 +12,7 @@ import Scene from '../../components/Scene';
 import SectionHeading from '../../components/SectionHeading';
 import { FieldMessage } from '../../components/TextField';
 import { colors, layout, space, typography } from '../../design-system/theme';
+import { amountUnit } from '../../exercises/amount';
 import { blockName } from '../../plans/blocks';
 import { useProfile } from '../../profile/ProfileProvider';
 import { dateText, durationText, setText, timeText, volumeText } from '../../workouts/format';
@@ -96,7 +97,7 @@ export default function WorkoutScreen() {
               {!!exercise.note && <Text style={styles.note}>{exercise.note}</Text>}
               <ListSection>
                 {exercise.sets.map((set, j) => (
-                  <ListRow key={j} label={`Set ${j + 1}`} value={setText(set, units)} />
+                  <ListRow key={j} label={`Set ${j + 1}`} value={setText(set, units, amountUnit(exercise.exercise_id))} />
                 ))}
               </ListSection>
             </View>

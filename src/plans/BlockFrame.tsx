@@ -1,8 +1,9 @@
 import { Plus } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import Chip, { ChipGroup } from '../components/Chip';
+import TextLink from '../components/TextLink';
 import { colors, space, typography } from '../design-system/theme';
 import { blockName } from './blocks';
 import type { Partner } from './ExerciseOptions';
@@ -31,9 +32,7 @@ export default function BlockFrame({ size, detail, onUnlink, partners, children 
           </Text>
           {detail && <Text style={styles.detail}>{detail}</Text>}
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel={`${name} losmaken`} onPress={onUnlink} hitSlop={space[3]}>
-          <Text style={styles.unlink}>Losmaken</Text>
-        </Pressable>
+        <TextLink label="Losmaken" accessibilityLabel={`${name} losmaken`} onPress={onUnlink} />
       </View>
       {children}
       {partners.length > 0 && (
@@ -66,5 +65,4 @@ const styles = StyleSheet.create({
   detail: { ...typography.caption, color: colors.textMuted },
   join: { gap: space[2], paddingHorizontal: space[4], paddingVertical: space[2] },
   joinTitle: { ...typography.label, color: colors.textSecondary },
-  unlink: { ...typography.labelLg, color: colors.textPrimary },
 });
