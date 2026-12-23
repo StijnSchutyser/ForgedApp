@@ -57,7 +57,9 @@ Run. Je ziet dan per bestand of het in orde is.
 - [ ] **Website met privacybeleid** op een eigen domein. Nodig voor de App Store en voor Google.
 - [ ] **Google brand verification**, zodat Google-login "Forged" toont in plaats van het
       Supabase-adres. Vraagt een eigen domein, homepagina en privacybeleid.
-- [ ] **Apple Developer-account** (99 dollar per jaar) en Apple-login instellen in Supabase.
+- [ ] **Apple Developer-account** (99 dollar per jaar) en Apple-login instellen in Supabase. Zet
+      dan ook `usesAppleSignIn` in `app.json` op `true`. Dat staat nu uit, want anders vraagt
+      `npx expo run:ios` ook voor de simulator een certificaat van Apple.
 
 ## Later
 
