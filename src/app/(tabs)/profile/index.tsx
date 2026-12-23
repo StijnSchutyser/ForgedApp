@@ -46,7 +46,7 @@ export default function ProfileScreen() {
         </View>
       </Scene>
 
-      <ListSection title="Over jou" footer="Tik op een gegeven om het aan te passen.">
+      <ListSection title="Over jou">
         <ListRow label="Geslacht" value={genderText(profile)} onPress={edit('gender')} />
         <ListRow label="Leeftijd" value={ageText(profile)} onPress={edit('age')} />
         <ListRow label="Lengte" value={heightText(profile)} onPress={edit('body')} />
