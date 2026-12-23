@@ -145,9 +145,9 @@ export const surfaces = {
   panel: { borderRadius: radius.xl, backgroundColor: colors.surfaceCard },
 } as const;
 
-/** Lucide icons: always strokeWidth 1 with absoluteStrokeWidth. */
+/** Lucide icons: always strokeWidth 2 with absoluteStrokeWidth. */
 export const icon = {
-  strokeWidth: 1,
+  strokeWidth: 2,
   absoluteStrokeWidth: true,
   /** Navigation, lists. */
   size: 24,

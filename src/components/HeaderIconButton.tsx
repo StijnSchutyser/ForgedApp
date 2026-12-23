@@ -16,7 +16,7 @@ const SLOP = (touch.ios - iconTokens.size) / 2;
 
 /**
  * Icon button for the top bar. Placed in a native Stack header, iOS 26 draws the glass
- * capsule around it. Icon 24, text-primary, 1px line (TopBar guidelines).
+ * capsule around it. Icon 24, text-primary, 2px line (TopBar guidelines).
  */
 export default function HeaderIconButton({ icon, accessibilityLabel, onPress }: Props) {
   return (
