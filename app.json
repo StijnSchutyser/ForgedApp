@@ -7,11 +7,13 @@
     "icon": "./assets/icon/forged-app-icon-ios-1024.png",
     "userInterfaceStyle": "dark",
     "ios": {
+      "bundleIdentifier": "com.stijnschutyser.forged",
       "supportsTablet": true,
       "usesAppleSignIn": true,
       "icon": "./assets/icon/forged-app-icon-ios-1024.png"
     },
     "android": {
+      "package": "com.stijnschutyser.forged",
       "adaptiveIcon": {
         "backgroundColor": "#171918",
         "foregroundImage": "./assets/icon/forged-android-foreground-1024.png",
@@ -60,10 +62,12 @@
       [
         "expo-notifications",
         {
+          "icon": "./assets/icon/forged-notification-icon-96.png",
           "color": "#FFB43F",
           "enableRemoteNotifications": false
         }
-      ]
+      ],
+      "expo-widgets"
     ],
     "scheme": "forged",
     "backgroundColor": "#101211"

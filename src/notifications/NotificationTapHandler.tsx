@@ -3,6 +3,8 @@ import { router, type Href } from 'expo-router';
 import { useEffect, useRef } from 'react';
 
 import { usePro } from '../pro/ProProvider';
+import { useDraft } from '../workouts/DraftProvider';
+import { REST_KIND } from './channel';
 import { useNotifications } from './NotificationsProvider';
 
 /**
@@ -13,6 +15,8 @@ export default function NotificationTapHandler() {
   const response = Notifications.useLastNotificationResponse();
   const { addFromSystem, markRead } = useNotifications();
   const { mode, switchTo } = usePro();
+  const { draft } = useDraft();
+  const training = !!draft;
   const handled = useRef<string | null>(null);
 
   useEffect(() => {
@@ -23,15 +27,21 @@ export default function NotificationTapHandler() {
     if (handled.current === key) return;
     handled.current = key;
 
+    const { data } = response.notification.request.content;
     const id = addFromSystem(response.notification);
     Notifications.clearLastNotificationResponse();
+    // "Rust voorbij" goes back to the workout, if that is still going on.
+    if (data?.kind === REST_KIND) {
+      if (training) router.navigate('/workout/active');
+      return;
+    }
     // For another account on this phone: there is nothing here to open.
     if (!id) return;
     markRead(id);
 
-    const href = response.notification.request.content.data?.href;
+    const href = data?.href;
     router.push((typeof href === 'string' ? href : '/notifications') as Href);
-  }, [response, addFromSystem, markRead, mode, switchTo]);
+  }, [response, addFromSystem, markRead, mode, switchTo, training]);
 
   return null;
 }

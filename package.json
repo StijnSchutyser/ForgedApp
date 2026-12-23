@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
+    "@expo/ui": "~58.2.1",
     "@expo/vector-icons": "^15.0.2",
     "@supabase/supabase-js": "^2.120.1",
     "expo": "~58.1.4",
@@ -22,6 +23,7 @@
     "expo-sqlite": "~58.0.19",
     "expo-status-bar": "~58.0.6",
     "expo-web-browser": "~58.1.0",
+    "expo-widgets": "~58.0.35",
     "lucide-react-native": "^1.94.0",
     "qrcode-generator": "^2.0.4",
     "react": "19.3.0",
@@ -40,6 +42,13 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web"
+  },
+  "expo": {
+    "autolinking": {
+      "android": {
+        "exclude": ["expo-widgets"]
+      }
+    }
   },
   "private": true
 }

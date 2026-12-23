@@ -21,6 +21,7 @@ import { PlansProvider } from '../plans/PlansProvider';
 import { ClientsProvider } from '../pro/ClientsProvider';
 import { ProProvider, usePro } from '../pro/ProProvider';
 import { ProfileProvider, useProfile } from '../profile/ProfileProvider';
+import RestTimerSync from '../rest/RestTimerSync';
 import SetupNeededScreen from '../screens/SetupNeededScreen';
 import { AppLockProvider, useAppLock } from '../security/AppLockProvider';
 import LockScreen from '../security/LockScreen';
@@ -108,6 +109,8 @@ function RootNavigator() {
             {/* Pages, not sheets: these open a sheet or each other, and sheets never stack (DESIGN.md). */}
             <Stack.Screen name="plan/[id]" options={{ headerShown: true, title: '' }} />
             <Stack.Screen name="workout/active" options={{ headerShown: true, title: '' }} />
+            {/* Comes up from the bottom like a modal, but stays below the lock screen. */}
+            <Stack.Screen name="workout/rest" options={{ animation: 'slide_from_bottom', gestureDirection: 'vertical' }} />
             <Stack.Screen name="workout/[id]" options={{ headerShown: true, title: '' }} />
             <Stack.Screen name="profile-name" options={{ headerShown: true, title: 'Naam' }} />
             <Stack.Screen name="profile-edit/[field]" options={{ presentation: 'modal' }} />
@@ -150,6 +153,8 @@ function RootNavigator() {
       {signedIn && onboarded && !busy && <WeeklyGoalReminder />}
       {/* Tells when the user's trainer sent a plan. */}
       {signedIn && onboarded && !busy && <TrainerPlanNotifier />}
+      {/* Keeps the rest timer going outside the app, and signals when it is over. */}
+      {signedIn && onboarded && !busy && <RestTimerSync />}
       {/* Congratulates when the user has outgrown their experience level. */}
       {signedIn && onboarded && !busy && !locked && <ExperienceUpgradePrompt />}
 
