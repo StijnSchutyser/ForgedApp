@@ -1,5 +1,8 @@
 {
-  "platforms": ["android"],
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["RestAlarmModule"]
+  },
   "android": {
     "modules": ["expo.modules.resttimer.RestTimerModule"]
   }
