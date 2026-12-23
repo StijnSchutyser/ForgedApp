@@ -69,6 +69,9 @@ function RootNavigator() {
           <Stack.Screen name="pro" />
           <Stack.Screen name="scan-client" options={{ headerShown: true, title: 'Klant toevoegen' }} />
           <Stack.Screen name="client/[id]/index" options={{ headerShown: true, title: '' }} />
+          <Stack.Screen name="client/[id]/send" options={{ headerShown: true, title: 'Schema sturen' }} />
+          <Stack.Screen name="client/[id]/progress" options={{ headerShown: true, title: 'Voortgang' }} />
+          <Stack.Screen name="client/[id]/workouts" options={{ headerShown: true, title: 'Voorbije workouts' }} />
           <Stack.Screen name="client/[id]/plan/[planId]" options={{ headerShown: true, title: '' }} />
           <Stack.Screen name="client/[id]/workout/[workoutId]" options={{ headerShown: true, title: '' }} />
         </Stack.Protected>
@@ -89,6 +92,14 @@ function RootNavigator() {
           />
           {/* Pages, not sheets: these open a sheet or each other, and sheets never stack (DESIGN.md). */}
           <Stack.Screen name="plan/[id]" options={{ headerShown: true, title: '' }} />
+          <Stack.Screen name="workout/active" options={{ headerShown: true, title: '' }} />
+          <Stack.Screen name="workout/[id]" options={{ headerShown: true, title: '' }} />
+          <Stack.Screen name="profile-name" options={{ headerShown: true, title: 'Naam' }} />
+          <Stack.Screen name="profile-edit/[field]" options={{ presentation: 'modal' }} />
+        </Stack.Protected>
+        <Stack.Protected guard={signedIn && onboarded} redirectTo={home}>
+          <Stack.Screen name="settings" />
+          {/* The exercise picker, for the user's own plans and those for a client. */}
           <Stack.Screen name="exercises" options={{ headerShown: true, title: '' }} />
           <Stack.Screen
             name="exercise-filter"
@@ -99,13 +110,6 @@ function RootNavigator() {
               contentStyle: { backgroundColor: colors.surfaceCard },
             }}
           />
-          <Stack.Screen name="workout/active" options={{ headerShown: true, title: '' }} />
-          <Stack.Screen name="workout/[id]" options={{ headerShown: true, title: '' }} />
-          <Stack.Screen name="profile-name" options={{ headerShown: true, title: 'Naam' }} />
-          <Stack.Screen name="profile-edit/[field]" options={{ presentation: 'modal' }} />
-        </Stack.Protected>
-        <Stack.Protected guard={signedIn && onboarded} redirectTo={home}>
-          <Stack.Screen name="settings" />
           <Stack.Screen name="business-name" options={{ headerShown: true, title: 'Praktijknaam' }} />
         </Stack.Protected>
         {/* Opened from email links; reachable signed in or out (the link signs you in). */}

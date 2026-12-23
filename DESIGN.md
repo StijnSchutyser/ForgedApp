@@ -83,3 +83,5 @@ De professionele kant (`src/app/pro/`) heeft een eigen tabbalk. Wisselen gaat me
 | Account | `briefcase` / `briefcase.fill` | `work` |
 
 QR-codes komen uit `src/pro/QrCode.tsx`: carbon op chalk, afgeronde blokjes, het logo in het midden. Draai de kleuren niet om en maak de blokjes niet losser of het logo groter, want dan lezen sommige scanners de code niet meer.
+
+Een schema maken of aanpassen gebeurt altijd in `src/plans/PlanEditor.tsx`, voor je eigen schema's en voor die van een klant. Wat een trainer ziet en mag aanpassen, staat voor de klant in `src/app/link-trainer.tsx`; hou die lijst gelijk met de SQL-functies `client_details()` en `save_client_plan()`.

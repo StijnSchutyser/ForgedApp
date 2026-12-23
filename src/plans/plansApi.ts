@@ -6,7 +6,8 @@ import type { Plan, PlanExercise, PlanInput } from './types';
 export async function fetchPlans(): Promise<Plan[]> {
   const { data, error } = await supabase
     .from('workout_plans')
-    .select('id, name, description, tags, created_at, exercises:workout_plan_exercises(*)')
+    // All columns: naming trainer_id would fail as long as its SQL hasn't run.
+    .select('*, exercises:workout_plan_exercises(*)')
     .order('created_at', { ascending: false })
     .order('position', { referencedTable: 'exercises' });
   if (error) throw error;
@@ -30,6 +31,9 @@ export function toPlanExercise(e: Partial<PlanExercise> & Pick<PlanExercise, 'pa
   };
 }
 
+/** The exercises the way save_workout_plan() and save_client_plan() want them. */
+export const exerciseRows = (exercises: PlanExercise[]) => exercises.map((e) => ({ ...e, ...tidyTarget(e) }));
+
 /** Creates a plan, or changes the existing one when an id is given. Its exercises are saved in the same step. */
 export async function savePlan(input: PlanInput, id?: string) {
   const { error } = await supabase.rpc('save_workout_plan', {
@@ -37,7 +41,7 @@ export async function savePlan(input: PlanInput, id?: string) {
     p_name: input.name,
     p_description: input.description,
     p_tags: input.tags,
-    p_exercises: input.exercises.map((e) => ({ ...e, ...tidyTarget(e) })),
+    p_exercises: exerciseRows(input.exercises),
   });
   if (error) throw error;
 }

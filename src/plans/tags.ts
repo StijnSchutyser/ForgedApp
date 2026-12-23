@@ -1,5 +1,5 @@
 import type { ExerciseArea } from '../exercises/types';
-import type { PartKey } from './types';
+import type { PartKey, Plan } from './types';
 
 /** Tags every user can pick. Users can add their own next to these. */
 export const STANDARD_TAGS = [
@@ -18,6 +18,12 @@ export const STANDARD_TAGS = [
 ] as const;
 
 type StandardTag = (typeof STANDARD_TAGS)[number];
+
+/** The tags in these plans that someone made up, to choose again. */
+export function ownTagsIn(plans: Pick<Plan, 'tags'>[]) {
+  const standard: readonly string[] = STANDARD_TAGS;
+  return plans.flatMap((p) => p.tags).filter((tag) => !standard.includes(tag));
+}
 
 export const TAG_MAX = 24;
 

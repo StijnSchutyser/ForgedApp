@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
 
 import { useAuth } from '../auth/AuthProvider';
 import { fetchClient, fetchClients } from './proApi';
@@ -77,19 +78,28 @@ export function useClients() {
   return useContext(ClientsContext);
 }
 
-/** One client; undefined while loading. Always loads again, so a trainer sees the latest workout. */
+/** One client; undefined while loading. Loads again on every visit: the client trains and changes plans too. */
 export function useClient(clientId: string) {
   const { details, loadDetails } = useClients();
   const [failed, setFailed] = useState(false);
+  // Until then, client can be what an earlier screen loaded.
+  const [fresh, setFresh] = useState(false);
 
   const refresh = useCallback(async () => {
     setFailed(false);
-    await loadDetails(clientId).catch(() => setFailed(true));
+    try {
+      await loadDetails(clientId);
+      setFresh(true);
+    } catch {
+      setFailed(true);
+    }
   }, [clientId, loadDetails]);
 
-  useEffect(() => {
-    refresh();
-  }, [refresh]);
+  useFocusEffect(
+    useCallback(() => {
+      refresh();
+    }, [refresh]),
+  );
 
-  return { client: details[clientId], failed, refresh };
+  return { client: details[clientId], fresh, failed, refresh };
 }

@@ -4,7 +4,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Badge } from '../components/List';
 import { Icon } from '../design-system/Icon';
 import { colors, radius, space, surfaces, touch, typography } from '../design-system/theme';
-import type { Plan } from './types';
+import { exercisesText, type Plan } from './types';
 
 const ios = Platform.OS === 'ios';
 
@@ -12,19 +12,19 @@ type Props = { plan: Plan; onPress: () => void; onStart: () => void };
 
 /** One plan in the Schema's tab. Tap to open it, or start a workout with the play button. */
 export default function PlanCard({ plan, onPress, onStart }: Props) {
-  const countText = plan.exercises.length === 1 ? '1 oefening' : `${plan.exercises.length} oefeningen`;
+  const eyebrow = [plan.trainer_id && 'Van je trainer', plan.exercises.length > 0 && exercisesText(plan)].filter(Boolean).join(' · ');
   return (
     <View style={styles.wrapper}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={[plan.name, plan.exercises.length > 0 && countText, plan.description, plan.tags.join(', ')].filter(Boolean).join('. ')}
+        accessibilityLabel={[plan.name, eyebrow, plan.description, plan.tags.join(', ')].filter(Boolean).join('. ')}
         accessibilityHint="Opent het schema"
         onPress={onPress}
         android_ripple={{ color: colors.disabledFill }}
         style={({ pressed }) => [styles.card, ios && pressed && styles.pressed]}
       >
         <View style={styles.text}>
-          {plan.exercises.length > 0 && <Text style={styles.eyebrow}>{countText}</Text>}
+          {eyebrow !== '' && <Text style={styles.eyebrow}>{eyebrow}</Text>}
           <Text style={styles.name}>{plan.name}</Text>
           {plan.description && (
             <Text style={styles.description} numberOfLines={2}>

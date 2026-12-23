@@ -1,6 +1,6 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { ClipboardList, CloudOff, Plus } from 'lucide-react-native';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import EmptyState from '../../../components/EmptyState';
@@ -18,6 +18,13 @@ export default function PlansScreen() {
   const { plans, failed, refresh } = usePlans();
   const startWorkout = useStartWorkout();
   const [refreshing, setRefreshing] = useState(false);
+
+  // A trainer can send or change a plan while the app is open, so load again on every visit.
+  useFocusEffect(
+    useCallback(() => {
+      refresh();
+    }, [refresh]),
+  );
 
   if (!plans) {
     return failed ? (

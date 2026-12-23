@@ -6,13 +6,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAuth } from '../auth/AuthProvider';
 import IconTile from '../components/IconTile';
-import { Badge } from '../components/List';
 import PrimaryButton from '../components/PrimaryButton';
 import { FieldMessage } from '../components/TextField';
 import { colors, layout, space, typography } from '../design-system/theme';
 import { usePro } from '../pro/ProProvider';
 
-const FEATURES: { icon: LucideIcon; title: string; body: string; soon?: boolean }[] = [
+const FEATURES: { icon: LucideIcon; title: string; body: string }[] = [
   {
     icon: ChartLine,
     title: 'Volg elke workout',
@@ -26,8 +25,7 @@ const FEATURES: { icon: LucideIcon; title: string; body: string; soon?: boolean 
   {
     icon: ClipboardList,
     title: 'Stuur schema’s digitaal',
-    body: 'Maak een schema en zet het klaar in de app van je klant.',
-    soon: true,
+    body: 'Stuur een schema naar de app van je klant en pas het aan waar nodig.',
   },
   {
     icon: ShieldCheck,
@@ -77,14 +75,11 @@ export default function ProInfoSheet() {
       </View>
 
       <View style={styles.features}>
-        {FEATURES.map(({ icon, title, body, soon }) => (
+        {FEATURES.map(({ icon, title, body }) => (
           <View key={title} style={styles.feature} accessible>
             <IconTile icon={icon} />
             <View style={styles.featureText}>
-              <View style={styles.featureTitle}>
-                <Text style={styles.featureName}>{title}</Text>
-                {soon && <Badge label="Binnenkort" />}
-              </View>
+              <Text style={styles.featureName}>{title}</Text>
               <Text style={styles.featureBody}>{body}</Text>
             </View>
           </View>
@@ -109,7 +104,6 @@ const styles = StyleSheet.create({
   features: { gap: space[4] },
   feature: { flexDirection: 'row', gap: space[3] },
   featureText: { flex: 1, gap: space[1] },
-  featureTitle: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[2] },
   featureName: { ...typography.headline, color: colors.textPrimary },
   featureBody: { ...typography.body, color: colors.textSecondary },
   actions: { gap: space[2] },

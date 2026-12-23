@@ -4,6 +4,10 @@ Open punten voor Forged. Vink af met `[x]` wanneer iets klaar is.
 
 ## Nu
 
+- [ ] **SQL voor schema's sturen naar klanten uitvoeren.** Plak
+      `supabase/migrations/20261223040000_trainer_plans.sql` in Supabase → SQL Editor en klik op Run, na
+      de SQL voor Forged voor professionals hieronder. Zonder deze stap kan een trainer geen schema's
+      sturen of aanpassen, en ziet die enkel de laatste 30 workouts.
 - [ ] **SQL voor Forged voor professionals uitvoeren.** Plak
       `supabase/migrations/20261223030000_professional_accounts.sql` in Supabase → SQL Editor en klik op
       Run. Zonder deze stap werkt de rest van de app gewoon, maar kan niemand een professioneel account
@@ -57,7 +61,10 @@ Open punten voor Forged. Vink af met `[x]` wanneer iets klaar is.
 - [ ] **Abonnement voor professionals.** Nu is een professioneel account gratis en meteen actief. Bepaal
       prijs en voorwaarden, en koppel de betaling aan `pro_accounts.plan` en `has_pro_access()` in Supabase.
       De plek voor betaalmethode en facturen staat al klaar in het beheer.
-- [ ] **Schema's sturen naar klanten.** Staat als "Binnenkort" in de uitleg van Forged voor professionals.
+- [ ] **Gym van een klant.** Nu staat overal "Victory Gym" (`CLIENT_GYM` in `src/pro/types.ts`). Bepaal waar
+      de gym vandaan komt: van de klant, de trainer of de gym zelf.
+- [ ] **Melding bij een nieuw schema.** Een klant ziet een schema van de trainer pas bij het openen van
+      Schema's; een melding op de telefoon vraagt een stukje server.
 - [ ] **QR-code scannen testen** met twee echte telefoons. De simulator heeft geen camera; daar kan je de
       code intypen.
 - [ ] **Bibliotheek met oefeningen nakijken.** De eerste lijst staat in `src/exercises/library.ts`. Namen

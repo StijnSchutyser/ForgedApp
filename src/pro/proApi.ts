@@ -1,7 +1,8 @@
 import type { PostgrestError } from '@supabase/supabase-js';
 
 import { supabase } from '../lib/supabase';
-import { toPlanExercise } from '../plans/plansApi';
+import { exerciseRows, toPlanExercise } from '../plans/plansApi';
+import type { PlanInput } from '../plans/types';
 import type { Client, ClientDetails, LinkCode, ProAccount, Trainer } from './types';
 
 /** Postgres: the row already exists. */
@@ -9,16 +10,18 @@ const UNIQUE_VIOLATION = '23505';
 /** The table or function isn't there: the SQL in supabase/migrations hasn't run yet. */
 const NOT_SET_UP = ['PGRST202', 'PGRST205', '42P01'];
 
-/** The errors redeem_link_code() raises. */
-const LINK_ERRORS: Record<string, string> = {
+/** The errors redeem_link_code() and save_client_plan() raise. */
+const RAISED_ERRORS: Record<string, string> = {
   invalid_code: 'Deze code is verlopen of al gebruikt. Vraag je klant om een nieuwe QR-code.',
   own_code: 'Dit is je eigen code. Scan de code op de telefoon van je klant.',
   no_pro_access: 'Je hebt geen professioneel account om klanten te koppelen.',
+  not_linked: 'Deze klant is niet meer met je gekoppeld.',
+  plan_not_found: 'Je klant heeft dit schema intussen verwijderd.',
 };
 
 function readable(error: PostgrestError, fallback: string) {
   if (NOT_SET_UP.includes(error.code)) return new Error('Forged voor professionals is nog niet ingesteld in Supabase.');
-  return new Error(LINK_ERRORS[error.message] ?? fallback);
+  return new Error(RAISED_ERRORS[error.message] ?? fallback);
 }
 
 const COLUMNS = 'business_name, plan, created_at';
@@ -88,6 +91,19 @@ export async function fetchClient(clientId: string): Promise<ClientDetails | nul
     ...details,
     plans: details.plans.map((plan) => ({ ...plan, exercises: plan.exercises.map(toPlanExercise) })),
   };
+}
+
+/** For the trainer: sends a new plan to a client, or changes a plan the client has when an id is given. */
+export async function saveClientPlan(clientId: string, input: PlanInput, id?: string) {
+  const { error } = await supabase.rpc('save_client_plan', {
+    p_client_id: clientId,
+    p_id: id ?? null,
+    p_name: input.name,
+    p_description: input.description,
+    p_tags: input.tags,
+    p_exercises: exerciseRows(input.exercises),
+  });
+  if (error) throw readable(error, 'Het schema kon niet opgeslagen worden. Probeer het opnieuw.');
 }
 
 export async function unlink(trainerId: string, clientId: string) {

@@ -16,7 +16,13 @@ export type Plan = {
   /** In order; see exercisesInPart(). */
   exercises: PlanExercise[];
   created_at: string;
+  /** The trainer who sent it; empty for a plan the user made. Missing until its SQL has run. */
+  trainer_id?: string | null;
 };
+
+/** "1 oefening" or "6 oefeningen" */
+export const exercisesText = ({ exercises }: Plan) =>
+  exercises.length === 1 ? '1 oefening' : `${exercises.length} oefeningen`;
 
 /** An exercise in a plan. exercise_id points to the library (src/exercises/library.ts). */
 export type PlanExercise = ExerciseTarget & {
