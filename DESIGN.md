@@ -22,6 +22,7 @@ De stijl is afgeleid van calendly.com (voorbeeld van Stijn, 2026-12-23), vertaal
 | Eén groot vlak met een zacht kleurverloop, de rest rustig | De gloed: van carbon via koper naar amber. Eén per scherm, bovenaan of in een kader; de rest is effen carbon | `Glow`, `Scene`, `hero` van `ScreenScroll` |
 | De inhoud zweeft in een effen paneel op dat verloop | Een donker paneel op de gloed, met een doorschijnende ring of een tab met icoon | `FloatingPanel` |
 | Kaarten en tegels zijn met een halsje aan elkaar gekoppeld | Schakels van een ketting, alleen voor dingen in een volgorde: onderdelen van een schema, oefeningen in een workout, trainingsdagen na elkaar | `Linked`, `WeekCard` |
+| Amberen lijn langs oefeningen die samen horen | Alleen voor een superset: na elkaar zonder rust | `BlockFrame` |
 | Grote, strak gespatieerde koppen in medium gewicht | `metric`, `display` en `title` in Inter Medium met negatieve spatiëring, nooit vet | `typography` |
 | Kleine labels in hoofdletters | `eyebrow`, boven een groep of titel | `SectionHeading`, `ListSection` |
 | Producticonen in gekleurde tegeltjes | Een tegel met een icoon; amber verloop voor wat gekozen is of telt, anders `surfaceRaised` | `IconTile` |

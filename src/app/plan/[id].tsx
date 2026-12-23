@@ -13,21 +13,32 @@ import TextField, { FieldMessage } from '../../components/TextField';
 import { Icon } from '../../design-system/Icon';
 import { colors, icon, layout, space, typography } from '../../design-system/theme';
 import { useExercisePicker } from '../../exercises/ExercisePickerProvider';
-import { findExercise } from '../../exercises/library';
+import { exerciseName, findExercise } from '../../exercises/library';
+import BlockFrame from '../../plans/BlockFrame';
+import { groupBlocks, linkToBlock, tidyBlocks, unlinkBlock } from '../../plans/blocks';
+import { RestPicker } from '../../plans/ExerciseOptions';
 import { deletePlan, savePlan } from '../../plans/plansApi';
-import PlanExerciseRow from '../../plans/PlanExerciseRow';
+import PlanExerciseRow, { SetsField } from '../../plans/PlanExerciseRow';
 import { usePlans } from '../../plans/PlansProvider';
 import TagPicker from '../../plans/TagPicker';
 import { STANDARD_TAGS, suggestTags } from '../../plans/tags';
+import { tidyTarget, withSets } from '../../plans/targets';
 import { DESCRIPTION_MAX, exercisesInPart, NAME_MAX, PLAN_PARTS, withPart, type PlanExercise } from '../../plans/types';
 
 /** An exercise is in a part only once. */
 const isSame = (a: PlanExercise, b: PlanExercise) => a.part === b.part && a.exercise_id === b.exercise_id;
 
+/** An exercise that joins a superset gets its rounds and rest. */
+const sameRounds = (first: PlanExercise, added: PlanExercise): PlanExercise => ({
+  ...added,
+  ...withSets(added, first.sets),
+  rest_seconds: first.rest_seconds,
+});
+
 /** The exercises as text, part by part, to see whether anything changed. */
 function fingerprint(exercises: PlanExercise[]) {
   return PLAN_PARTS.flatMap((part) => exercisesInPart(exercises, part.key))
-    .map((e) => [e.part, e.exercise_id, e.sets, e.reps_min, e.reps_max, e.seconds].join(','))
+    .map((e) => JSON.stringify([e.part, e.exercise_id, e.block, Object.values(tidyTarget(e))]))
     .join('|');
 }
 
@@ -101,6 +112,26 @@ export default function PlanScreen() {
     ]);
   }
 
+  function exerciseRow(exercise: PlanExercise) {
+    const index = exercises.findIndex((e) => isSame(e, exercise));
+    const partners = exercise.block
+      ? []
+      : exercisesInPart(exercises, exercise.part).filter((e) => !e.block && !isSame(e, exercise));
+    return (
+      <PlanExerciseRow
+        key={exercise.exercise_id}
+        exercise={exercise}
+        onChange={(next) => setExercises((current) => current.map((e) => (isSame(e, exercise) ? next : e)))}
+        onRemove={() => setExercises((current) => tidyBlocks(current.filter((e) => !isSame(e, exercise))))}
+        partners={partners.map((partner) => ({
+          key: partner.exercise_id,
+          name: exerciseName(partner.exercise_id),
+          onLink: () => setExercises(linkToBlock(exercises, index, exercises.indexOf(partner), sameRounds)),
+        }))}
+      />
+    );
+  }
+
   const missing = id !== 'new' && !plan;
   const standard: readonly string[] = STANDARD_TAGS;
   const ownTags = (plans ?? []).flatMap((p) => p.tags).filter((tag) => !standard.includes(tag));
@@ -159,16 +190,35 @@ export default function PlanScreen() {
                           })
                         }
                       />
-                      {chosen.map((exercise) => (
-                        <PlanExerciseRow
-                          key={exercise.exercise_id}
-                          exercise={exercise}
-                          onChange={(next) =>
-                            setExercises((current) => current.map((e) => (isSame(e, exercise) ? next : e)))
-                          }
-                          onRemove={() => setExercises((current) => current.filter((e) => !isSame(e, exercise)))}
-                        />
-                      ))}
+                      {groupBlocks(chosen).map((group) => {
+                        const { block, sets, rest_seconds, exercise_id } = group[0].item;
+                        const rows = group.map(({ item }) => exerciseRow(item));
+                        if (!block) return rows[0];
+                        const share = (change: (e: PlanExercise) => PlanExercise) =>
+                          setExercises((current) => current.map((e) => (e.block === block ? change(e) : e)));
+                        return (
+                          <BlockFrame
+                            key={exercise_id}
+                            onUnlink={() => setExercises((current) => unlinkBlock(current, block))}
+                          >
+                            <View style={styles.block}>
+                              <SetsField
+                                name="Superset"
+                                label="Rondes"
+                                value={sets}
+                                onChange={(rounds) => share((e) => ({ ...e, ...withSets(e, rounds) }))}
+                              />
+                              <Text style={styles.caption}>Rust na elke ronde</Text>
+                              <RestPicker
+                                name="Superset"
+                                value={rest_seconds}
+                                onChange={(rest) => share((e) => ({ ...e, rest_seconds: rest }))}
+                              />
+                            </View>
+                            {rows}
+                          </BlockFrame>
+                        );
+                      })}
                     </ListSection>
                   );
                 })}
@@ -221,6 +271,8 @@ const styles = StyleSheet.create({
   content: { padding: layout.screenMargin, gap: layout.sectionGap },
   fields: { gap: space[4] },
   section: { gap: space[3] },
+  block: { gap: space[2], paddingHorizontal: space[4], paddingBottom: space[2] },
+  caption: { ...typography.label, color: colors.textSecondary },
   footnote: { ...typography.caption, color: colors.textMuted, paddingHorizontal: space[4] },
   missing: { ...typography.body, color: colors.textSecondary, textAlign: 'center', padding: space[8] },
   footer: { paddingHorizontal: layout.screenMargin, paddingTop: space[3], paddingBottom: space[2], gap: space[2] },

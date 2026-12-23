@@ -22,10 +22,9 @@ export function useStartWorkout() {
       name: plan?.name ?? 'Workout',
       startedAt: new Date().toISOString(),
       units: profile?.unit_system ?? 'metric',
-      exercises: planned.flatMap(({ exercise_id, sets, reps_min, reps_max, seconds }) => {
+      exercises: planned.flatMap(({ part: _, exercise_id, block, ...target }) => {
         const exercise = findExercise(exercise_id);
-        const target = { sets, reps_min, reps_max, seconds };
-        return exercise ? [newExercise(exercise, previousSets(workouts ?? [], exercise_id), target)] : [];
+        return exercise ? [newExercise(exercise, previousSets(workouts ?? [], exercise_id), target, block)] : [];
       }),
     });
     router.push('/workout/active');

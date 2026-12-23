@@ -8,10 +8,13 @@ import Linked from '../../components/Linked';
 import PrimaryButton from '../../components/PrimaryButton';
 import Scene from '../../components/Scene';
 import { FieldMessage } from '../../components/TextField';
-import { colors, layout, space, typography } from '../../design-system/theme';
+import { colors, layout, space, surfaces, typography } from '../../design-system/theme';
 import { useExercisePicker } from '../../exercises/ExercisePickerProvider';
 import { findExercise } from '../../exercises/library';
-import { countSets, newExercise, toWorkout, withChosen } from '../../workouts/draft';
+import BlockFrame from '../../plans/BlockFrame';
+import { groupBlocks, linkToBlock, tidyBlocks, unlinkBlock } from '../../plans/blocks';
+import { restText } from '../../plans/targets';
+import { countSets, fullTarget, newExercise, toWorkout, withChosen } from '../../workouts/draft';
 import { useDraft } from '../../workouts/DraftProvider';
 import ExerciseCard from '../../workouts/ExerciseCard';
 import { setsText, timeText } from '../../workouts/format';
@@ -19,6 +22,15 @@ import { previousSets } from '../../workouts/stats';
 import type { Draft, DraftExercise } from '../../workouts/types';
 import { useWorkouts } from '../../workouts/WorkoutsProvider';
 import { saveWorkout } from '../../workouts/workoutsApi';
+
+/** An exercise that joins a superset gets its rest; the sets stay as they are, some may be done. */
+const sameRest = (first: DraftExercise, added: DraftExercise): DraftExercise => ({
+  ...added,
+  target: { ...added.target, rest_seconds: fullTarget(first.target).rest_seconds },
+});
+
+const blockText = (rest: number) =>
+  rest === 0 ? 'Na elkaar, zonder rust' : `Na elkaar, dan ${restText(rest)} rust`;
 
 /**
  * The workout that is going on: exercises with their sets. Closing this screen keeps the workout;
@@ -95,6 +107,27 @@ export default function ActiveWorkoutScreen() {
     ]);
   }
 
+  function exerciseCard(current: Draft, exercise: DraftExercise, index: number) {
+    const partners = current.exercises
+      .map((other, i) => ({ other, i }))
+      .filter(({ other, i }) => i !== index && !exercise.block && !other.block);
+    return (
+      <ExerciseCard
+        key={`${exercise.exerciseId}-${index}`}
+        exercise={exercise}
+        previous={previousFor(exercise.exerciseId)}
+        units={current.units}
+        onChange={(next) => changeExercises((all) => all.map((e, j) => (j === index ? next : e)))}
+        onRemove={() => changeExercises((all) => tidyBlocks(all.filter((_, j) => j !== index)))}
+        partners={partners.map(({ other, i }) => ({
+          key: `${other.exerciseId}-${i}`,
+          name: other.name,
+          onLink: () => changeExercises((all) => linkToBlock(all, index, i, sameRest)),
+        }))}
+      />
+    );
+  }
+
   return (
     <SafeAreaView style={styles.safe} edges={['bottom']}>
       <Stack.Screen options={{ title: draft?.name ?? 'Workout' }} />
@@ -120,16 +153,24 @@ export default function ActiveWorkoutScreen() {
             )}
 
             <Linked>
-              {draft.exercises.map((exercise, i) => (
-                <ExerciseCard
-                  key={`${exercise.exerciseId}-${i}`}
-                  exercise={exercise}
-                  previous={previousFor(exercise.exerciseId)}
-                  units={draft.units}
-                  onChange={(next) => changeExercises((all) => all.map((e, j) => (j === i ? next : e)))}
-                  onRemove={() => changeExercises((all) => all.filter((_, j) => j !== i))}
-                />
-              ))}
+              {groupBlocks(draft.exercises).map((group) => {
+                const { block, target } = group[0].item;
+                const cards = group.map(({ item, index }) => exerciseCard(draft, item, index));
+                return (
+                  <View key={`${group[0].item.exerciseId}-${group[0].index}`} style={styles.card}>
+                    {block ? (
+                      <BlockFrame
+                        detail={blockText(fullTarget(target).rest_seconds)}
+                        onUnlink={() => changeExercises((all) => unlinkBlock(all, block))}
+                      >
+                        {cards}
+                      </BlockFrame>
+                    ) : (
+                      cards
+                    )}
+                  </View>
+                );
+              })}
             </Linked>
 
             <PrimaryButton
@@ -159,6 +200,7 @@ export default function ActiveWorkoutScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
   content: { padding: layout.screenMargin, gap: layout.cardGap },
+  card: { ...surfaces.card, overflow: 'hidden' },
   started: { ...typography.label, fontVariant: ['tabular-nums'], color: colors.textMuted },
   empty: { alignItems: 'center', gap: space[4], paddingBottom: space[2] },
   emptyText: { ...typography.body, color: colors.textSecondary, textAlign: 'center' },

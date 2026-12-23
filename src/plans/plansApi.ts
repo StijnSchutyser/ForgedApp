@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabase';
-import { tidyTarget } from './targets';
+import { DEFAULT_REST, tidyTarget } from './targets';
 import type { Plan, PlanInput } from './types';
 
 /** The user's own plans (row level security), newest first. */
@@ -12,21 +12,26 @@ export async function fetchPlans(): Promise<Plan[]> {
   if (error) throw error;
   return data.map((plan) => ({
     ...plan,
-    // The sets and reps are missing as long as their columns don't exist yet.
+    // Options are missing as long as their columns don't exist yet.
     exercises: plan.exercises.map((e) => ({
       part: e.part,
       exercise_id: e.exercise_id,
       sets: e.sets ?? null,
       reps_min: e.reps_min ?? null,
       reps_max: e.reps_max ?? null,
+      reps_per_set: e.reps_per_set ?? null,
       seconds: e.seconds ?? null,
+      rest_seconds: e.rest_seconds ?? DEFAULT_REST,
+      tempo: e.tempo ?? null,
+      note: e.note ?? null,
+      block: e.block ?? null,
     })),
   }));
 }
 
 /** Creates a plan, or changes the existing one when an id is given. Its exercises are saved in the same step. */
 export async function savePlan(input: PlanInput, id?: string) {
-  const { error } = await supabase.rpc('save_plan', {
+  const { error } = await supabase.rpc('save_workout_plan', {
     p_id: id ?? null,
     p_name: input.name,
     p_description: input.description,
