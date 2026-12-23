@@ -31,11 +31,19 @@ type AndroidTimer = {
 };
 
 const android = Platform.OS === 'android' ? requireOptionalNativeModule<AndroidTimer>('ForgedRestTimer') : null;
-const liveActivity =
-  Platform.OS === 'ios' && requireOptionalNativeModule('ExpoWidgets')
-    ? // Only loaded where it exists: importing expo-widgets fails in Expo Go.
-      (require('./RestActivity') as typeof import('./RestActivity'))
-    : null;
+const liveActivity = loadLiveActivity();
+
+function loadLiveActivity(): typeof import('./RestActivity') | null {
+  // Only loaded where it exists: importing expo-widgets fails in Expo Go.
+  if (Platform.OS !== 'ios' || !requireOptionalNativeModule('ExpoWidgets')) return null;
+  try {
+    return require('./RestActivity');
+  } catch (error) {
+    // Happens when Metro was already running while expo-widgets was installed. The app has to open anyway.
+    console.warn('Geen Dynamic Island. Start opnieuw met: npx expo start --clear', error);
+    return null;
+  }
+}
 
 const NOTIFICATION = 'rest-over';
 const DONE_TITLE = 'Rust voorbij';
