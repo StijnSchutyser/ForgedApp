@@ -61,6 +61,8 @@ Run. Je ziet dan per bestand of het in orde is.
 
 ## Later
 
+- [ ] **Widget van de app maken** voor het beginscherm van de telefoon. Pas beginnen wanneer de app klaar
+      is voor een eerste lancering. Bepaal dan eerst wat de widget toont.
 - [ ] **Abonnement voor professionals.** Nu is een professioneel account gratis en meteen actief. Bepaal
       prijs en voorwaarden, en koppel de betaling aan `pro_accounts.plan` en `has_pro_access()` in Supabase.
       De plek voor betaalmethode en facturen staat al klaar in het beheer.
