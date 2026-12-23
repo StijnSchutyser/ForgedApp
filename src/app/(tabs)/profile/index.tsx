@@ -43,7 +43,7 @@ export default function ProfileScreen() {
         <AccountSwitch />
       </ProfileHeader>
 
-      <ListSection title="Over jou" footer="Tik op een gegeven om het aan te passen.">
+      <ListSection title="Over jou">
         <ListRow label="Geslacht" value={genderText(profile)} onPress={edit('gender')} />
         <ListRow label="Leeftijd" value={ageText(profile)} onPress={edit('age')} />
         <ListRow label="Lengte" value={heightText(profile)} onPress={edit('body')} />
@@ -56,7 +56,7 @@ export default function ProfileScreen() {
         <ListRow label="Weekdoel" value={weeklyGoalText(profile)} onPress={edit('weekly-goal')} />
       </ListSection>
 
-      <ListSection title="Personal trainer" footer="Laat je trainer je QR-code scannen om je training te volgen.">
+      <ListSection title="Personal trainer">
         <ListRow label="Koppelen met je trainer" onPress={() => router.push('/link-trainer')} />
       </ListSection>
 

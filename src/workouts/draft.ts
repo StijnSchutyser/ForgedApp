@@ -1,8 +1,9 @@
+import { amountUnit, parseAmount, timeNumber, type AmountUnit } from '../exercises/amount';
 import type { Exercise } from '../exercises/types';
 import { tidyBlocks } from '../plans/blocks';
 import { amountText, NO_TARGET, repsMode, tidyTarget, type ExerciseTarget } from '../plans/targets';
 import type { UnitSystem } from '../profile/types';
-import { parseAmount, parseWeight, weightNumber } from './format';
+import { parseWeight, weightNumber } from './format';
 import type { Draft, DraftExercise, DraftSet, LoggedSet, WorkoutInput } from './types';
 
 // The rules for the workout that is going on. No screens and no storage in here.
@@ -23,6 +24,7 @@ export function newExercise(
     exerciseId: exercise.id,
     name: exercise.name,
     logType: exercise.logType,
+    unit: amountUnit(exercise.id),
     target,
     block,
     sets: Array.from({ length: count }, () => EMPTY_SET),
@@ -32,15 +34,24 @@ export function newExercise(
 /** Also works for a workout that was started before some of the options existed. */
 export const fullTarget = (target: DraftExercise['target']): ExerciseTarget => ({ ...NO_TARGET, ...target });
 
+export const unitOf = ({ unit, logType }: DraftExercise): AmountUnit => unit ?? (logType === 'time' ? 'seconds' : 'reps');
+
 /**
  * The numbers for a set, as text for the fields: the weight of last time, and the reps or time
  * from the plan. A rep range leaves the choice open, so then it is last time's number again.
  */
-export function suggestion(previous: LoggedSet | undefined, units: UnitSystem, target: ExerciseTarget, setIndex: number) {
-  const planned = repsMode(target) === 'range' ? '' : amountText(target, setIndex);
+export function suggestion(
+  previous: LoggedSet | undefined,
+  units: UnitSystem,
+  target: ExerciseTarget,
+  setIndex: number,
+  unit: AmountUnit,
+) {
+  const last = previous?.seconds ? timeNumber(previous.seconds, unit) : String(previous?.reps || '');
+  const planned = repsMode(target) === 'range' ? '' : amountText(target, setIndex, unit);
   return {
     weight: previous?.weight_kg == null ? '' : weightNumber(previous.weight_kg, units),
-    amount: String(planned || previous?.seconds || previous?.reps || ''),
+    amount: planned || last,
   };
 }
 
@@ -51,20 +62,21 @@ export function completeSet(
   units: UnitSystem,
   target: ExerciseTarget,
   setIndex: number,
+  unit: AmountUnit,
 ): DraftSet | null {
-  const hint = suggestion(previous, units, target, setIndex);
+  const hint = suggestion(previous, units, target, setIndex, unit);
   const filled = { weight: set.weight || hint.weight, amount: set.amount || hint.amount, done: true };
-  return isValid(filled, units) ? filled : null;
+  return isValid(filled, units, unit) ? filled : null;
 }
 
 /** Changes a set; one that no longer holds a valid number is no longer done. */
-export function editSet(set: DraftSet, change: Partial<DraftSet>, units: UnitSystem): DraftSet {
+export function editSet(set: DraftSet, change: Partial<DraftSet>, units: UnitSystem, unit: AmountUnit): DraftSet {
   const next = { ...set, ...change };
-  return next.done && !isValid(next, units) ? { ...next, done: false } : next;
+  return next.done && !isValid(next, units, unit) ? { ...next, done: false } : next;
 }
 
-function isValid(set: DraftSet, units: UnitSystem) {
-  return parseAmount(set.amount) !== null && (!set.weight || parseWeight(set.weight, units) !== null);
+function isValid(set: DraftSet, units: UnitSystem, unit: AmountUnit) {
+  return parseAmount(set.amount, unit) !== null && (!set.weight || parseWeight(set.weight, units) !== null);
 }
 
 /**
@@ -97,7 +109,8 @@ export function toWorkout(draft: Draft, now = new Date()): WorkoutInput {
     finished_at: new Date(finished).toISOString(),
     exercises: tidyBlocks(
       draft.exercises
-        .map(({ exerciseId, name, logType, target, block, sets }) => {
+        .map((exercise) => {
+          const { exerciseId, name, logType, target, block, sets } = exercise;
           const { tempo, note } = tidyTarget(fullTarget(target));
           return {
             exercise_id: exerciseId,
@@ -110,8 +123,8 @@ export function toWorkout(draft: Draft, now = new Date()): WorkoutInput {
               .filter((s) => s.done)
               .map((s) => ({
                 weight_kg: logType === 'weight_reps' ? parseWeight(s.weight, draft.units) : null,
-                reps: logType === 'time' ? null : parseAmount(s.amount),
-                seconds: logType === 'time' ? parseAmount(s.amount) : null,
+                reps: logType === 'time' ? null : parseAmount(s.amount, 'reps'),
+                seconds: logType === 'time' ? parseAmount(s.amount, unitOf(exercise)) : null,
               })),
           };
         })

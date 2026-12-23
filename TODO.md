@@ -5,9 +5,12 @@ Open punten voor Forged. Vink af met `[x]` wanneer iets klaar is.
 ## Nu
 
 - [ ] **SQL voor Forged voor professionals uitvoeren.** Plak
-      `supabase/migrations/20261223020000_professional_accounts.sql` in Supabase → SQL Editor en klik op
+      `supabase/migrations/20261223030000_professional_accounts.sql` in Supabase → SQL Editor en klik op
       Run. Zonder deze stap werkt de rest van de app gewoon, maar kan niemand een professioneel account
       starten of een QR-code tonen.
+- [ ] **SQL voor lange cardio uitvoeren.** Plak `supabase/migrations/20261223020000_longer_cardio.sql` in
+      Supabase → SQL Editor en klik op Run. Zonder deze stap kan een cardio-oefening in een schema
+      hoogstens 166 minuten duren.
 - [ ] **SQL voor de opties per oefening uitvoeren.** Plak
       `supabase/migrations/20261223010000_plan_exercise_options.sql` in Supabase → SQL Editor en klik
       op Run. Zonder deze stap kunnen schema's niet opgeslagen worden.

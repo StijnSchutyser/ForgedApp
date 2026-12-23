@@ -5,6 +5,7 @@ import { ListRow, ListSection } from '../components/List';
 import Scene from '../components/Scene';
 import SectionHeading from '../components/SectionHeading';
 import { colors, space, typography } from '../design-system/theme';
+import { amountUnit } from '../exercises/amount';
 import { blockName } from '../plans/blocks';
 import type { UnitSystem } from '../profile/types';
 import { dateText, durationText, setText, timeText, volumeText } from './format';
@@ -45,7 +46,7 @@ export default function WorkoutDetails({ workout, units }: { workout: Workout; u
           {!!exercise.note && <Text style={styles.note}>{exercise.note}</Text>}
           <ListSection>
             {exercise.sets.map((set, j) => (
-              <ListRow key={j} label={`Set ${j + 1}`} value={setText(set, units)} />
+              <ListRow key={j} label={`Set ${j + 1}`} value={setText(set, units, amountUnit(exercise.exercise_id))} />
             ))}
           </ListSection>
         </View>

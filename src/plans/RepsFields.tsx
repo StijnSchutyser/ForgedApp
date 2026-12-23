@@ -2,12 +2,14 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import NumberField from '../components/NumberField';
 import { colors, space, typography } from '../design-system/theme';
+import { AMOUNT_LABEL, type AmountUnit } from '../exercises/amount';
 import { repsMode, type ExerciseTarget } from './targets';
+import TimeField from './TimeField';
 
 type Props = {
   /** Name of the exercise, for screen readers. */
   name: string;
-  timed: boolean;
+  unit: AmountUnit;
   target: ExerciseTarget;
   onChange: (target: ExerciseTarget) => void;
 };
@@ -15,22 +17,23 @@ type Props = {
 const MODE_LABEL = { fixed: 'Reps', range: 'Reps van – tot', pyramid: 'Reps per set' };
 const text = (value: number | null) => (value ? String(value) : '');
 
-/** The reps of an exercise: one number, a range, or a number for every set. Or its seconds. */
-export default function RepsFields({ name, timed, target, onChange }: Props) {
+/** The reps of an exercise: one number, a range, or a number for every set. Or its time. */
+export default function RepsFields({ name, unit, target, onChange }: Props) {
+  const timed = unit !== 'reps';
   const mode = repsMode(target);
   const steps = target.reps_per_set ?? [];
 
   return (
     <View style={styles.column}>
-      <Text style={styles.caption}>{timed ? 'Seconden' : MODE_LABEL[mode]}</Text>
+      <Text style={styles.caption}>{timed ? AMOUNT_LABEL[unit] : MODE_LABEL[mode]}</Text>
       <View style={styles.fields}>
         {timed ? (
-          <NumberField
+          <TimeField
+            name={name}
+            unit={unit}
             style={styles.wide}
-            label={`${name}, seconden`}
-            value={text(target.seconds)}
-            placeholder="–"
-            onChangeText={(value) => onChange({ ...target, seconds: Number(value) || null })}
+            seconds={target.seconds}
+            onChange={(seconds) => onChange({ ...target, seconds })}
           />
         ) : mode === 'pyramid' ? (
           steps.map((step, i) => (

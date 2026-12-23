@@ -167,13 +167,14 @@ export default function LinkTrainerScreen() {
         </View>
 
         {!!trainers?.length && (
-          <ListSection title="Gekoppeld" footer="Tik op een trainer om de koppeling te stoppen.">
+          <ListSection title="Gekoppeld">
             {trainers.map((trainer) => (
               <ListRow
                 key={trainer.trainer_id}
                 label={nameOf(trainer)}
                 detail={`Sinds ${shortDate(new Date(trainer.linked_at))}`}
                 leading={<Avatar uri={trainer.avatar_url} name={nameOf(trainer)} size={40} />}
+                trailing={<Text style={styles.stop}>Stoppen</Text>}
                 accessibilityHint="Vraagt of je de koppeling wil stoppen"
                 onPress={() => confirmUnlink(trainer, session.user.id)}
               />
@@ -253,6 +254,7 @@ const styles = StyleSheet.create({
   codeText: { alignItems: 'center', gap: space[1] },
   code: { ...typography.display, fontVariant: ['tabular-nums'], color: colors.textPrimary },
   caption: { ...typography.caption, color: colors.textMuted, textAlign: 'center' },
+  stop: { ...typography.labelLg, color: colors.textPrimary },
   renew: { alignSelf: 'stretch' },
   steps: { gap: space[4], paddingHorizontal: space[2] },
   step: { flexDirection: 'row', gap: space[3] },

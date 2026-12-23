@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Badge, ListRow, ListSection } from '../../../../components/List';
 import { colors, layout, space, typography } from '../../../../design-system/theme';
+import { amountUnit } from '../../../../exercises/amount';
 import { exerciseName } from '../../../../exercises/library';
 import { blockName } from '../../../../plans/blocks';
 import { optionsText, restText, targetText } from '../../../../plans/targets';
@@ -54,7 +55,7 @@ export default function ClientPlanScreen() {
                 <ListRow
                   key={exercise.exercise_id}
                   label={exerciseName(exercise.exercise_id)}
-                  value={targetText(exercise)}
+                  value={targetText(exercise, amountUnit(exercise.exercise_id))}
                   detail={detailText(exercise, exercises)}
                 />
               ))}
