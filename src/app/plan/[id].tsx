@@ -1,7 +1,9 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { CloudOff } from 'lucide-react-native';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
+import EmptyState from '../../components/EmptyState';
 import { colors, space, typography } from '../../design-system/theme';
 import PlanEditor from '../../plans/PlanEditor';
 import { deletePlan, savePlan } from '../../plans/plansApi';
@@ -12,6 +14,27 @@ import type { PlanInput } from '../../plans/types';
 /** Make a plan (/plan/new) or change an existing one (/plan/<id>). */
 export default function PlanScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { plans, failed, refresh } = usePlans();
+
+  // A notification can open the app right here, before the plans are loaded.
+  if (id !== 'new' && !plans) {
+    return failed ? (
+      <EmptyState
+        icon={CloudOff}
+        title="Je schema kon niet geladen worden"
+        body="Controleer je internetverbinding en probeer het opnieuw."
+        action={{ label: 'Opnieuw proberen', onPress: refresh }}
+      />
+    ) : (
+      <View style={styles.loading}>
+        <ActivityIndicator color={colors.textPrimary} />
+      </View>
+    );
+  }
+  return <OwnPlan id={id} />;
+}
+
+function OwnPlan({ id }: { id: string }) {
   const { plans, refresh } = usePlans();
   // The plan as it was when the screen opened; undefined for a new one.
   const [plan] = useState(() => plans?.find((p) => p.id === id));
@@ -52,6 +75,7 @@ export default function PlanScreen() {
 }
 
 const styles = StyleSheet.create({
+  loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceCanvas },
   screen: { flex: 1, backgroundColor: colors.surfaceCanvas },
   missing: { ...typography.body, color: colors.textSecondary, textAlign: 'center', padding: space[8] },
 });

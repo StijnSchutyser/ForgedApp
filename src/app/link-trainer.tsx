@@ -25,7 +25,7 @@ import { shortDate } from '../workouts/format';
 const CHECK_MS = 3000;
 
 const STEPS = [
-  'Laat je trainer in Forged op “Klant toevoegen” tikken.',
+  'Laat je trainer in Forged bij Klanten een klant toevoegen.',
   'Hou deze code voor de camera van je trainer.',
   'Je ziet het hier meteen als de koppeling gelukt is.',
 ];
