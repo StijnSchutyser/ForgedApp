@@ -1,11 +1,12 @@
 import { router, usePathname } from 'expo-router';
 import { useEffect, useRef } from 'react';
 
+import { usePro } from '../pro/ProProvider';
 import { useProfile } from '../profile/ProfileProvider';
 import { useWorkouts } from '../workouts/WorkoutsProvider';
 import { suggestUpgrade } from './rules';
 
-/** Only opens on top of these, so it never interrupts a workout or something being edited. */
+/** Only opens on top of these, and on the side of the user's own training, so it never interrupts a workout or something being edited. */
 const TABS = ['/', '/plans', '/progress', '/profile'];
 
 /**
@@ -15,7 +16,9 @@ const TABS = ['/', '/plans', '/progress', '/profile'];
 export default function ExperienceUpgradePrompt() {
   const { profile } = useProfile();
   const { workouts } = useWorkouts();
-  const onTab = TABS.includes(usePathname());
+  const { mode } = usePro();
+  const pathname = usePathname();
+  const onTab = mode === 'personal' && TABS.includes(pathname);
   const shown = useRef(false);
 
   useEffect(() => {

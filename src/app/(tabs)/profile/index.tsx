@@ -6,6 +6,7 @@ import { ListRow, ListSection } from '../../../components/List';
 import ProfileHeader from '../../../components/ProfileHeader';
 import { FieldMessage } from '../../../components/TextField';
 import AccountSwitch from '../../../pro/AccountSwitch';
+import ProAccountContent from '../../../pro/ProAccountContent';
 import { usePro } from '../../../pro/ProProvider';
 import { planText } from '../../../pro/types';
 import {
@@ -22,8 +23,14 @@ import { useProfile } from '../../../profile/ProfileProvider';
 import { useProfilePhoto } from '../../../profile/useProfilePhoto';
 import { colors, layout } from '../../../design-system/theme';
 
-/** Profile tab: your account (tap the photo to change it) and the answers from the onboarding, each editable. */
+/** Profile tab: the account of the side that is open. The switch between them is at the top of both. */
 export default function ProfileScreen() {
+  const { mode } = usePro();
+  return mode === 'pro' ? <ProAccountContent /> : <PersonalProfile />;
+}
+
+/** Your account (tap the photo to change it) and the answers from the onboarding, each editable. */
+function PersonalProfile() {
   const { session } = useAuth();
   const { profile } = useProfile();
   const { account } = usePro();
