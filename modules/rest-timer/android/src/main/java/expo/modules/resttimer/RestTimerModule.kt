@@ -18,6 +18,7 @@ class RestRecord : Record {
   @Field val addLabel: String = ""
   @Field val addSeconds: Int = 0
   @Field val skipLabel: String = ""
+  @Field val closeLabel: String = ""
   @Field val link: String = ""
   @Field val color: String = ""
 }
@@ -43,6 +44,7 @@ class RestTimerModule : Module() {
           addLabel = record.addLabel,
           addSeconds = record.addSeconds,
           skipLabel = record.skipLabel,
+          closeLabel = record.closeLabel,
           link = record.link,
           color = record.color
         )

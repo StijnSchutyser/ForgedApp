@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { useDraft } from '../workouts/DraftProvider';
 import type { Rest } from '../workouts/types';
-import { moveRest, nextSet } from './rest';
+import { addToRest, nextSet } from './rest';
 
 /** The rest that is going on, what comes after it, and the buttons of the timer. */
 export function useRest() {
@@ -15,8 +15,8 @@ export function useRest() {
   return {
     rest,
     next: draft && rest ? nextSet(draft.exercises, rest) : null,
-    /** Adds seconds, or takes them off; without time left the rest is over right away. */
-    add: (seconds: number) => change((now) => moveRest(now, now.endsAt + seconds * 1000)),
+    /** Adds seconds, also when the rest is just over, or takes them off; without time left it is over right away. */
+    add: (seconds: number) => change((now) => addToRest(now, seconds)),
     skip: () => change(() => null),
   };
 }

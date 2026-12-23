@@ -73,7 +73,7 @@ function Timer({ rest }: { rest: Rest }) {
 
       <View style={styles.steps}>
         <StepButton seconds={-REST_STEP} onPress={add} disabled={done} />
-        <StepButton seconds={REST_STEP} onPress={add} disabled={done} />
+        <StepButton seconds={REST_STEP} onPress={add} />
       </View>
 
       {next && (
@@ -96,9 +96,9 @@ function Timer({ rest }: { rest: Rest }) {
   );
 }
 
-type StepProps = { seconds: number; onPress: (seconds: number) => void; disabled: boolean };
+type StepProps = { seconds: number; onPress: (seconds: number) => void; disabled?: boolean };
 
-function StepButton({ seconds, onPress, disabled }: StepProps) {
+function StepButton({ seconds, onPress, disabled = false }: StepProps) {
   const amount = Math.abs(seconds);
   return (
     <Pressable

@@ -81,6 +81,13 @@ export function moveRest(rest: Rest, endsAt: number, now = Date.now()): Rest | n
   return { ...rest, endsAt, total: Math.max(rest.total, endsAt - now) };
 }
 
+/** Adds seconds, or takes them off. Once the rest is over, adding starts a short new one from now. */
+export function addToRest(rest: Rest, seconds: number, now = Date.now()): Rest | null {
+  const more = seconds * 1000;
+  if (rest.endsAt > now) return moveRest(rest, rest.endsAt + more, now);
+  return more > 0 ? { ...rest, endsAt: now + more, total: more } : null;
+}
+
 /** "1:28" */
 export function clockText(seconds: number) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;

@@ -16,6 +16,8 @@ data class Rest(
   val addLabel: String,
   val addSeconds: Int,
   val skipLabel: String,
+  /** Instead of "skip" once the rest is over. */
+  val closeLabel: String,
   val link: String,
   val color: String
 ) {
@@ -30,6 +32,7 @@ data class Rest(
       .put("addLabel", addLabel)
       .put("addSeconds", addSeconds)
       .put("skipLabel", skipLabel)
+      .put("closeLabel", closeLabel)
       .put("link", link)
       .put("color", color)
     preferences(context).edit().putString(KEY, json.toString()).apply()
@@ -53,6 +56,8 @@ data class Rest(
         addLabel = json.getString("addLabel"),
         addSeconds = json.getInt("addSeconds"),
         skipLabel = json.getString("skipLabel"),
+        // Missing when an older version of the app saved it.
+        closeLabel = json.optString("closeLabel", json.getString("skipLabel")),
         link = json.getString("link"),
         color = json.getString("color")
       )

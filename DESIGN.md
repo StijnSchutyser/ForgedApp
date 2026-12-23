@@ -81,7 +81,7 @@ Beide kanten van de app gebruiken dezelfde tabbalk (`src/app/(tabs)/_layout.tsx`
 | --- | --- | --- |
 | Klanten | `person.2` / `person.2.fill` | `group` |
 
-De rusttimer (`src/rest/`) start na elke afgevinkte set, en bij een superset of circuit na de ronde. Hij opent groot (`src/app/workout/rest.tsx`, naar het voorbeeld van Stijn in Figma) en kan klein (`RestBar`, boven "Workout afronden"); de volgende keer opent hij zoals de gebruiker hem het laatst had. De knoppen doen 30 seconden, zoals in het voorbeeld, en niet 15 zoals in het design system. De ring is amber en wordt groen, met vinkje en tekst, als de rust voorbij is. Buiten de app: `RestActivity.tsx` (iPhone) en `modules/rest-timer` (Android).
+De rusttimer (`src/rest/`) start na elke afgevinkte set, en bij een superset of circuit na de ronde. Hij opent groot (`src/app/workout/rest.tsx`, naar het voorbeeld van Stijn in Figma) en kan klein (`RestBar`, boven "Workout afronden"); de volgende keer opent hij zoals de gebruiker hem het laatst had. De knoppen doen 30 seconden, zoals in het voorbeeld, en niet 15 zoals in het design system. De ring is amber en wordt groen, met vinkje en tekst, als de rust voorbij is. Als de rust voorbij is, zeggen de timer, de melding en het Dynamic Island dat het tijd is om aan de slag te gaan, telkens met "+30 s" en "Sluiten" (in de grote timer heet dat "Verder"). Bij de eerste rust vraagt een paneel om meldingen aan te zetten. Buiten de app: `RestActivity.tsx` (iPhone) en `modules/rest-timer` (Android).
 
 QR-codes komen uit `src/pro/QrCode.tsx`: carbon op chalk, afgeronde blokjes, het logo in het midden. Draai de kleuren niet om en maak de blokjes niet losser of het logo groter, want dan lezen sommige scanners de code niet meer.
 

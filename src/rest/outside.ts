@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 
 import { colors } from '../design-system/theme';
 import { ANDROID_CHANNEL, ensureAndroidChannel, REST_KIND } from '../notifications/channel';
+import { ADD, CLOSE } from './buttons';
 import { REST_STEP } from './rest';
 
 // The rest timer outside the app. What is possible depends on how the app was started:
@@ -47,7 +48,9 @@ function loadLiveActivity(): typeof import('./RestActivity') | null {
 
 const NOTIFICATION = 'rest-over';
 const DONE_TITLE = 'Rust voorbij';
-const doneText = (text: string) => (text ? `Tijd voor ${text}` : 'Tijd voor je volgende set');
+const doneText = (text: string) => (text ? `Aan de slag: ${text}` : 'Tijd om aan de slag te gaan');
+const ADD_LABEL = `+${REST_STEP} s`;
+const CLOSE_LABEL = 'Sluiten';
 const LINK = 'forged://workout/active';
 
 let queue = Promise.resolve();
@@ -74,9 +77,10 @@ export function showRest(rest: OutsideRest) {
         text: text && `Hierna: ${text}`,
         doneTitle: DONE_TITLE,
         doneText: doneText(text),
-        addLabel: `+${REST_STEP} s`,
+        addLabel: ADD_LABEL,
         addSeconds: REST_STEP,
         skipLabel: 'Overslaan',
+        closeLabel: CLOSE_LABEL,
         link: LINK,
         color: colors.brandPrimary,
       });
@@ -84,6 +88,12 @@ export function showRest(rest: OutsideRest) {
     await ensureAndroidChannel();
     const seconds = Math.round((endsAt - Date.now()) / 1000);
     if (seconds < 1) return;
+    // The buttons below the notification; on iPhone they appear when it is held or pulled down.
+    await Notifications.setNotificationCategoryAsync(NOTIFICATION, [
+      { identifier: ADD, buttonTitle: ADD_LABEL, options: { opensAppToForeground: false } },
+      { identifier: CLOSE, buttonTitle: CLOSE_LABEL, options: { opensAppToForeground: false } },
+    ]);
+    await Notifications.dismissNotificationAsync(NOTIFICATION);
     await Notifications.scheduleNotificationAsync({
       identifier: NOTIFICATION,
       content: {
@@ -91,6 +101,7 @@ export function showRest(rest: OutsideRest) {
         body: doneText(text),
         sound: 'default',
         interruptionLevel: 'active',
+        categoryIdentifier: NOTIFICATION,
         data: { kind: REST_KIND },
       },
       trigger: {
@@ -115,4 +126,21 @@ export function hideRest() {
 /** When the rest ends according to the notification with buttons; 0 = skipped, null = nothing known. */
 export function changedOutside(id: number): number | null {
   return android?.endOf(id) ?? null;
+}
+
+/** Hears the buttons on the notification and the Live Activity. Those of our own Android notification: changedOutside. */
+export function onOutsideButton(listener: (button: typeof ADD | typeof CLOSE) => void) {
+  const hear = (button: string) => {
+    if (button === ADD || button === CLOSE) listener(button);
+  };
+  const subscriptions = [
+    Notifications.addNotificationResponseReceivedListener(({ actionIdentifier, notification }) => {
+      if (notification.request.content.data?.kind !== REST_KIND || actionIdentifier === Notifications.DEFAULT_ACTION_IDENTIFIER) return;
+      hear(actionIdentifier);
+      // The next one has the same identifier, and a tap on it would go unnoticed.
+      Notifications.clearLastNotificationResponse();
+    }),
+    liveActivity?.onButton(hear),
+  ];
+  return () => subscriptions.forEach((s) => s?.remove());
 }
