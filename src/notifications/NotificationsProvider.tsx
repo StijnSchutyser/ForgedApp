@@ -38,8 +38,8 @@ type Value = {
   markAllRead: () => void;
   /** Add a notification: in the list, and on the lock screen when notifications are on. */
   notify: (notification: NewNotification) => Promise<void>;
-  /** Add a notification the system delivered (e.g. tapped on the lock screen); returns its id. */
-  addFromSystem: (notification: Notifications.Notification) => string;
+  /** Add a notification the system delivered (e.g. tapped on the lock screen); returns its id, or null when it is for another account. */
+  addFromSystem: (notification: Notifications.Notification) => string | null;
 };
 
 const NotificationsContext = createContext<Value | null>(null);
@@ -78,11 +78,12 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
 
   const addFromSystem = useCallback(
     (notification: Notifications.Notification) => {
+      if (!isFor(notification, userId)) return null;
       const item = fromSystem(notification);
       save((current) => (current.some((n) => n.id === item.id) ? current : [item, ...current]));
       return item.id;
     },
-    [save],
+    [save, userId],
   );
 
   // Notifications that arrived while the app was closed are in Notification Centre: copy them in.
@@ -150,13 +151,13 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
         // Shown by the system; the "received" listener then adds it to the list.
         await ensureAndroidChannel();
         await Notifications.scheduleNotificationAsync({
-          content: { title, body, data: { kind, href } },
+          content: { title, body, data: { kind, href, userId } },
           trigger: null,
         });
       },
       addFromSystem,
     }),
-    [items, permission, enabled, setEnabled, save, addFromSystem],
+    [items, permission, enabled, setEnabled, save, addFromSystem, userId],
   );
 
   return <NotificationsContext.Provider value={value}>{children}</NotificationsContext.Provider>;
@@ -201,6 +202,12 @@ async function scheduleWeeklyKickoff() {
 }
 
 const KINDS: NotificationKind[] = ['welcome', 'plan', 'workout', 'reminder', 'streak'];
+
+/** False when it was sent to another account on this phone. Reminders name no account. */
+function isFor(notification: Notifications.Notification, userId?: string) {
+  const recipient = notification.request.content.data?.userId;
+  return !recipient || recipient === userId;
+}
 
 function fromSystem(notification: Notifications.Notification): AppNotification {
   const { content, identifier } = notification.request;

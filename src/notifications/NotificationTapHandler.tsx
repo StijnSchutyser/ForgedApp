@@ -24,8 +24,10 @@ export default function NotificationTapHandler() {
     handled.current = key;
 
     const id = addFromSystem(response.notification);
-    markRead(id);
     Notifications.clearLastNotificationResponse();
+    // For another account on this phone: there is nothing here to open.
+    if (!id) return;
+    markRead(id);
 
     const href = response.notification.request.content.data?.href;
     router.push((typeof href === 'string' ? href : '/notifications') as Href);

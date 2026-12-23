@@ -63,8 +63,9 @@ Open punten voor Forged. Vink af met `[x]` wanneer iets klaar is.
       De plek voor betaalmethode en facturen staat al klaar in het beheer.
 - [ ] **Gym van een klant.** Nu staat overal "Victory Gym" (`CLIENT_GYM` in `src/pro/types.ts`). Bepaal waar
       de gym vandaan komt: van de klant, de trainer of de gym zelf.
-- [ ] **Melding bij een nieuw schema.** Een klant ziet een schema van de trainer pas bij het openen van
-      Schema's; een melding op de telefoon vraagt een stukje server.
+- [ ] **Meldingen als de app dicht is.** Een klant krijgt nu een melding van een nieuw schema zodra Forged
+      open is of opnieuw geopend wordt. Echte pushmeldingen vragen een Apple Developer-account, een
+      development build en een stukje server in Supabase.
 - [ ] **QR-code scannen testen** met twee echte telefoons. De simulator heeft geen camera; daar kan je de
       code intypen.
 - [ ] **Bibliotheek met oefeningen nakijken.** De eerste lijst staat in `src/exercises/library.ts`. Namen

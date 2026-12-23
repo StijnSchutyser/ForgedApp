@@ -14,6 +14,7 @@ import PrimaryButton from '../components/PrimaryButton';
 import ExperienceUpgradePrompt from '../experience/ExperienceUpgradePrompt';
 import { isSupabaseConfigured } from '../lib/supabase';
 import NotificationTapHandler from '../notifications/NotificationTapHandler';
+import TrainerPlanNotifier from '../notifications/TrainerPlanNotifier';
 import WeeklyGoalReminder from '../notifications/WeeklyGoalReminder';
 import { NotificationsProvider } from '../notifications/NotificationsProvider';
 import { PlansProvider } from '../plans/PlansProvider';
@@ -132,6 +133,8 @@ function RootNavigator() {
       {signedIn && onboarded && !busy && <NotificationTapHandler />}
       {/* Plans a nudge for when the weekly goal gets tight. */}
       {signedIn && onboarded && !busy && <WeeklyGoalReminder />}
+      {/* Tells when the user's trainer sent a plan. */}
+      {signedIn && onboarded && !busy && <TrainerPlanNotifier />}
       {/* Congratulates when the user has outgrown their experience level. */}
       {signedIn && onboarded && !busy && !locked && <ExperienceUpgradePrompt />}
 

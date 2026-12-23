@@ -1,13 +1,12 @@
-import { router, useFocusEffect } from 'expo-router';
-import { CloudOff, Users } from 'lucide-react-native';
+import { router, Stack, useFocusEffect } from 'expo-router';
+import { CloudOff, Plus, Users } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import Avatar from '../../../components/Avatar';
 import EmptyState from '../../../components/EmptyState';
+import HeaderIconButton from '../../../components/HeaderIconButton';
 import { ListRow, ListSection } from '../../../components/List';
-import PrimaryButton from '../../../components/PrimaryButton';
-import ScreenScroll from '../../../components/ScreenScroll';
 import SearchField from '../../../components/SearchField';
 import { colors, layout, space, typography } from '../../../design-system/theme';
 import { matches } from '../../../lib/text';
@@ -42,7 +41,6 @@ export default function ClientsScreen() {
   if (!clients) {
     return failed ? (
       <EmptyState
-        safeTop
         icon={CloudOff}
         title="Je klanten konden niet geladen worden"
         body="Controleer je internetverbinding en probeer het opnieuw."
@@ -58,7 +56,6 @@ export default function ClientsScreen() {
   if (clients.length === 0) {
     return (
       <EmptyState
-        safeTop
         icon={Users}
         title="Nog geen klanten"
         body="Scan de QR-code van je klant. Die staat in de app van je klant bij Profiel, onder Koppelen met je trainer."
@@ -76,11 +73,23 @@ export default function ClientsScreen() {
   const found = clients.filter((client) => matches(nameOf(client), query));
 
   return (
-    <ScreenScroll gap={layout.sectionGap} onRefresh={pullToRefresh} refreshing={refreshing}>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.container}
+      contentInsetAdjustmentBehavior="automatic"
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={pullToRefresh} tintColor={colors.textMuted} />}
+    >
+      {/* Not on the empty screen: its own button does the same. */}
+      <Stack.Screen
+        options={{
+          headerRight: () => <HeaderIconButton icon={Plus} accessibilityLabel="Klant toevoegen" onPress={addClient} />,
+        }}
+      />
       <Text style={styles.title} accessibilityRole="header">
         Klanten
       </Text>
-      <PrimaryButton label="Klant toevoegen" onPress={addClient} />
       <SearchField value={query} onChangeText={setQuery} placeholder="Zoek een klant" />
       {found.length === 0 ? (
         <Text style={styles.nobody}>Geen klant gevonden. Probeer een andere naam.</Text>
@@ -99,11 +108,13 @@ export default function ClientsScreen() {
           ))}
         </ListSection>
       )}
-    </ScreenScroll>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: { backgroundColor: colors.surfaceCanvas },
+  container: { padding: layout.screenMargin, gap: layout.sectionGap },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceCanvas },
   title: { ...typography.display, color: colors.textPrimary },
   nobody: { ...typography.body, color: colors.textSecondary, textAlign: 'center', paddingVertical: space[8] },
