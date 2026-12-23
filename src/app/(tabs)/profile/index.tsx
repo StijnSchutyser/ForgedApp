@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet } from 'react-native';
 import { useAuth } from '../../../auth/AuthProvider';
 import { ListRow, ListSection } from '../../../components/List';
 import ProfileHeader from '../../../components/ProfileHeader';
+import { FieldMessage } from '../../../components/TextField';
 import AccountSwitch from '../../../pro/AccountSwitch';
 import { usePro } from '../../../pro/ProProvider';
 import { planText } from '../../../pro/types';
@@ -18,17 +19,20 @@ import {
   weightText,
 } from '../../../profile/format';
 import { useProfile } from '../../../profile/ProfileProvider';
+import { useProfilePhoto } from '../../../profile/useProfilePhoto';
 import { colors, layout } from '../../../design-system/theme';
 
-/** Profile tab: who you are and the answers from the onboarding, each editable. */
+/** Profile tab: your account (tap the photo to change it) and the answers from the onboarding, each editable. */
 export default function ProfileScreen() {
   const { session } = useAuth();
   const { profile } = useProfile();
   const { account } = usePro();
+  const photo = useProfilePhoto();
   const email = session?.user.email ?? '';
   const name = displayName(profile, email);
 
   if (!profile) return null;
+  const hasName = !!(profile.first_name || profile.last_name);
 
   const edit = (field: 'gender' | 'age' | 'body' | 'experience' | 'goals' | 'weekly-goal') => () =>
     router.push({ pathname: '/profile-edit/[field]', params: { field } });
@@ -39,9 +43,24 @@ export default function ProfileScreen() {
       contentContainerStyle={styles.container}
       contentInsetAdjustmentBehavior="automatic"
     >
-      <ProfileHeader name={name} detail={name !== email ? email : undefined} avatarUrl={profile.avatar_url}>
+      <ProfileHeader
+        name={name}
+        avatarUrl={profile.avatar_url}
+        onPhotoPress={photo.change}
+        photoBusy={photo.busy}
+      >
         <AccountSwitch />
       </ProfileHeader>
+      {photo.error && <FieldMessage text={photo.error} />}
+
+      <ListSection title="Account">
+        <ListRow
+          label="Naam"
+          value={hasName ? name : 'Toevoegen'}
+          onPress={() => router.push('/profile-name')}
+        />
+        <ListRow label="E-mailadres" value={email} />
+      </ListSection>
 
       <ListSection title="Over jou">
         <ListRow label="Geslacht" value={genderText(profile)} onPress={edit('gender')} />

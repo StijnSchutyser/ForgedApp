@@ -2,13 +2,14 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 
-import { useAuth } from '../../auth/AuthProvider';
-import PrimaryButton from '../../components/PrimaryButton';
-import TextField, { FieldMessage } from '../../components/TextField';
-import { updateProfile } from '../../profile/profileApi';
-import { useProfile } from '../../profile/ProfileProvider';
-import { colors, layout, space } from '../../design-system/theme';
+import { useAuth } from '../auth/AuthProvider';
+import PrimaryButton from '../components/PrimaryButton';
+import TextField, { FieldMessage } from '../components/TextField';
+import { updateProfile } from '../profile/profileApi';
+import { useProfile } from '../profile/ProfileProvider';
+import { colors, layout, space } from '../design-system/theme';
 
+/** First and last name, opened from Profiel. */
 export default function NameScreen() {
   const { session } = useAuth();
   const { profile, refresh } = useProfile();

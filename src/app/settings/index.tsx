@@ -1,5 +1,4 @@
 import Constants from 'expo-constants';
-import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { BellOff, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
@@ -8,13 +7,12 @@ import { ActivityIndicator, Platform, ScrollView, StyleSheet, Switch, Text, View
 import { useAuth } from '../../auth/AuthProvider';
 import { deleteAccount, signOut } from '../../auth/authActions';
 import { openActionSheet } from '../../components/ActionSheet';
-import Avatar from '../../components/Avatar';
 import { Badge, ListRow, ListSection } from '../../components/List';
 import SegmentedControl from '../../components/SegmentedControl';
 import { FieldMessage } from '../../components/TextField';
 import { useNotifications } from '../../notifications/NotificationsProvider';
-import { displayName, languageText } from '../../profile/format';
-import { updateProfile, uploadAvatar } from '../../profile/profileApi';
+import { languageText } from '../../profile/format';
+import { updateProfile } from '../../profile/profileApi';
 import { useProfile } from '../../profile/ProfileProvider';
 import type { UnitSystem } from '../../profile/types';
 import { useAppLock } from '../../security/AppLockProvider';
@@ -25,15 +23,11 @@ export default function SettingsScreen() {
   const { profile, refresh } = useProfile();
   const appLock = useAppLock();
   const notifications = useNotifications();
-  const [uploading, setUploading] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   if (!profile || !session) return null;
   const userId = session.user.id;
-  const email = session.user.email ?? '';
-  const name = displayName(profile, email);
-  const hasName = !!(profile.first_name || profile.last_name);
 
   async function run(action: () => Promise<void>) {
     setError(null);
@@ -42,23 +36,6 @@ export default function SettingsScreen() {
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Er ging iets mis.');
     }
-  }
-
-  async function pickPhoto() {
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.7,
-    });
-    if (result.canceled) return;
-    const asset = result.assets[0];
-    setUploading(true);
-    await run(async () => {
-      await uploadAvatar(userId, asset.uri, asset.mimeType ?? 'image/jpeg');
-      await refresh();
-    });
-    setUploading(false);
   }
 
   function changeUnits(unit_system: UnitSystem) {
@@ -108,22 +85,6 @@ export default function SettingsScreen() {
   return (
     <ScrollView contentContainerStyle={styles.container} contentInsetAdjustmentBehavior="automatic">
       {error && <FieldMessage text={error} />}
-
-      <ListSection title="Account">
-        <ListRow
-          label="Profielfoto"
-          leading={<Avatar uri={profile.avatar_url} name={name} size={40} />}
-          trailing={uploading ? <ActivityIndicator color={colors.textPrimary} /> : undefined}
-          value={profile.avatar_url ? 'Wijzigen' : 'Toevoegen'}
-          onPress={uploading ? undefined : pickPhoto}
-        />
-        <ListRow
-          label="Naam"
-          value={hasName ? name : 'Toevoegen'}
-          onPress={() => router.push('/settings/name')}
-        />
-        <ListRow label="E-mailadres" value={email} />
-      </ListSection>
 
       <ListSection
         title="Beveiliging"
