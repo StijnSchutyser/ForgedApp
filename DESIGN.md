@@ -7,20 +7,33 @@ Lees bij twijfel daar de README en de richtlijn van de component. Dit bestand is
 
 | Pad | Wat |
 | --- | --- |
-| `src/design-system/theme.ts` | alle tokens: `colors`, `typography`, `space`, `radius`, `icon`, `touch`, `layout` |
-| `src/design-system/fonts.ts` | de Inter-bestanden voor `useFonts()` (pas importeren als de bestanden in `assets/fonts/` staan) |
+| `src/design-system/theme.ts` | alle tokens: `colors`, `gradients`, `surfaces`, `typography`, `space`, `radius`, `icon`, `touch`, `layout` |
+| `src/design-system/fonts.ts` | de Inter-bestanden voor `useFonts()` |
 | `assets/fonts/` | Inter (statische bestanden, zie `assets/fonts/README.md`) en de licentie `OFL.txt` |
 | `assets/icon/` | app-icoon iOS, Android adaptive icon (voorgrond, achtergrond, monochroom), meldingsicoon |
 | `assets/splash/` | het teken "Molten Glass" voor het opstartscherm |
 
-`src/theme.ts` is het oude zwart-wit-thema van de wireframes. Zet schermen stap voor stap om naar `src/design-system/theme.ts`; als niets `src/theme.ts` nog gebruikt, kan het weg.
+## De stijl: gloeiend staal
+
+De stijl is afgeleid van calendly.com (voorbeeld van Stijn, 2026-12-23), vertaald naar de donkere achtergrond en de amber en oranje tinten van Forged. Hij is op iOS en Android gelijk.
+
+| Wat Calendly doet | Hoe Forged het doet | Component |
+| --- | --- | --- |
+| Eén groot vlak met een zacht kleurverloop, de rest rustig | De gloed: van carbon via koper naar amber. Eén per scherm, bovenaan of in een kader; de rest is effen carbon | `Glow`, `Scene`, `hero` van `ScreenScroll` |
+| De inhoud zweeft in een effen paneel op dat verloop | Een donker paneel op de gloed, met een doorschijnende ring of een tab met icoon | `FloatingPanel` |
+| Kaarten en tegels zijn met een halsje aan elkaar gekoppeld | Schakels van een ketting, alleen voor dingen in een volgorde: onderdelen van een schema, oefeningen in een workout, trainingsdagen na elkaar | `Linked`, `WeekCard` |
+| Grote, strak gespatieerde koppen in medium gewicht | `metric`, `display` en `title` in Inter Medium met negatieve spatiëring, nooit vet | `typography` |
+| Kleine labels in hoofdletters | `eyebrow`, boven een groep of titel | `SectionHeading`, `ListSection` |
+| Producticonen in gekleurde tegeltjes | Een tegel met een fijn icoon; amber verloop voor wat gekozen is of telt, anders `surfaceRaised` | `IconTile` |
+| Fijne verticale strepen in het verloop | Staven als schijven op een halter, alleen in een `Scene` met icoon | `Glow` met `bars` |
+| Ruime ronde hoeken | knop 16, kaart 24, paneel 28, kader 36 | `radius` |
 
 ## Regels
 
 1. **Nooit een waarde intypen.** Kleuren, tekstgroottes, marges en hoeken komen altijd uit `theme.ts`. Er komt later een licht thema met dezelfde namen.
-2. **Native eerst.** Merk (kleuren, Inter, logo, toon) is gelijk op iOS en Android; vorm en gedrag volgen het platform: Apple Human Interface Guidelines op iOS, Material 3 op Android. Gebruik systeemcomponenten waar ze bestaan (native stack, NativeTabs, Switch, pickers, alerts, menu's) en geef ze alleen de merkkleur. Uitzondering: zoeken gebruikt `SearchField`, omdat de systeemzoekbalk een te vet icoon en te vette tekst heeft.
-3. **Eén amber knop per scherm** (`colors.brandPrimary`, tekst `colors.onBrand`).
-4. **Tekst:** Inter, één `fontFamily` per gewicht, nooit `fontWeight` op Inter. Cijfers met `fontVariant: ['tabular-nums']`.
+2. **Native eerst.** Merk (kleuren, gloed, Inter, logo, toon) is gelijk op iOS en Android; vormen en hoeken ook. Gedrag en systeemonderdelen volgen het platform: Apple Human Interface Guidelines op iOS, Material 3 op Android. Gebruik systeemcomponenten waar ze bestaan (native stack, NativeTabs, Switch, pickers, alerts, menu's) en geef ze alleen de merkkleur. Uitzondering: zoeken gebruikt `SearchField`, omdat de systeemzoekbalk een te vet icoon en te vette tekst heeft.
+3. **Eén amber knop per scherm** (`colors.brandPrimary`, tekst `colors.onBrand`). Andere knoppen zijn een omlijning (`secondary`) of alleen tekst (`plain`), in `textPrimary`.
+4. **Tekst:** Inter Regular en Medium, nooit vetter. Eén `fontFamily` per gewicht, nooit `fontWeight` op Inter. Cijfers met `fontVariant: ['tabular-nums']`.
 5. **Iconen:** Lucide (`lucide-react-native`), altijd `strokeWidth={1}` met `absoluteStrokeWidth`. Groottes 24 / 20 / 16. Uitzondering: de tabbalk gebruikt systeemiconen (SF Symbols op iOS, Material Symbols op Android), net als andere elementen die het systeem tekent (terugpijl).
 6. **Tikdoel:** minstens 44 × 44pt (iOS) en 48 × 48dp (Android); gebruik `hitSlop` als het element kleiner is.
 7. **Status nooit alleen met kleur:** `success`, `warning`, `info`, `danger` altijd met icoon of tekst.
@@ -28,15 +41,20 @@ Lees bij twijfel daar de README en de richtlijn van de component. Dit bestand is
 9. **Eenheden:** kg standaard, lb instelbaar. Sla gewicht altijd op in kg.
 10. **Thema:** voorlopig alleen donker.
 11. **Nooit twee sheets over elkaar.** Een scherm dat zelf een sheet kan openen, is een gewone pagina met een terugpijl. Een sheet is er alleen voor een korte keuze, zoals de filters.
+12. **Hoogstens één gloed per scherm.** Gebruik `Glow` nooit in een lijst of achter invoervelden zonder paneel. Schermen waar iemand traint of invult (een lopende workout, een schema bewerken) blijven effen.
+13. **Tekst op de gloed** staat alleen op de donkere bovenkant, in `textPrimary`. Al de rest staat op een paneel.
+14. **Vlakken** komen uit `surfaces.card` en `surfaces.panel`; bouw ze niet na in een scherm.
 
 ## iOS en Android in het kort
 
+Kleuren, vormen, hoeken en tekststijlen zijn op beide platformen gelijk. Alleen gedrag en systeemonderdelen verschillen:
+
 | | iOS | Android |
 | --- | --- | --- |
-| Knoppen | afgeronde rechthoek (`radius.md`), 17pt semibold | volledig rond (`radius.pill`), 14sp medium (`typography.labelLg`) |
+| Knoppen | 50pt hoog, wordt lichter bij indrukken | 56dp hoog, met ripple |
 | Afvinken | cirkel die zich vult | Material-checkbox |
 | Lijsten | inset grouped, inspringende lijnen, chevron | geen lijnen, geen chevron |
-| Tekstveld | label boven, veld in `surfaceRaised` | outlined field, label op de rand |
+| Tekstveld | 48pt hoog, wisknop tijdens het typen | 56dp hoog |
 | Bovenbalk | grote titel die inklapt (native stack) | top app bar 64dp |
 | Tabbalk | Liquid Glass (NativeTabs) | Material-navigatiebalk (NativeTabs) |
 | Sheets en dialogen | systeem | `radius.xl` (28) |

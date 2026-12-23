@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ListRow, ListSection } from '../components/List';
 import PrimaryButton from '../components/PrimaryButton';
 import SearchField from '../components/SearchField';
+import SectionHeading from '../components/SectionHeading';
 import { Icon } from '../design-system/Icon';
 import { colors, layout, space, typography } from '../design-system/theme';
 import { useExerciseFilter, usePickerRequest } from '../exercises/ExercisePickerProvider';
@@ -48,9 +49,7 @@ export default function ExercisesScreen() {
 
   const renderBlock = ({ item }: { item: Block }) =>
     'heading' in item ? (
-      <Text style={styles.heading} accessibilityRole="header">
-        {item.heading}
-      </Text>
+      <SectionHeading>{item.heading}</SectionHeading>
     ) : (
       <ListSection title={item.title}>
         {item.exercises.map((exercise) => {
@@ -142,7 +141,6 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: layout.screenMargin, paddingVertical: space[2], gap: layout.cardGap },
   top: { gap: space[3], paddingHorizontal: layout.screenMargin, paddingVertical: space[2] },
   filters: { flexDirection: 'row', gap: space[3] },
-  heading: { ...typography.headline, color: colors.textPrimary },
   empty: { gap: space[4], paddingVertical: space[8] },
   emptyText: { ...typography.body, color: colors.textSecondary, textAlign: 'center' },
   footer: { paddingHorizontal: layout.screenMargin, paddingTop: space[3], paddingBottom: space[2] },

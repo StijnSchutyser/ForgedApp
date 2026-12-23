@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAuth } from '../../auth/AuthProvider';
+import Glow from '../../components/Glow';
 import PrimaryButton from '../../components/PrimaryButton';
 import AgeStep from '../../onboarding/steps/AgeStep';
 import BodyStep from '../../onboarding/steps/BodyStep';
@@ -81,6 +82,9 @@ function Editor({ field, profile }: { field: Field; profile: Profile }) {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+      <View style={styles.glow}>
+        <Glow tone="quiet" />
+      </View>
       <View style={styles.topBar}>
         <Pressable
           accessibilityRole="button"
@@ -132,6 +136,7 @@ function Editor({ field, profile }: { field: Field; profile: Profile }) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  glow: { position: 'absolute', top: 0, left: 0, right: 0, height: space[12] * 7 },
   topBar: { paddingHorizontal: layout.screenMargin, paddingTop: space[2], alignItems: 'flex-start' },
   content: { flexGrow: 1, padding: layout.screenMargin, paddingTop: space[4] },
   footer: { paddingHorizontal: layout.screenMargin, paddingTop: space[3], paddingBottom: space[2], gap: space[2] },

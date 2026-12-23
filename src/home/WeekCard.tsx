@@ -1,8 +1,11 @@
-import { CalendarCheck, Check, ChevronRight, CircleCheck, Clock, Dumbbell, Flame, Target, type LucideIcon } from 'lucide-react-native';
+import { Check, ChevronRight, CircleCheck, Clock, Dumbbell, Flame, Target, type LucideIcon } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 
+import IconTile from '../components/IconTile';
+import Linked from '../components/Linked';
 import { Icon } from '../design-system/Icon';
-import { colors, icon, radius, space, typography } from '../design-system/theme';
+import { colors, icon, radius, space, surfaces, typography } from '../design-system/theme';
 import { weekLine, type WeekStatus } from '../workouts/weeklyGoal';
 
 /** Monday first, as in Belgium and the Netherlands. */
@@ -58,103 +61,108 @@ export default function WeekCard({ trainedDays, planned, goal, status, onSetGoal
   const upcoming = [...planned].sort((a, b) => a.day - b.day);
 
   return (
-    <View style={styles.card}>
-      <View style={styles.header}>
-        <Icon icon={CalendarCheck} size={icon.sizeInline} color={colors.textPrimary} />
-        <Text style={styles.title} accessibilityRole="header">
-          Deze week
-        </Text>
-        <Text style={styles.counter}>{counter}</Text>
-      </View>
-
-      <View style={styles.days}>
-        {DAYS.map((day, i) => {
-          const trained = trainedDays[i];
-          const isPlanned = plannedDays.has(i);
-          const isToday = i === todayIndex;
-          const status = trained ? 'getraind' : isPlanned ? 'workout gepland' : 'niets gepland';
-          return (
-            <View
-              key={day.long}
-              style={styles.day}
-              accessible
-              accessibilityLabel={`${isToday ? 'Vandaag, ' : ''}${day.long}, ${status}`}
-            >
-              <View style={[styles.dot, trained && styles.dotTrained, isToday && !trained && styles.dotToday]}>
-                {trained ? (
-                  <Icon icon={Check} size={icon.sizeSmall} color={colors.onBrand} />
-                ) : (
-                  isPlanned && <Icon icon={Dumbbell} size={icon.sizeSmall} color={colors.textPrimary} />
-                )}
-              </View>
-              <Text style={[styles.dayLabel, isToday && styles.dayLabelToday]}>{day.short}</Text>
-            </View>
-          );
-        })}
-      </View>
-
-      {status && (
-        <View style={styles.goalRow}>
-          <Icon icon={STATUS_ICON[status.kind].icon} size={icon.sizeInline} color={STATUS_ICON[status.kind].color} />
-          <Text style={styles.goalText}>{weekLine(status)}</Text>
+    <Linked>
+      <View style={styles.card}>
+        <View style={styles.header}>
+          <Text style={styles.title} accessibilityRole="header">
+            Deze week
+          </Text>
+          <Text style={styles.counter}>{counter}</Text>
         </View>
-      )}
-      {!goal && (
-        <Pressable
-          accessibilityRole="button"
-          onPress={onSetGoal}
-          hitSlop={space[3]}
-          style={({ pressed }) => [styles.goalRow, pressed && styles.pressed]}
-        >
-          <Icon icon={Target} size={icon.sizeInline} color={colors.textPrimary} />
-          <Text style={styles.setGoal}>Stel je weekdoel in</Text>
-          <Icon icon={ChevronRight} size={icon.sizeInline} color={colors.textMuted} />
-        </Pressable>
-      )}
 
-      <View style={styles.divider} />
-
-      {upcoming.length > 0 ? (
-        <View style={styles.list}>
-          {upcoming.map((workout) => {
-            const done = trainedDays[workout.day];
+        <View style={styles.days}>
+          {DAYS.map((day, i) => {
+            const trained = trainedDays[i];
+            const isPlanned = plannedDays.has(i);
+            const isToday = i === todayIndex;
+            const status = trained ? 'getraind' : isPlanned ? 'workout gepland' : 'niets gepland';
             return (
               <View
-                key={`${workout.day}-${workout.name}`}
-                style={styles.listRow}
+                key={day.long}
+                style={styles.day}
                 accessible
-                accessibilityLabel={`${DAYS[workout.day].long}: ${workout.name}${done ? ', gedaan' : ''}`}
+                accessibilityLabel={`${isToday ? 'Vandaag, ' : ''}${day.long}, ${status}`}
               >
-                <Text style={[styles.listDay, workout.day === todayIndex && styles.listDayToday]}>
-                  {workout.day === todayIndex ? 'Vandaag' : capitalize(DAYS[workout.day].long)}
-                </Text>
-                <Text style={[styles.listName, done && styles.listNameDone]} numberOfLines={1}>
-                  {workout.name}
-                </Text>
-                {done && <Icon icon={Check} size={icon.sizeSmall} color={colors.success} />}
+                {/* Days in a row are joined, like links in a chain. */}
+                {trained && trainedDays[i + 1] && <DayLink />}
+                <View style={[styles.dot, trained && styles.dotTrained, isToday && !trained && styles.dotToday]}>
+                  {trained ? (
+                    <Icon icon={Check} size={icon.sizeSmall} color={colors.onBrand} />
+                  ) : (
+                    isPlanned && <Icon icon={Dumbbell} size={icon.sizeSmall} color={colors.textPrimary} />
+                  )}
+                </View>
+                <Text style={[styles.dayLabel, isToday && styles.dayLabelToday]}>{day.short}</Text>
               </View>
             );
           })}
         </View>
-      ) : (
-        <Text style={styles.empty}>
-          Nog geen workouts gepland. Ze verschijnen hier zodra je een schema kiest of maakt.
-        </Text>
-      )}
 
-      <View style={styles.divider} />
+        {status && (
+          <View style={styles.goalRow}>
+            <Icon icon={STATUS_ICON[status.kind].icon} size={icon.sizeInline} color={STATUS_ICON[status.kind].color} />
+            <Text style={styles.goalText}>{weekLine(status)}</Text>
+          </View>
+        )}
+        {!goal && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={onSetGoal}
+            hitSlop={space[3]}
+            style={({ pressed }) => [styles.goalRow, pressed && styles.pressed]}
+          >
+            <Icon icon={Target} size={icon.sizeInline} color={colors.textPrimary} />
+            <Text style={styles.setGoal}>Stel je weekdoel in</Text>
+            <Icon icon={ChevronRight} size={icon.sizeInline} color={colors.textMuted} />
+          </Pressable>
+        )}
 
-      <View style={styles.streak} accessible accessibilityLabel={`Streak: ${streakWeeks} ${streakWeeks === 1 ? 'week' : 'weken'} op rij${streakAtStake ? `. ${STREAK_HINT}` : ''}`}>
-        <Icon icon={Flame} color={streakWeeks > 0 ? colors.brandPrimary : colors.textMuted} />
+        <View style={styles.divider} />
+
+        {upcoming.length > 0 ? (
+          <View style={styles.list}>
+            {upcoming.map((workout) => {
+              const done = trainedDays[workout.day];
+              return (
+                <View
+                  key={`${workout.day}-${workout.name}`}
+                  style={styles.listRow}
+                  accessible
+                  accessibilityLabel={`${DAYS[workout.day].long}: ${workout.name}${done ? ', gedaan' : ''}`}
+                >
+                  <Text style={[styles.listDay, workout.day === todayIndex && styles.listDayToday]}>
+                    {workout.day === todayIndex ? 'Vandaag' : capitalize(DAYS[workout.day].long)}
+                  </Text>
+                  <Text style={[styles.listName, done && styles.listNameDone]} numberOfLines={1}>
+                    {workout.name}
+                  </Text>
+                  {done && <Icon icon={Check} size={icon.sizeSmall} color={colors.success} />}
+                </View>
+              );
+            })}
+          </View>
+        ) : (
+          <Text style={styles.empty}>
+            Nog geen workouts gepland. Ze verschijnen hier zodra je een schema kiest of maakt.
+          </Text>
+        )}
+      </View>
+
+      <View
+        style={[styles.card, styles.streak]}
+        accessible
+        accessibilityLabel={`Streak: ${streakWeeks} ${streakWeeks === 1 ? 'week' : 'weken'} op rij${streakAtStake ? `. ${STREAK_HINT}` : ''}`}
+      >
+        <IconTile icon={Flame} tone={streakWeeks > 0 ? 'ember' : 'neutral'} />
+        <View style={styles.streakTexts}>
+          <Text style={styles.streakText}>{streakWeeks === 1 ? 'Week op rij' : 'Weken op rij'}</Text>
+          {streakAtStake && <Text style={styles.streakHint}>{STREAK_HINT}</Text>}
+        </View>
         <Text style={styles.streakNumber} maxFontSizeMultiplier={1.3}>
           {streakWeeks}
         </Text>
-        <View style={styles.streakTexts}>
-          <Text style={styles.streakText}>{streakWeeks === 1 ? 'week op rij' : 'weken op rij'}</Text>
-          {streakAtStake && <Text style={styles.streakHint}>{STREAK_HINT}</Text>}
-        </View>
       </View>
-    </View>
+    </Linked>
   );
 }
 
@@ -169,22 +177,36 @@ const STATUS_ICON: Record<WeekStatus['kind'], { icon: LucideIcon; color: string 
   reached: { icon: CircleCheck, color: colors.success },
 };
 
+/** The neck between two trained days; it stretches to whatever space the row leaves. */
+function DayLink() {
+  return (
+    <View style={styles.dayLink} pointerEvents="none">
+      <Svg width="100%" height="100%" viewBox="0 0 20 20" preserveAspectRatio="none">
+        <Path d="M0 0 C5 3 6 6 10 6 C14 6 15 3 20 0 V20 C15 17 14 14 10 14 C6 14 5 17 0 20 Z" fill={colors.brandPrimary} />
+      </Svg>
+    </View>
+  );
+}
+
 function capitalize(text: string) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 /** Day circles: big enough to read and tap later (36pt inside a 44pt column). */
 const DOT = space[8] + space[1];
+/** The link starts inside the circles, where it is still lower than the circle itself. */
+const LINK_INSET = space[2];
+const LINK = space[6] + space[1];
 /** Width of the day column in the planned list, so the workout names line up. */
 const DAY_COLUMN = space[12] * 2;
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.md, backgroundColor: colors.surfaceCard, padding: space[4], gap: space[4] },
+  card: { ...surfaces.card, padding: space[4] + space[1], gap: space[4] },
   header: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
-  title: { ...typography.headline, flex: 1, color: colors.textPrimary },
+  title: { ...typography.title, flex: 1, color: colors.textPrimary },
   counter: { ...typography.label, fontVariant: ['tabular-nums'], color: colors.textMuted },
-  days: { flexDirection: 'row', justifyContent: 'space-between' },
-  day: { alignItems: 'center', gap: space[2] },
+  days: { flexDirection: 'row', marginHorizontal: -space[1] },
+  day: { flex: 1, alignItems: 'center', gap: space[2] },
   dot: {
     width: DOT,
     height: DOT,
@@ -193,8 +215,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // From the middle of this day to the middle of the next, minus the part inside the circles.
+  dayLink: {
+    position: 'absolute',
+    top: (DOT - LINK) / 2,
+    height: LINK,
+    left: '50%',
+    right: '-50%',
+    marginHorizontal: DOT / 2 - LINK_INSET,
+  },
   dotTrained: { backgroundColor: colors.brandPrimary },
-  dotToday: { borderWidth: 2, borderColor: colors.brandPrimary },
+  dotToday: { borderWidth: 1, borderColor: colors.brandPrimary },
   dayLabel: { ...typography.caption, color: colors.textMuted },
   dayLabelToday: { color: colors.textPrimary },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.borderDivider },
@@ -211,7 +242,7 @@ const styles = StyleSheet.create({
   streakTexts: { flex: 1 },
   streakHint: { ...typography.caption, color: colors.textMuted },
   empty: { ...typography.body, color: colors.textSecondary },
-  streak: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
-  streakNumber: { ...typography.title, fontVariant: ['tabular-nums'], color: colors.textPrimary },
-  streakText: { ...typography.body, color: colors.textSecondary },
+  streak: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[4] },
+  streakNumber: { ...typography.display, fontVariant: ['tabular-nums'], color: colors.textPrimary },
+  streakText: { ...typography.headline, color: colors.textPrimary },
 });

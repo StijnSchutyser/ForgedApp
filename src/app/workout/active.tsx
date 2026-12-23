@@ -4,9 +4,10 @@ import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import Linked from '../../components/Linked';
 import PrimaryButton from '../../components/PrimaryButton';
+import Scene from '../../components/Scene';
 import { FieldMessage } from '../../components/TextField';
-import { Icon } from '../../design-system/Icon';
 import { colors, layout, space, typography } from '../../design-system/theme';
 import { useExercisePicker } from '../../exercises/ExercisePickerProvider';
 import { findExercise } from '../../exercises/library';
@@ -113,21 +114,23 @@ export default function ActiveWorkoutScreen() {
 
             {draft.exercises.length === 0 && (
               <View style={styles.empty}>
-                <Icon icon={Dumbbell} size={space[12]} color={colors.textMuted} />
+                <Scene icon={Dumbbell} />
                 <Text style={styles.emptyText}>Voeg je eerste oefening toe en vul je sets in.</Text>
               </View>
             )}
 
-            {draft.exercises.map((exercise, i) => (
-              <ExerciseCard
-                key={`${exercise.exerciseId}-${i}`}
-                exercise={exercise}
-                previous={previousFor(exercise.exerciseId)}
-                units={draft.units}
-                onChange={(next) => changeExercises((all) => all.map((e, j) => (j === i ? next : e)))}
-                onRemove={() => changeExercises((all) => all.filter((_, j) => j !== i))}
-              />
-            ))}
+            <Linked>
+              {draft.exercises.map((exercise, i) => (
+                <ExerciseCard
+                  key={`${exercise.exerciseId}-${i}`}
+                  exercise={exercise}
+                  previous={previousFor(exercise.exerciseId)}
+                  units={draft.units}
+                  onChange={(next) => changeExercises((all) => all.map((e, j) => (j === i ? next : e)))}
+                  onRemove={() => changeExercises((all) => all.filter((_, j) => j !== i))}
+                />
+              ))}
+            </Linked>
 
             <PrimaryButton
               label="Oefening toevoegen"
@@ -157,7 +160,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
   content: { padding: layout.screenMargin, gap: layout.cardGap },
   started: { ...typography.label, fontVariant: ['tabular-nums'], color: colors.textMuted },
-  empty: { alignItems: 'center', gap: space[4], paddingVertical: space[12] },
+  empty: { alignItems: 'center', gap: space[4], paddingBottom: space[2] },
   emptyText: { ...typography.body, color: colors.textSecondary, textAlign: 'center' },
   footer: { paddingHorizontal: layout.screenMargin, paddingTop: space[3], paddingBottom: space[2], gap: space[2] },
 });

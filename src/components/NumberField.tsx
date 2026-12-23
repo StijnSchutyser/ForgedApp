@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: colors.textPrimary,
     backgroundColor: colors.surfaceRaised,
-    borderRadius: ios ? radius.sm : radius.xs,
+    borderRadius: radius.sm,
     borderWidth: 2,
     borderColor: colors.surfaceRaised,
   },

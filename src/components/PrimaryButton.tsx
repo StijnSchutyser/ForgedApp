@@ -24,14 +24,14 @@ const ios = Platform.OS === 'ios';
 /** Text colour per variant (Button guidelines in DESIGN.md). */
 const textColor: Record<Variant, string> = {
   primary: colors.onBrand,
-  secondary: colors.brandPrimary,
-  plain: colors.brandPrimary,
+  secondary: colors.textPrimary,
+  plain: colors.textPrimary,
   destructive: colors.danger,
 };
 
 /**
- * The button from the Forged design system, in each platform's own shape:
- * iOS a rounded rectangle with a 17pt semibold label, Android a fully round pill (Material 3).
+ * The button from the Forged design system: the same rounded shape and label on iOS and Android.
+ * Height and pressed state follow the platform (Android adds the system ripple).
  */
 export default function PrimaryButton({
   label,
@@ -55,7 +55,7 @@ export default function PrimaryButton({
         styles.base,
         styles[variant],
         pressed && pressedStyle[variant],
-        disabled && (variant === 'plain' || (!ios && variant === 'destructive') ? null : styles.disabled),
+        disabled && variant !== 'plain' && variant !== 'destructive' && styles.disabled,
       ]}
     >
       {loading ? (
@@ -79,28 +79,25 @@ const styles = StyleSheet.create({
   base: {
     height: LARGE_HEIGHT,
     minHeight: ios ? touch.ios : touch.android,
-    borderRadius: ios ? radius.md : radius.pill,
+    borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: space[3],
     overflow: 'hidden',
   },
-  label: ios ? typography.headline : typography.labelLg,
+  label: typography.headline,
   primary: { backgroundColor: colors.brandPrimary },
-  // iOS: the "gray" button style. Android: an outlined button.
-  secondary: ios
-    ? { backgroundColor: colors.surfaceRaised }
-    : { borderWidth: 1, borderColor: colors.borderControl },
+  // An outline, so the amber button next to it stays the only filled one.
+  secondary: { borderWidth: 1, borderColor: colors.borderControl },
   plain: {},
-  // iOS: red text on a raised surface. Android: a text button in danger.
-  destructive: ios ? { backgroundColor: colors.surfaceRaised } : {},
+  destructive: {},
   disabled: { backgroundColor: colors.disabledFill, borderColor: colors.disabledFill },
 });
 
 /** Pressed state: amber gets darker on both platforms; Android adds the system ripple. */
 const pressedStyle = StyleSheet.create({
   primary: { backgroundColor: colors.brandPressed },
-  secondary: ios ? { opacity: 0.7 } : { backgroundColor: colors.surfaceRaised },
+  secondary: { backgroundColor: colors.surfaceRaised },
   plain: ios ? { opacity: 0.5 } : { backgroundColor: colors.surfaceRaised },
-  destructive: ios ? { opacity: 0.7 } : { backgroundColor: colors.surfaceRaised },
+  destructive: ios ? { opacity: 0.5 } : { backgroundColor: colors.surfaceRaised },
 });

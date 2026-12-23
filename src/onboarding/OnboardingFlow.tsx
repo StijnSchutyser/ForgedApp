@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAuth } from '../auth/AuthProvider';
 import { nameFromLogin } from '../auth/loginName';
+import Glow from '../components/Glow';
 import PrimaryButton from '../components/PrimaryButton';
 import { saveOnboarding } from '../profile/profileApi';
 import type { ExperienceLevel, GoalKey, UnitSystem } from '../profile/types';
@@ -138,6 +139,9 @@ export default function OnboardingFlow({ onFinished }: Props) {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+      <View style={styles.glow}>
+        <Glow tone="quiet" />
+      </View>
       <View style={styles.topBar}>
         <Pressable
           accessibilityRole="button"
@@ -211,11 +215,12 @@ export default function OnboardingFlow({ onFinished }: Props) {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
   flex: { flex: 1 },
+  glow: { position: 'absolute', top: 0, left: 0, right: 0, height: space[12] * 7 },
   topBar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space[2], paddingTop: space[2], gap: space[2] },
   backButton: { width: touch.ios, height: touch.ios, alignItems: 'center', justifyContent: 'center' },
   hidden: { opacity: 0 },
   progress: { flex: 1, flexDirection: 'row', gap: space[1] },
-  progressSegment: { flex: 1, height: space[1], borderRadius: radius.pill, backgroundColor: colors.surfaceRaised },
+  progressSegment: { flex: 1, height: space[1], borderRadius: radius.pill, backgroundColor: colors.ring },
   progressSegmentDone: { backgroundColor: colors.brandPrimary },
   content: { flexGrow: 1, padding: layout.screenMargin, paddingTop: space[8] },
   footer: { paddingHorizontal: layout.screenMargin, paddingTop: space[3], paddingBottom: space[2], gap: space[2] },

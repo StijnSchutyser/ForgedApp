@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
   },
-  fallback: { backgroundColor: colors.surfaceRaised },
+  fallback: { backgroundColor: colors.surfaceRaised, borderWidth: 1, borderColor: colors.edge },
   pressed: { opacity: 0.7 },
   badge: {
     position: 'absolute',

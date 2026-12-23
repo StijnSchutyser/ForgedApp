@@ -19,8 +19,8 @@ type Props = Omit<TextInputProps, 'style'> & {
 
 /**
  * Text field from the design system.
- * iOS: label above a rounded field in surface-raised, clear button while there is text.
- * Android (Material 3): outlined field, label on the border, amber when focused.
+ * The label sits above a rounded field in surface-raised, on both platforms, so a field also works
+ * on a card or panel. iOS adds the clear button while there is text.
  */
 export default function TextField({
   label,
@@ -36,30 +36,14 @@ export default function TextField({
   const [focused, setFocused] = useState(false);
   const showClear = ios && !trailing && editable && focused && !!value;
 
-  const borderColor = error
-    ? colors.danger
-    : focused
-      ? ios
-        ? colors.brandFocus
-        : colors.brandPrimary
-      : ios
-        ? colors.surfaceRaised
-        : colors.borderControl;
+  const borderColor = error ? colors.danger : focused ? colors.brandFocus : colors.surfaceRaised;
 
   return (
     <View style={styles.wrapper}>
-      <Text
-        style={[
-          styles.label,
-          !ios && styles.labelAndroid,
-          !ios && focused && !error && { color: colors.brandPrimary },
-          !ios && error && { color: colors.danger },
-        ]}
-        importantForAccessibility="no"
-      >
+      <Text style={styles.label} importantForAccessibility="no">
         {label}
       </Text>
-      <View style={[styles.field, { borderColor }, (focused || !!error) && styles.fieldActive]}>
+      <View style={[styles.field, { borderColor }]}>
         <TextInput
           style={[styles.input, rest.multiline && styles.multiline]}
           value={value}
@@ -108,39 +92,33 @@ export function FieldMessage({ text }: { text: string }) {
   );
 }
 
+/** 48 on iOS, 56 on Android (Material 3). */
+const HEIGHT = ios ? touch.ios + space[1] : 56;
+const BORDER = 2;
+
 const styles = StyleSheet.create({
-  wrapper: { gap: space[1] },
+  wrapper: { gap: space[2] },
   label: { ...typography.label, color: colors.textSecondary },
-  // Android: the label sits on the outline, over the field's top edge.
-  labelAndroid: {
-    position: 'absolute',
-    top: -space[2],
-    left: space[3],
-    zIndex: 1,
-    paddingHorizontal: space[1],
-    backgroundColor: colors.surfaceCanvas,
-    ...typography.caption,
-  },
   field: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space[2],
-    minHeight: ios ? touch.ios : 56,
+    minHeight: HEIGHT,
     paddingHorizontal: space[4],
-    borderWidth: ios ? 2 : 1,
-    borderRadius: ios ? radius.sm : radius.xs,
-    backgroundColor: ios ? colors.surfaceRaised : 'transparent',
+    borderWidth: BORDER,
+    borderRadius: radius.sm,
+    backgroundColor: colors.surfaceRaised,
   },
-  fieldActive: { borderWidth: 2 },
   input: {
-    ...(ios ? { ...typography.headline, fontFamily: typography.body.fontFamily } : typography.body),
+    ...typography.headline,
+    fontFamily: typography.body.fontFamily,
     flex: 1,
-    minHeight: ios ? touch.ios - 4 : 52,
+    minHeight: HEIGHT - BORDER * 2,
     paddingVertical: 0,
     color: colors.textPrimary,
   },
   // Text that wraps starts at the top; this centres the first line in the field.
-  multiline: { paddingTop: ios ? space[2] : space[4], paddingBottom: space[2], textAlignVertical: 'top' },
-  message: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingHorizontal: ios ? 0 : space[4] },
+  multiline: { paddingTop: space[3], paddingBottom: space[2], textAlignVertical: 'top' },
+  message: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   messageText: { ...typography.label, flex: 1, color: colors.danger },
 });

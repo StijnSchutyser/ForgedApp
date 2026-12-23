@@ -12,6 +12,8 @@ import {
   signInWithGoogle,
   signUpWithEmail,
 } from '../auth/authActions';
+import FloatingPanel from '../components/FloatingPanel';
+import Glow from '../components/Glow';
 import GoogleSignInButton from '../components/GoogleSignInButton';
 import PrimaryButton, { LARGE_HEIGHT } from '../components/PrimaryButton';
 import TextField, { FieldMessage } from '../components/TextField';
@@ -74,6 +76,9 @@ export default function LoginScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
+      <View style={StyleSheet.absoluteFill}>
+        <Glow tone="hero" />
+      </View>
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -94,99 +99,101 @@ export default function LoginScreen() {
             </Text>
           </View>
 
-          <View style={styles.form}>
-            <TextField
-              label="E-mailadres"
-              autoCapitalize="none"
-              autoComplete="email"
-              keyboardType="email-address"
-              textContentType="emailAddress"
-              value={email}
-              onChangeText={setEmail}
-              editable={!disabled}
-            />
-            <TextField
-              label="Wachtwoord"
-              secureTextEntry
-              autoComplete={isSignIn ? 'current-password' : 'new-password'}
-              textContentType={isSignIn ? 'password' : 'newPassword'}
-              value={password}
-              onChangeText={setPassword}
-              onSubmitEditing={onSubmitEmail}
-              editable={!disabled}
-            />
+          <FloatingPanel>
+            <View style={styles.form}>
+              <TextField
+                label="E-mailadres"
+                autoCapitalize="none"
+                autoComplete="email"
+                keyboardType="email-address"
+                textContentType="emailAddress"
+                value={email}
+                onChangeText={setEmail}
+                editable={!disabled}
+              />
+              <TextField
+                label="Wachtwoord"
+                secureTextEntry
+                autoComplete={isSignIn ? 'current-password' : 'new-password'}
+                textContentType={isSignIn ? 'password' : 'newPassword'}
+                value={password}
+                onChangeText={setPassword}
+                onSubmitEditing={onSubmitEmail}
+                editable={!disabled}
+              />
 
-            {isSignIn && (
+              {isSignIn && (
+                <Pressable
+                  accessibilityRole="link"
+                  onPress={() =>
+                    router.push({ pathname: '/forgot-password', params: { email: email.trim() } })
+                  }
+                  disabled={disabled}
+                  hitSlop={space[3]}
+                  style={styles.forgotButton}
+                >
+                  <Text style={styles.link}>Wachtwoord vergeten?</Text>
+                </Pressable>
+              )}
+
+              {error && <FieldMessage text={error} />}
+              {notice && (
+                <View style={styles.notice} accessibilityRole="alert">
+                  <Icon icon={MailCheck} size={icon.sizeInline} color={colors.success} />
+                  <Text style={styles.noticeText}>{notice}</Text>
+                </View>
+              )}
+
+              <PrimaryButton
+                label={isSignIn ? 'Inloggen' : 'Account aanmaken'}
+                onPress={onSubmitEmail}
+                loading={busy === 'email'}
+                disabled={disabled && busy !== 'email'}
+              />
+
               <Pressable
-                accessibilityRole="link"
-                onPress={() =>
-                  router.push({ pathname: '/forgot-password', params: { email: email.trim() } })
-                }
+                accessibilityRole="button"
+                onPress={() => {
+                  setMode(isSignIn ? 'signUp' : 'signIn');
+                  setError(null);
+                  setNotice(null);
+                }}
                 disabled={disabled}
                 hitSlop={space[3]}
-                style={styles.forgotButton}
               >
-                <Text style={styles.link}>Wachtwoord vergeten?</Text>
+                <Text style={styles.switchText}>
+                  {isSignIn ? 'Nog geen account? ' : 'Al een account? '}
+                  <Text style={styles.link}>{isSignIn ? 'Account aanmaken' : 'Inloggen'}</Text>
+                </Text>
               </Pressable>
-            )}
+            </View>
 
-            {error && <FieldMessage text={error} />}
-            {notice && (
-              <View style={styles.notice} accessibilityRole="alert">
-                <Icon icon={MailCheck} size={icon.sizeInline} color={colors.success} />
-                <Text style={styles.noticeText}>{notice}</Text>
-              </View>
-            )}
+            <View style={styles.dividerRow}>
+              <View style={styles.dividerLine} />
+              <Text style={styles.dividerText}>of</Text>
+              <View style={styles.dividerLine} />
+            </View>
 
-            <PrimaryButton
-              label={isSignIn ? 'Inloggen' : 'Account aanmaken'}
-              onPress={onSubmitEmail}
-              loading={busy === 'email'}
-              disabled={disabled && busy !== 'email'}
-            />
+            <View style={styles.form}>
+              <GoogleSignInButton
+                onPress={() => run('google', signInWithGoogle)}
+                loading={busy === 'google'}
+                disabled={disabled && busy !== 'google'}
+              />
 
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => {
-                setMode(isSignIn ? 'signUp' : 'signIn');
-                setError(null);
-                setNotice(null);
-              }}
-              disabled={disabled}
-              hitSlop={space[3]}
-            >
-              <Text style={styles.switchText}>
-                {isSignIn ? 'Nog geen account? ' : 'Al een account? '}
-                <Text style={styles.link}>{isSignIn ? 'Account aanmaken' : 'Inloggen'}</Text>
-              </Text>
-            </Pressable>
-          </View>
-
-          <View style={styles.dividerRow}>
-            <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>of</Text>
-            <View style={styles.dividerLine} />
-          </View>
-
-          <View style={styles.form}>
-            <GoogleSignInButton
-              onPress={() => run('google', signInWithGoogle)}
-              loading={busy === 'google'}
-              disabled={disabled && busy !== 'google'}
-            />
-
-            {appleAvailable && (
-              <View pointerEvents={disabled ? 'none' : 'auto'} style={disabled && styles.dimmed}>
-                <AppleAuthentication.AppleAuthenticationButton
-                  buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
-                  buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.WHITE}
-                  cornerRadius={radius.md}
-                  style={styles.appleButton}
-                  onPress={() => run('apple', signInWithApple)}
-                />
-              </View>
-            )}
-          </View>
+              {appleAvailable && (
+                <View pointerEvents={disabled ? 'none' : 'auto'} style={disabled && styles.dimmed}>
+                  <AppleAuthentication.AppleAuthenticationButton
+                    buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
+                    buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.WHITE}
+                    cornerRadius={radius.md}
+                    style={styles.appleButton}
+                    onPress={() => run('apple', signInWithApple)}
+                  />
+                </View>
+              )}
+            </View>
+          </FloatingPanel>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -197,16 +204,16 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
   flex: { flex: 1 },
   container: { flexGrow: 1, justifyContent: 'center', padding: layout.screenMargin, gap: space[6] },
-  header: { gap: space[2] },
+  header: { alignItems: 'center', gap: space[2] },
   // The splash mark is 1024 × 698; keep its proportions.
   mark: { width: space[12] * 1.5, height: (space[12] * 1.5 * 698) / 1024, marginBottom: space[2] },
-  title: { ...typography.display, color: colors.textPrimary },
-  subtitle: { ...typography.body, color: colors.textSecondary },
+  title: { ...typography.display, color: colors.textPrimary, textAlign: 'center' },
+  subtitle: { ...typography.body, color: colors.textPrimary, textAlign: 'center' },
   form: { gap: space[3] },
   notice: { flexDirection: 'row', gap: space[2], alignItems: 'flex-start' },
   noticeText: { ...typography.body, flex: 1, color: colors.textPrimary },
   forgotButton: { alignSelf: 'flex-end' },
-  link: { ...typography.headline, color: colors.brandPrimary },
+  link: { ...typography.labelLg, color: colors.textPrimary, textDecorationLine: 'underline' },
   switchText: { ...typography.body, textAlign: 'center', color: colors.textSecondary, marginTop: space[1] },
   dividerRow: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   dividerLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: colors.borderDivider },

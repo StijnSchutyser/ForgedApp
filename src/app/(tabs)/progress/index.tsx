@@ -1,17 +1,18 @@
 import { router } from 'expo-router';
 import { ChartLine, CloudOff } from 'lucide-react-native';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import EmptyState from '../../../components/EmptyState';
 import { ListRow, ListSection } from '../../../components/List';
 import ScreenScroll from '../../../components/ScreenScroll';
-import { colors, layout, space, typography } from '../../../design-system/theme';
+import SectionHeading from '../../../components/SectionHeading';
+import { colors, layout, space } from '../../../design-system/theme';
 import { useProfile } from '../../../profile/ProfileProvider';
 import { dateText, setsText, setText } from '../../../workouts/format';
 import { personalRecords, setCount, volumePerWeek } from '../../../workouts/stats';
 import { useStartWorkout } from '../../../workouts/useStartWorkout';
-import VolumeChart from '../../../workouts/VolumeChart';
+import VolumeHero from '../../../workouts/VolumeHero';
 import { useWorkouts } from '../../../workouts/WorkoutsProvider';
 
 const WEEKS = 8;
@@ -63,21 +64,15 @@ export default function ProgressScreen() {
   const records = personalRecords(workouts);
 
   return (
-    <ScreenScroll gap={layout.sectionGap} onRefresh={pullToRefresh} refreshing={refreshing}>
-      {/* Someone who only trains with body weight or on time has no volume to show. */}
-      {weeks.some((w) => w.kg > 0) && (
-        <View style={styles.section}>
-          <Text style={styles.heading} accessibilityRole="header">
-            Volume per week
-          </Text>
-          <VolumeChart weeks={weeks} units={units} />
-        </View>
-      )}
-
+    <ScreenScroll
+      gap={layout.sectionGap}
+      onRefresh={pullToRefresh}
+      refreshing={refreshing}
+      // Someone who only trains with body weight or on time has no volume to show.
+      hero={weeks.some((w) => w.kg > 0) ? <VolumeHero weeks={weeks} units={units} /> : undefined}
+    >
       <View style={styles.section}>
-        <Text style={styles.heading} accessibilityRole="header">
-          Records
-        </Text>
+        <SectionHeading>Records</SectionHeading>
         <ListSection footer="Je zwaarste set per oefening, of de meeste reps of langste tijd.">
           {records.map((r) => (
             <ListRow key={r.exerciseId} label={r.name} value={setText(r.best, units)} />
@@ -86,9 +81,7 @@ export default function ProgressScreen() {
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.heading} accessibilityRole="header">
-          Laatste workouts
-        </Text>
+        <SectionHeading>Laatste workouts</SectionHeading>
         <ListSection>
           {workouts.slice(0, RECENT).map((w) => (
             <ListRow
@@ -108,5 +101,4 @@ export default function ProgressScreen() {
 const styles = StyleSheet.create({
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceCanvas },
   section: { gap: space[3] },
-  heading: { ...typography.headline, color: colors.textPrimary },
 });

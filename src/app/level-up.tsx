@@ -7,10 +7,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAuth } from '../auth/AuthProvider';
 import PrimaryButton from '../components/PrimaryButton';
+import Scene from '../components/Scene';
 import { FieldMessage } from '../components/TextField';
-import WarmGlow from '../components/WarmGlow';
 import { Icon } from '../design-system/Icon';
-import { colors, icon, layout, radius, space, typography } from '../design-system/theme';
+import { colors, icon, layout, space, typography } from '../design-system/theme';
 import { isHigherLevel } from '../experience/rules';
 import { experienceChange, updateProfile } from '../profile/profileApi';
 import { useProfile } from '../profile/ProfileProvider';
@@ -56,19 +56,16 @@ export default function LevelUpSheet() {
 
   return (
     <View style={[styles.sheet, { paddingBottom: Platform.OS === 'ios' ? space[4] : bottom + space[4] }]}>
-      <View style={styles.hero} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <WarmGlow />
-        <View style={styles.badge}>
-          <Icon icon={to.icon} size={space[12]} color={colors.onBrand} />
-        </View>
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Scene icon={to.icon} />
         <View style={[styles.confetti, styles.confettiLeft]}>
-          <Icon icon={PartyPopper} color={colors.brandPrimary} />
+          <Icon icon={PartyPopper} color={colors.textPrimary} />
         </View>
         <View style={[styles.confetti, styles.confettiRight]}>
-          <Icon icon={Sparkles} color={colors.brandPrimary} />
+          <Icon icon={Sparkles} color={colors.textPrimary} />
         </View>
         <View style={[styles.confetti, styles.confettiLow]}>
-          <Icon icon={Star} size={icon.sizeSmall} color={colors.textSecondary} />
+          <Icon icon={Star} size={icon.sizeSmall} color={colors.onBrand} />
         </View>
       </View>
 
@@ -104,9 +101,6 @@ export default function LevelUpSheet() {
   );
 }
 
-const HERO = space[12] * 4;
-const BADGE = space[12] * 2;
-
 // iOS already keeps the sheet's content above the home indicator. No flex: 1 here: the sheet takes its height from this content.
 const styles = StyleSheet.create({
   sheet: {
@@ -115,21 +109,12 @@ const styles = StyleSheet.create({
     gap: space[6],
     backgroundColor: colors.surfaceCard,
   },
-  hero: { height: HERO, alignItems: 'center', justifyContent: 'center' },
-  badge: {
-    width: BADGE,
-    height: BADGE,
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.brandPrimary,
-  },
   confetti: { position: 'absolute' },
-  confettiLeft: { left: '18%', top: '22%' },
-  confettiRight: { right: '18%', top: '16%' },
-  confettiLow: { right: '24%', bottom: '18%' },
+  confettiLeft: { left: '12%', top: '18%' },
+  confettiRight: { right: '12%', top: '14%' },
+  confettiLow: { right: '14%', bottom: '18%' },
   text: { gap: space[2] },
-  title: { ...typography.title, color: colors.textPrimary, textAlign: 'center' },
+  title: { ...typography.display, color: colors.textPrimary, textAlign: 'center' },
   body: { ...typography.body, color: colors.textSecondary, textAlign: 'center' },
   actions: { gap: space[2] },
 });

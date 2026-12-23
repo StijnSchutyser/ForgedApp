@@ -1,6 +1,6 @@
 /**
  * Forged — Inter font files for expo-font. Kept apart from theme.ts so that importing colours or
- * sizes never depends on the font files. The five static files live in assets/fonts/
+ * sizes never depends on the font files. The four static files live in assets/fonts/
  * (see assets/fonts/README.md). Loaded once in src/app/_layout.tsx.
  *
  * Usage (root layout):
@@ -11,7 +11,6 @@
 export const fonts = {
   'Inter-Regular': require('../../assets/fonts/Inter_18pt-Regular.ttf'),
   'Inter-Medium': require('../../assets/fonts/Inter_18pt-Medium.ttf'),
-  'Inter-SemiBold': require('../../assets/fonts/Inter_18pt-SemiBold.ttf'),
-  'Inter-Title': require('../../assets/fonts/Inter_24pt-SemiBold.ttf'),
-  'Inter-Display': require('../../assets/fonts/Inter_28pt-Bold.ttf'),
+  'Inter-Title': require('../../assets/fonts/Inter_24pt-Medium.ttf'),
+  'Inter-Display': require('../../assets/fonts/Inter_28pt-Medium.ttf'),
 };

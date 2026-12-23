@@ -93,6 +93,6 @@ export default function TagPicker({ value, onChange, suggested, ownTags }: Props
 const styles = StyleSheet.create({
   container: { gap: space[4] },
   group: { gap: space[2] },
-  caption: { ...typography.label, color: colors.textMuted },
+  caption: { ...typography.eyebrow, color: colors.textMuted },
   add: { ...typography.labelLg, color: colors.brandPrimary },
 });

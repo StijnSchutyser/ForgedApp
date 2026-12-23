@@ -3,8 +3,11 @@ import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import FloatingPanel from '../../components/FloatingPanel';
 import { ListRow, ListSection } from '../../components/List';
 import PrimaryButton from '../../components/PrimaryButton';
+import Scene from '../../components/Scene';
+import SectionHeading from '../../components/SectionHeading';
 import { FieldMessage } from '../../components/TextField';
 import { colors, layout, space, typography } from '../../design-system/theme';
 import { useProfile } from '../../profile/ProfileProvider';
@@ -56,21 +59,22 @@ export default function WorkoutScreen() {
         <Text style={styles.missing}>Deze workout is niet gevonden.</Text>
       ) : (
         <ScrollView contentContainerStyle={styles.content}>
-          <ListSection>
-            <ListRow
-              label="Wanneer"
-              value={`${dateText(new Date(workout.started_at))}, ${timeText(new Date(workout.started_at))}`}
-            />
-            <ListRow label="Duur" value={durationText(workout.started_at, workout.finished_at)} />
-            <ListRow label="Sets" value={String(setCount(workout))} />
-            {volume > 0 && <ListRow label="Volume" value={volumeText(volume, units)} />}
-          </ListSection>
+          <Scene>
+            <View style={styles.summary}>
+              <Text style={styles.when}>
+                {dateText(new Date(workout.started_at))}, {timeText(new Date(workout.started_at))}
+              </Text>
+              <FloatingPanel style={styles.stats}>
+                <Stat label="Duur" value={durationText(workout.started_at, workout.finished_at)} />
+                <Stat label="Sets" value={String(setCount(workout))} />
+                {volume > 0 && <Stat wide label="Volume" value={volumeText(volume, units)} />}
+              </FloatingPanel>
+            </View>
+          </Scene>
 
           {workout.exercises.map((exercise, i) => (
             <View key={i} style={styles.section}>
-              <Text style={styles.heading} accessibilityRole="header">
-                {exercise.name}
-              </Text>
+              <SectionHeading>{exercise.name}</SectionHeading>
               <ListSection>
                 {exercise.sets.map((set, j) => (
                   <ListRow key={j} label={`Set ${j + 1}`} value={setText(set, units)} />
@@ -92,10 +96,27 @@ export default function WorkoutScreen() {
   );
 }
 
+function Stat({ label, value, wide = false }: { label: string; value: string; wide?: boolean }) {
+  return (
+    <View style={[styles.stat, wide && styles.statWide]} accessible accessibilityLabel={`${label}: ${value}`}>
+      <Text style={styles.statLabel}>{label}</Text>
+      <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.3}>
+        {value}
+      </Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
   content: { padding: layout.screenMargin, gap: layout.sectionGap },
   section: { gap: space[3] },
-  heading: { ...typography.headline, color: colors.textPrimary },
+  summary: { alignSelf: 'stretch', flexGrow: 1, justifyContent: 'space-between', gap: space[12], padding: space[4] },
+  when: { ...typography.title, color: colors.textPrimary, padding: space[1] },
+  stats: { flexDirection: 'row' },
+  stat: { flex: 1, gap: space[1] },
+  statWide: { flex: 1.5 },
+  statLabel: { ...typography.eyebrow, color: colors.textMuted },
+  statValue: { ...typography.title, fontVariant: ['tabular-nums'], color: colors.textPrimary },
   missing: { ...typography.body, color: colors.textSecondary, textAlign: 'center', padding: space[8] },
 });

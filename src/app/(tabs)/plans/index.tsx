@@ -73,6 +73,6 @@ export default function PlansScreen() {
 
 const styles = StyleSheet.create({
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceCanvas },
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  count: { ...typography.headline, color: colors.textSecondary },
+  top: { flexDirection: 'row', marginBottom: space[2], alignItems: 'center', justifyContent: 'space-between' },
+  count: { ...typography.display, color: colors.textPrimary },
 });

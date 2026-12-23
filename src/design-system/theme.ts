@@ -1,13 +1,13 @@
 /**
  * Forged — design tokens for React Native (Expo).
- * Generated from the Forged design system (tokens.json, version 3). Do not edit by hand:
+ * Generated from the Forged design system (tokens.json, version 4). Do not edit by hand:
  * change the design system and export again.
  *
  * Usage:
- *   import { colors, typography, space, radius, icon, touch, layout } from '../design-system/theme';
+ *   import { colors, gradients, surfaces, typography, space, radius, icon, touch, layout } from '../design-system/theme';
  *   <Text style={[typography.body, { color: colors.textPrimary }]}>…</Text>
  *
- * Fonts: load the five static Inter files from ./fonts.ts with expo-font before rendering.
+ * Fonts: load the four static Inter files from ./fonts.ts with expo-font before rendering.
  * Never set fontWeight on Inter: the weight comes from the fontFamily.
  */
 
@@ -54,6 +54,10 @@ export const darkColors = {
   disabledFill: "rgba(244, 242, 236, 0.12)",
   /** Tekst en iconen van uitgeschakelde elementen (38%). Uitgezonderd van de contrastnorm, maar nooit voor iets dat bruikbaar is. */
   disabledContent: "rgba(244, 242, 236, 0.38)",
+  /** Lichte rand rond kaarten en panelen, zodat ze loskomen van het canvas. Decoratief: niet voor bedieningselementen. */
+  edge: "rgba(244, 242, 236, 0.1)",
+  /** Doorschijnende ring rond een paneel dat op de gloed zweeft. */
+  ring: "rgba(244, 242, 236, 0.16)",
   /** Donkere laag achter bottom sheets, dialogen en menu's op beide platformen. */
   scrim: "rgba(0, 0, 0, 0.6)",
 } as const;
@@ -64,22 +68,35 @@ export type ThemeName = keyof typeof themes;
 /** The active colours. For now always dark. */
 export const colors = themes.dark;
 
+/**
+ * De gloed ("ember"): van carbon via gloeiend staal naar amber. Alleen gebruikt door Glow en
+ * GradientFill, nooit los in een scherm. Lichte tekst staat alleen op de donkere bovenkant.
+ */
+export const gradients = {
+  /** Van donker naar licht: de kleuren van het logo en de warme gloed. */
+  ember: { carbon: "#101211", coal: "#351910", iron: "#AC481D", copper: "#CF681E", hot: "#F89F39", amber: "#FFB43F", gold: "#FFE3A3" },
+  /** Vlakken van amber naar koper, van linksboven naar rechtsonder. Tekst en iconen erop: on-brand. */
+  tile: ["#FFE3A3", "#FFB43F", "#F89F39"],
+} as const;
+
 /** Text styles. Sizes in pt (iOS) / sp (Android). */
 export const typography = {
-  /** Grote cijfers: gewicht, rusttimer, totaal volume. Gebruik tabular figures zodat cijfers niet verspringen. */
-  metric: { fontFamily: 'Inter-Display', fontSize: 48, lineHeight: 52, letterSpacing: -0.96, fontVariant: ['tabular-nums'] },
-  /** Schermtitel bovenaan (grote titel op iOS-stijl). */
-  display: { fontFamily: 'Inter-Display', fontSize: 34, lineHeight: 40, letterSpacing: -0.68 },
-  /** Titel van een sectie of oefeningkaart. */
-  title: { fontFamily: 'Inter-Title', fontSize: 22, lineHeight: 28, letterSpacing: -0.22 },
-  /** Nadruk in lijsten; iOS-knoplabels (gelijk aan iOS Body/Headline, 17pt). */
-  headline: { fontFamily: 'Inter-SemiBold', fontSize: 17, lineHeight: 24, letterSpacing: 0 },
+  /** Grote cijfers: gewicht, rusttimer, totaal volume. Medium, strak gespatieerd. Gebruik tabular figures zodat cijfers niet verspringen. */
+  metric: { fontFamily: 'Inter-Display', fontSize: 48, lineHeight: 52, letterSpacing: -1.34, fontVariant: ['tabular-nums'] },
+  /** Schermtitel bovenaan: groot, medium en strak gespatieerd. */
+  display: { fontFamily: 'Inter-Display', fontSize: 34, lineHeight: 38, letterSpacing: -0.95 },
+  /** Titel van een sectie, paneel of kaart. */
+  title: { fontFamily: 'Inter-Title', fontSize: 22, lineHeight: 27, letterSpacing: -0.5 },
+  /** Nadruk in lijsten en knoplabels op beide platformen. */
+  headline: { fontFamily: 'Inter-Medium', fontSize: 17, lineHeight: 24, letterSpacing: -0.17 },
   /** Lopende tekst: notities, uitleg van de trainer, checklist-items. */
   body: { fontFamily: 'Inter-Regular', fontSize: 15, lineHeight: 22, letterSpacing: 0 },
-  /** Android: knoplabels en tabs (Material 3 label large). Op iOS gebruiken knoppen headline. */
+  /** Kleine tekstknoppen en tabs. */
   labelLg: { fontFamily: 'Inter-Medium', fontSize: 14, lineHeight: 20, letterSpacing: 0.1 },
   /** Labels bij velden, tabs, chips en eenheden. */
   label: { fontFamily: 'Inter-Medium', fontSize: 13, lineHeight: 18, letterSpacing: 0.13 },
+  /** Klein label in hoofdletters boven een titel of groep. */
+  eyebrow: { fontFamily: 'Inter-Medium', fontSize: 11, lineHeight: 16, letterSpacing: 0.99, textTransform: 'uppercase' },
   /** Kleine meta-informatie, in text-secondary of text-muted. */
   caption: { fontFamily: 'Inter-Regular', fontSize: 12, lineHeight: 16, letterSpacing: 0 },
 } as const;
@@ -102,18 +119,30 @@ export const space = {
   12: 48,
 } as const;
 
-/** Corner radius in pt / dp. */
+/** Corner radius in pt / dp. The same on iOS and Android: the shapes belong to the brand. */
 export const radius = {
-  /** Android: tekstvelden en invoervakjes (Material 3 extra-small). */
+  /** Kleinste hoek: staven in een grafiek, Material-checkbox. */
   xs: 4,
-  /** Invoervelden, de iOS-stepper, kleine tegels. */
-  sm: 8,
-  /** Kaarten op beide platformen (iOS inset grouped, Material 3 medium) en iOS-knoppen. */
-  md: 12,
-  /** Android: dialogen en bottom sheets (Material 3 extra-large). Op iOS bepaalt het systeem de vorm van sheets. */
+  /** Invoervelden, filters, icoontegels, badges. */
+  sm: 12,
+  /** Knoppen. */
+  md: 16,
+  /** Kaarten en lijsten. */
+  lg: 24,
+  /** Panelen op de gloed; Android-dialogen en -sheets. */
   xl: 28,
-  /** Android-knoppen (Material 3 is volledig rond), chips, de rusttimer-pil. */
+  /** Kaders rond de gloed zelf. */
+  frame: 36,
+  /** Chips, dagbolletjes, voortgangsbalken. */
   pill: 999,
+} as const;
+
+/** The two kinds of surface content sits on. Spread into a style; never rebuild one in a screen. */
+export const surfaces = {
+  /** Kaart op het canvas. */
+  card: { borderRadius: radius.lg, borderWidth: 1, borderColor: colors.edge, backgroundColor: colors.surfaceCard },
+  /** Paneel dat op de gloed zweeft (zie FloatingPanel). */
+  panel: { borderRadius: radius.xl, backgroundColor: colors.surfaceCard },
 } as const;
 
 /** Lucide icons: always strokeWidth 1 with absoluteStrokeWidth. */
@@ -140,6 +169,8 @@ export const layout = {
   screenMargin: 16,
   /** Gap between cards in a list. */
   cardGap: 16,
+  /** Gap between cards that belong together in order; Linked fills it with a neck. */
+  linkGap: 12,
   /** Gap between sections. */
   sectionGap: 24,
 } as const;

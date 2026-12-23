@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '../../../auth/AuthProvider';
 import Avatar from '../../../components/Avatar';
 import { ListRow, ListSection } from '../../../components/List';
+import Scene from '../../../components/Scene';
 import {
   ageText,
   displayName,
@@ -15,7 +16,7 @@ import {
   weightText,
 } from '../../../profile/format';
 import { useProfile } from '../../../profile/ProfileProvider';
-import { colors, layout, space, typography } from '../../../design-system/theme';
+import { colors, layout, radius, space, surfaces, typography } from '../../../design-system/theme';
 
 /** Profile tab: who you are and the answers from the onboarding, each editable. */
 export default function ProfileScreen() {
@@ -35,11 +36,15 @@ export default function ProfileScreen() {
       contentContainerStyle={styles.container}
       contentInsetAdjustmentBehavior="automatic"
     >
-      <View style={styles.header}>
-        <Avatar uri={profile.avatar_url} name={name} size={88} />
-        <Text style={styles.name}>{name}</Text>
-        {name !== email && <Text style={styles.email}>{email}</Text>}
-      </View>
+      <Scene>
+        <View style={styles.header}>
+          <View style={styles.photo}>
+            <Avatar uri={profile.avatar_url} name={name} size={88} />
+          </View>
+          <Text style={styles.name}>{name}</Text>
+          {name !== email && <Text style={styles.email}>{email}</Text>}
+        </View>
+      </Scene>
 
       <ListSection title="Over jou" footer="Tik op een gegeven om het aan te passen.">
         <ListRow label="Geslacht" value={genderText(profile)} onPress={edit('gender')} />
@@ -60,7 +65,18 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   screen: { backgroundColor: colors.surfaceCanvas },
   container: { padding: layout.screenMargin, gap: layout.sectionGap },
-  header: { alignItems: 'center', gap: space[1], paddingVertical: space[2] },
-  name: { ...typography.title, color: colors.textPrimary, marginTop: space[2] },
-  email: { ...typography.body, color: colors.textMuted },
+  // On the panel colour, because the bright part of the glow is too light for text.
+  header: {
+    alignSelf: 'stretch',
+    alignItems: 'center',
+    gap: space[1],
+    margin: space[4],
+    marginTop: space[12] * 2,
+    paddingHorizontal: space[4],
+    paddingBottom: space[6],
+    ...surfaces.panel,
+  },
+  photo: { marginTop: -space[12], padding: space[1], borderRadius: radius.pill, backgroundColor: colors.surfaceCard },
+  name: { ...typography.title, color: colors.textPrimary, textAlign: 'center' },
+  email: { ...typography.body, color: colors.textMuted, textAlign: 'center' },
 });

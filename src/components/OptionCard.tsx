@@ -3,7 +3,8 @@ import { Check, type LucideIcon } from 'lucide-react-native';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '../design-system/Icon';
-import { colors, icon, radius, space, typography } from '../design-system/theme';
+import { colors, icon, radius, space, surfaces, typography } from '../design-system/theme';
+import IconTile from './IconTile';
 
 const ios = Platform.OS === 'ios';
 
@@ -43,11 +44,7 @@ export default function OptionCard({ label, detail, description, icon: glyph, se
       android_ripple={{ color: colors.disabledFill }}
       style={({ pressed }) => [styles.card, selected && styles.cardSelected, ios && pressed && styles.pressed]}
     >
-      {glyph && (
-        <View style={[styles.iconCircle, selected && styles.iconCircleSelected]}>
-          <Icon icon={glyph} size={icon.sizeInline} color={selected ? colors.onBrand : colors.textPrimary} />
-        </View>
-      )}
+      {glyph && <IconTile icon={glyph} tone={selected ? 'ember' : 'neutral'} />}
       <View style={styles.text}>
         <Text style={styles.label}>{label}</Text>
         {detail && <Text style={styles.detail}>{detail}</Text>}
@@ -69,25 +66,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space[3],
-    minHeight: 64,
+    minHeight: 72,
     paddingHorizontal: space[4],
     paddingVertical: space[3],
-    borderRadius: radius.md,
-    borderWidth: 2,
-    borderColor: colors.surfaceCard,
-    backgroundColor: colors.surfaceCard,
+    ...surfaces.card,
   },
   cardSelected: { borderColor: colors.brandPrimary },
-  pressed: { backgroundColor: colors.surfaceRaised, borderColor: colors.surfaceRaised },
-  iconCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.surfaceRaised,
-  },
-  iconCircleSelected: { backgroundColor: colors.brandPrimary },
+  pressed: { backgroundColor: colors.surfaceRaised },
   text: { flex: 1, gap: space[1] },
   label: { ...typography.headline, color: colors.textPrimary },
   detail: { ...typography.label, color: colors.textPrimary },
@@ -96,7 +81,7 @@ const styles = StyleSheet.create({
     width: MARKER,
     height: MARKER,
     borderRadius: radius.pill,
-    borderWidth: 2,
+    borderWidth: ios ? 1 : 2,
     borderColor: colors.borderControl,
     alignItems: 'center',
     justifyContent: 'center',

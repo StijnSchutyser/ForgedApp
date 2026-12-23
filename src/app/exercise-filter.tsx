@@ -77,9 +77,9 @@ export default function ExerciseFilterSheet() {
 // No flex: 1 here: the sheet measures its content to know its height.
 const styles = StyleSheet.create({
   sheet: { padding: layout.screenMargin, paddingTop: space[6], gap: space[6], backgroundColor: colors.surfaceCard },
-  title: { ...typography.headline, color: colors.textPrimary, textAlign: 'center' },
+  title: { ...typography.title, color: colors.textPrimary, textAlign: 'center' },
   section: { gap: space[2] },
-  caption: { ...typography.label, color: colors.textMuted },
+  caption: { ...typography.eyebrow, color: colors.textMuted },
   actions: { flexDirection: 'row', gap: space[3] },
   action: { flex: 1 },
 });
