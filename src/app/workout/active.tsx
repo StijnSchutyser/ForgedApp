@@ -14,6 +14,7 @@ import { useExercisePicker } from '../../exercises/ExercisePickerProvider';
 import { findExercise } from '../../exercises/library';
 import BlockFrame from '../../plans/BlockFrame';
 import { groupBlocks, linkToBlock, tidyBlocks, unlinkBlock } from '../../plans/blocks';
+import type { Partner } from '../../plans/ExerciseOptions';
 import { restText } from '../../plans/targets';
 import { countSets, fullTarget, newExercise, toWorkout, withChosen } from '../../workouts/draft';
 import { useDraft } from '../../workouts/DraftProvider';
@@ -24,7 +25,7 @@ import type { Draft, DraftExercise } from '../../workouts/types';
 import { useWorkouts } from '../../workouts/WorkoutsProvider';
 import { saveWorkout } from '../../workouts/workoutsApi';
 
-/** An exercise that joins a superset gets its rest; the sets stay as they are, some may be done. */
+/** An exercise that joins a superset or circuit gets its rest; the sets stay as they are, some may be done. */
 const sameRest = (first: DraftExercise, added: DraftExercise): DraftExercise => ({
   ...added,
   target: { ...added.target, rest_seconds: fullTarget(first.target).rest_seconds },
@@ -117,10 +118,20 @@ export default function ActiveWorkoutScreen() {
     });
   }
 
+  /** The exercises that can still join the one at this place, or its block. */
+  function partnersOf(all: DraftExercise[], index: number): Partner[] {
+    return all.flatMap((other, i) =>
+      i === index || other.block
+        ? []
+        : {
+            key: `${other.exerciseId}-${i}`,
+            name: other.name,
+            onLink: () => changeExercises((current) => linkToBlock(current, index, i, sameRest)),
+          },
+    );
+  }
+
   function exerciseCard(current: Draft, exercise: DraftExercise, index: number) {
-    const partners = current.exercises
-      .map((other, i) => ({ other, i }))
-      .filter(({ other, i }) => i !== index && !exercise.block && !other.block);
     return (
       <ExerciseCard
         key={`${exercise.exerciseId}-${index}`}
@@ -129,11 +140,7 @@ export default function ActiveWorkoutScreen() {
         units={current.units}
         onChange={(next) => changeExercises((all) => all.map((e, j) => (j === index ? next : e)))}
         onRemove={() => changeExercises((all) => tidyBlocks(all.filter((_, j) => j !== index)))}
-        partners={partners.map(({ other, i }) => ({
-          key: `${other.exerciseId}-${i}`,
-          name: other.name,
-          onLink: () => changeExercises((all) => linkToBlock(all, index, i, sameRest)),
-        }))}
+        partners={exercise.block ? [] : partnersOf(current.exercises, index)}
       />
     );
   }
@@ -170,6 +177,8 @@ export default function ActiveWorkoutScreen() {
                   <View key={`${group[0].item.exerciseId}-${group[0].index}`} style={styles.card}>
                     {block ? (
                       <BlockFrame
+                        size={group.length}
+                        partners={partnersOf(draft.exercises, group[0].index)}
                         detail={blockText(fullTarget(target).rest_seconds)}
                         onUnlink={() => changeExercises((all) => unlinkBlock(all, block))}
                       >

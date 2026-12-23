@@ -16,8 +16,8 @@ import { colors, icon, layout, space, typography } from '../../design-system/the
 import { useExercisePicker } from '../../exercises/ExercisePickerProvider';
 import { exerciseName, findExercise } from '../../exercises/library';
 import BlockFrame from '../../plans/BlockFrame';
-import { groupBlocks, linkToBlock, tidyBlocks, unlinkBlock } from '../../plans/blocks';
-import { RestPicker } from '../../plans/ExerciseOptions';
+import { blockName, groupBlocks, linkToBlock, tidyBlocks, unlinkBlock } from '../../plans/blocks';
+import { RestPicker, type Partner } from '../../plans/ExerciseOptions';
 import { deletePlan, savePlan } from '../../plans/plansApi';
 import PlanExerciseRow, { SetsField } from '../../plans/PlanExerciseRow';
 import { usePlans } from '../../plans/PlansProvider';
@@ -29,7 +29,7 @@ import { DESCRIPTION_MAX, exercisesInPart, NAME_MAX, PLAN_PARTS, withPart, type 
 /** An exercise is in a part only once. */
 const isSame = (a: PlanExercise, b: PlanExercise) => a.part === b.part && a.exercise_id === b.exercise_id;
 
-/** An exercise that joins a superset gets its rounds and rest. */
+/** An exercise that joins a superset or circuit gets its rounds and rest. */
 const sameRounds = (first: PlanExercise, added: PlanExercise): PlanExercise => ({
   ...added,
   ...withSets(added, first.sets),
@@ -123,22 +123,26 @@ export default function PlanScreen() {
     });
   }
 
+  /** The exercises in the same part that can still join this one, or its block. */
+  function partnersOf(exercise: PlanExercise): Partner[] {
+    return exercisesInPart(exercises, exercise.part)
+      .filter((e) => !e.block && !isSame(e, exercise))
+      .map((partner) => ({
+        key: partner.exercise_id,
+        name: exerciseName(partner.exercise_id),
+        onLink: () =>
+          setExercises(linkToBlock(exercises, exercises.indexOf(exercise), exercises.indexOf(partner), sameRounds)),
+      }));
+  }
+
   function exerciseRow(exercise: PlanExercise) {
-    const index = exercises.findIndex((e) => isSame(e, exercise));
-    const partners = exercise.block
-      ? []
-      : exercisesInPart(exercises, exercise.part).filter((e) => !e.block && !isSame(e, exercise));
     return (
       <PlanExerciseRow
         key={exercise.exercise_id}
         exercise={exercise}
         onChange={(next) => setExercises((current) => current.map((e) => (isSame(e, exercise) ? next : e)))}
         onRemove={() => setExercises((current) => tidyBlocks(current.filter((e) => !isSame(e, exercise))))}
-        partners={partners.map((partner) => ({
-          key: partner.exercise_id,
-          name: exerciseName(partner.exercise_id),
-          onLink: () => setExercises(linkToBlock(exercises, index, exercises.indexOf(partner), sameRounds)),
-        }))}
+        partners={exercise.block ? [] : partnersOf(exercise)}
       />
     );
   }
@@ -210,18 +214,20 @@ export default function PlanScreen() {
                         return (
                           <BlockFrame
                             key={exercise_id}
+                            size={group.length}
+                            partners={partnersOf(group[0].item)}
                             onUnlink={() => setExercises((current) => unlinkBlock(current, block))}
                           >
                             <View style={styles.block}>
                               <SetsField
-                                name="Superset"
+                                name={blockName(group.length)}
                                 label="Rondes"
                                 value={sets}
                                 onChange={(rounds) => share((e) => ({ ...e, ...withSets(e, rounds) }))}
                               />
                               <Text style={styles.caption}>Rust na elke ronde</Text>
                               <RestPicker
-                                name="Superset"
+                                name={blockName(group.length)}
                                 value={rest_seconds}
                                 onChange={(rest) => share((e) => ({ ...e, rest_seconds: rest }))}
                               />

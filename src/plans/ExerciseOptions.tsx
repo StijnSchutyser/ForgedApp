@@ -16,7 +16,7 @@ const RESTS = [0, 30, 60, 90, 120, 180];
 /** The phases of a tempo, in the order of the 4-2-1-0 notation. */
 const PHASES = ['Zakken', 'Onder', 'Heffen', 'Boven'];
 
-/** An exercise this one can make a superset with. */
+/** An exercise this one, or its block, can be done together with. */
 export type Partner = { key: string; name: string; onLink: () => void };
 
 type Props = {
@@ -73,7 +73,7 @@ export default function ExerciseOptions({ name, timed, target, onChange, inBlock
               <Chip key={partner.key} label={partner.name} onPress={partner.onLink} />
             ))}
           </ChipGroup>
-          <Text style={styles.hint}>Je doet ze na elkaar en rust pas na allebei.</Text>
+          <Text style={styles.hint}>Je doet ze na elkaar en rust pas na allebei. Met nog een oefening erbij wordt het een circuit.</Text>
         </Option>
       )}
       <TextField

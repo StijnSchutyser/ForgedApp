@@ -12,6 +12,7 @@ import Scene from '../../components/Scene';
 import SectionHeading from '../../components/SectionHeading';
 import { FieldMessage } from '../../components/TextField';
 import { colors, layout, space, typography } from '../../design-system/theme';
+import { blockName } from '../../plans/blocks';
 import { useProfile } from '../../profile/ProfileProvider';
 import { dateText, durationText, setText, timeText, volumeText } from '../../workouts/format';
 import { setCount, volumeKg } from '../../workouts/stats';
@@ -84,7 +85,12 @@ export default function WorkoutScreen() {
               <SectionHeading>{exercise.name}</SectionHeading>
               {!!(exercise.block || exercise.tempo) && (
                 <Text style={styles.detail}>
-                  {[exercise.block && 'Superset', exercise.tempo && `Tempo ${exercise.tempo}`].filter(Boolean).join(' · ')}
+                  {[
+                    exercise.block && blockName(workout.exercises.filter((e) => e.block === exercise.block).length),
+                    exercise.tempo && `Tempo ${exercise.tempo}`,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </Text>
               )}
               {!!exercise.note && <Text style={styles.note}>{exercise.note}</Text>}
