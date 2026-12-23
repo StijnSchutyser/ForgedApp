@@ -1,6 +1,7 @@
-import { Ellipsis, EllipsisVertical, Plus } from 'lucide-react-native';
-import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Dumbbell, Ellipsis, EllipsisVertical, Plus } from 'lucide-react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { openActionSheet } from '../components/ActionSheet';
 import { Icon } from '../design-system/Icon';
 import { colors, icon, radius, space, surfaces, touch, typography } from '../design-system/theme';
 import { targetText } from '../plans/targets';
@@ -34,13 +35,22 @@ export default function ExerciseCard({ exercise, previous, units, onChange, onRe
   }
 
   function openMenu() {
-    Alert.alert(name, undefined, [
-      ...(sets.length > 1
-        ? [{ text: 'Laatste set verwijderen', onPress: () => onChange({ ...exercise, sets: sets.slice(0, -1) }) }]
-        : []),
-      { text: 'Oefening verwijderen', style: 'destructive' as const, onPress: onRemove },
-      { text: 'Annuleren', style: 'cancel' as const },
-    ]);
+    openActionSheet({
+      icon: Dumbbell,
+      title: name,
+      actions: [
+        ...(sets.length > 1
+          ? [
+              {
+                label: 'Laatste set verwijderen',
+                variant: 'plain' as const,
+                onPress: () => onChange({ ...exercise, sets: sets.slice(0, -1) }),
+              },
+            ]
+          : []),
+        { label: 'Oefening verwijderen', variant: 'destructive', onPress: onRemove },
+      ],
+    });
   }
 
   return (

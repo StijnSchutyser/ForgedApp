@@ -1,11 +1,13 @@
 import Constants from 'expo-constants';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
+import { BellOff, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Platform, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { useAuth } from '../../auth/AuthProvider';
 import { deleteAccount, signOut } from '../../auth/authActions';
+import { openActionSheet } from '../../components/ActionSheet';
 import Avatar from '../../components/Avatar';
 import { Badge, ListRow, ListSection } from '../../components/List';
 import SegmentedControl from '../../components/SegmentedControl';
@@ -71,17 +73,15 @@ export default function SettingsScreen() {
     if (!ok) setError('Bevestiging mislukt; app-vergrendeling staat nog uit.');
   }
 
-  // Deleting can't be undone, so always ask first. Cancel is the default (bold) choice.
+  // Deleting can't be undone, so always ask first. Closing the sheet changes nothing.
   function confirmDeleteAccount() {
-    Alert.alert(
-      'Account verwijderen?',
-      'Je profiel, je profielfoto en al je gegevens worden definitief verwijderd. Dit kan niet ongedaan worden gemaakt.',
-      [
-        { text: 'Annuleren', style: 'cancel' },
-        { text: 'Verwijderen', style: 'destructive', onPress: removeAccount },
-      ],
-      { cancelable: true },
-    );
+    openActionSheet({
+      icon: Trash2,
+      title: 'Account verwijderen?',
+      body: 'Je profiel, je profielfoto en al je gegevens worden definitief verwijderd. Dit kan niet ongedaan worden gemaakt.',
+      actions: [{ label: 'Account verwijderen', variant: 'danger', onPress: removeAccount }],
+      cancel: 'Account houden',
+    });
   }
 
   async function removeAccount() {
@@ -94,14 +94,12 @@ export default function SettingsScreen() {
   async function toggleNotifications(value: boolean) {
     const permission = await notifications.setEnabled(value);
     if (value && permission === 'blocked') {
-      Alert.alert(
-        'Meldingen staan uit',
-        `Zet meldingen voor Forged aan in de ${SYSTEM_SETTINGS}.`,
-        [
-          { text: 'Annuleren', style: 'cancel' },
-          { text: 'Open instellingen', onPress: notifications.openSystemSettings },
-        ],
-      );
+      openActionSheet({
+        icon: BellOff,
+        title: 'Meldingen staan uit',
+        body: `Zet meldingen voor Forged aan in de ${SYSTEM_SETTINGS}.`,
+        actions: [{ label: 'Open instellingen', onPress: notifications.openSystemSettings }],
+      });
     }
   }
 

@@ -31,7 +31,7 @@ De stijl is afgeleid van calendly.com (voorbeeld van Stijn, 2026-12-23), vertaal
 ## Regels
 
 1. **Nooit een waarde intypen.** Kleuren, tekstgroottes, marges en hoeken komen altijd uit `theme.ts`. Er komt later een licht thema met dezelfde namen.
-2. **Native eerst.** Merk (kleuren, gloed, Inter, logo, toon) is gelijk op iOS en Android; vormen en hoeken ook. Gedrag en systeemonderdelen volgen het platform: Apple Human Interface Guidelines op iOS, Material 3 op Android. Gebruik systeemcomponenten waar ze bestaan (native stack, NativeTabs, Switch, pickers, alerts, menu's) en geef ze alleen de merkkleur. Uitzondering: zoeken gebruikt `SearchField`, zodat icoon en tekst bij de rest van de app passen.
+2. **Native eerst.** Merk (kleuren, gloed, Inter, logo, toon) is gelijk op iOS en Android; vormen en hoeken ook. Gedrag en systeemonderdelen volgen het platform: Apple Human Interface Guidelines op iOS, Material 3 op Android. Gebruik systeemcomponenten waar ze bestaan (native stack, NativeTabs, Switch, pickers) en geef ze alleen de merkkleur. Uitzondering: zoeken gebruikt `SearchField`, zodat icoon en tekst bij de rest van de app passen.
 3. **Eén amber knop per scherm** (`colors.brandPrimary`, tekst `colors.onBrand`). Andere knoppen zijn een omlijning (`secondary`) of alleen tekst (`plain`), in `textPrimary`.
 4. **Tekst:** Inter Regular en Medium, nooit vetter. Eén `fontFamily` per gewicht, nooit `fontWeight` op Inter. Cijfers met `fontVariant: ['tabular-nums']`.
 5. **Iconen:** Lucide (`lucide-react-native`), altijd `strokeWidth={2}` met `absoluteStrokeWidth`. Groottes 24 / 20 / 16. Uitzondering: de tabbalk gebruikt systeemiconen (SF Symbols op iOS, Material Symbols op Android), net als andere elementen die het systeem tekent (terugpijl).
@@ -44,6 +44,7 @@ De stijl is afgeleid van calendly.com (voorbeeld van Stijn, 2026-12-23), vertaal
 12. **Hoogstens één gloed per scherm.** Gebruik `Glow` nooit in een lijst of achter invoervelden zonder paneel. Schermen waar iemand traint of invult (een lopende workout, een schema bewerken) blijven effen.
 13. **Tekst op de gloed** staat alleen op de donkere bovenkant, in `textPrimary`. Al de rest staat op een paneel.
 14. **Vlakken** komen uit `surfaces.card` en `surfaces.panel`; bouw ze niet na in een scherm.
+15. **Bevestigen en kiezen** gaat met `openActionSheet` (`src/components/ActionSheet.tsx`), nooit met `Alert.alert`. De knop zegt wat er gebeurt ("Schema verwijderen", niet "OK") en de onderste knop verandert niets ("Bewaren"). `danger`, de volle rode knop, staat alleen hier. Open hem nooit vanuit een scherm dat zelf een sheet is (regel 11).
 
 ## iOS en Android in het kort
 
@@ -57,7 +58,7 @@ Kleuren, vormen, hoeken en tekststijlen zijn op beide platformen gelijk. Alleen 
 | Tekstveld | 48pt hoog, wisknop tijdens het typen | 56dp hoog |
 | Bovenbalk | grote titel die inklapt (native stack) | top app bar 64dp |
 | Tabbalk | Liquid Glass (NativeTabs) | Material-navigatiebalk (NativeTabs) |
-| Sheets en dialogen | systeem | `radius.xl` (28) |
+| Sheets met een eigen scherm (filters) | systeem | systeem |
 | Haptiek | UIFeedbackGenerator | HapticFeedback |
 
 ## Componenten (specificaties in het design system)
