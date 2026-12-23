@@ -17,10 +17,10 @@ import { trainedDaysThisWeek } from '../../../workouts/stats';
 
 const addClient = () => router.push('/scan-client');
 
-/** "2 van 3" days this week; without a goal only the days. */
+/** "2 van 3 dagen" this week, as on Home; without a goal only the days. */
 function weekText({ recent_workouts, weekly_goal }: Client) {
   const days = trainedDaysThisWeek(recent_workouts.map((started_at) => ({ started_at }))).filter(Boolean).length;
-  return weekly_goal ? `${days} van ${weekly_goal}` : String(days);
+  return `${weekly_goal ? `${days} van ${weekly_goal}` : days} ${(weekly_goal ?? days) === 1 ? 'dag' : 'dagen'}`;
 }
 
 const nameOf = (client: Client) => displayName(client, 'Klant zonder naam');
@@ -94,7 +94,7 @@ export default function ClientsScreen() {
       {found.length === 0 ? (
         <Text style={styles.nobody}>Geen klant gevonden. Probeer een andere naam.</Text>
       ) : (
-        <ListSection title="Trainingsdagen deze week">
+        <ListSection>
           {found.map((client) => (
             <ListRow
               key={client.client_id}
