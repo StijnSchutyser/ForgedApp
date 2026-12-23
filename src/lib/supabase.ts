@@ -32,3 +32,15 @@ AppState.addEventListener('change', (state) => {
     supabase.auth.stopAutoRefresh();
   }
 });
+
+/**
+ * True when a table, column or function isn't there: some SQL in supabase/migrations hasn't run yet.
+ * supabase/check.sql shows which.
+ */
+export function isDatabaseBehind(error: unknown) {
+  const code = (error as { code?: string } | null)?.code;
+  return !!code && ['PGRST202', 'PGRST204', 'PGRST205', '42P01', '42703', '42883'].includes(code);
+}
+
+/** Trying again doesn't help then, so say what does. */
+export const DATABASE_BEHIND = 'De database mist nog een update. Voer in Supabase het bestand supabase/check.sql uit om te zien welke.';

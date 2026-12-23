@@ -1,0 +1,34 @@
+-- Shows which files in supabase/migrations still have to run. It only looks, and changes nothing.
+-- Supabase: Dashboard > SQL Editor > New query > paste > Run.
+-- Run every file marked "NOG UITVOEREN", from top to bottom. Running a file again does no harm, as
+-- long as the files below it run again too.
+
+with files (file, done) as (
+  values
+    ('20261222050000_plan_exercise_targets.sql', exists (
+      select 1 from information_schema.columns
+      where table_schema = 'public' and table_name = 'workout_plan_exercises' and column_name = 'sets')),
+    ('20261223000000_weekly_goal.sql', exists (
+      select 1 from information_schema.columns
+      where table_schema = 'public' and table_name = 'profiles' and column_name = 'weekly_goal')),
+    ('20261223010000_plan_exercise_options.sql',
+      to_regprocedure('public.save_workout_plan(uuid, text, text, text[], jsonb)') is not null
+      and (select count(*) = 5 from information_schema.columns
+        where table_schema = 'public' and table_name = 'workout_plan_exercises'
+          and column_name in ('rest_seconds', 'tempo', 'note', 'reps_per_set', 'block'))),
+    ('20261223020000_longer_cardio.sql', exists (
+      select 1 from pg_constraint
+      where conrelid = to_regclass('public.workout_plan_exercises')
+        and conname = 'workout_plan_exercises_seconds_check'
+        and pg_get_constraintdef(oid) like '%86400%')),
+    ('20261223030000_professional_accounts.sql',
+      to_regprocedure('public.my_clients()') is not null),
+    ('20261223040000_trainer_plans.sql',
+      to_regprocedure('public.save_client_plan(uuid, uuid, text, text, text[], jsonb)') is not null
+      and exists (
+        select 1 from information_schema.columns
+        where table_schema = 'public' and table_name = 'workout_plans' and column_name = 'trainer_id'))
+)
+select file as bestand, case when done then 'in orde' else 'NOG UITVOEREN' end as status
+from files
+order by file;

@@ -4,6 +4,9 @@ Open punten voor Forged. Vink af met `[x]` wanneer iets klaar is.
 
 ## Nu
 
+Weet je niet meer welke SQL al uitgevoerd is? Plak `supabase/check.sql` in Supabase → SQL Editor en klik op
+Run. Je ziet dan per bestand of het in orde is.
+
 - [ ] **SQL voor schema's sturen naar klanten uitvoeren.** Plak
       `supabase/migrations/20261223040000_trainer_plans.sql` in Supabase → SQL Editor en klik op Run, na
       de SQL voor Forged voor professionals hieronder. Zonder deze stap kan een trainer geen schema's

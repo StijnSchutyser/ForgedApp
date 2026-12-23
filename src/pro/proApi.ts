@@ -1,15 +1,12 @@
 import type { PostgrestError } from '@supabase/supabase-js';
 
-import { supabase } from '../lib/supabase';
+import { DATABASE_BEHIND, isDatabaseBehind, supabase } from '../lib/supabase';
 import { exerciseRows, toPlanExercise } from '../plans/plansApi';
 import type { PlanInput } from '../plans/types';
 import type { Client, ClientDetails, LinkCode, ProAccount, Trainer } from './types';
 
 /** Postgres: the row already exists. */
 const UNIQUE_VIOLATION = '23505';
-/** The table or function isn't there: the SQL in supabase/migrations hasn't run yet. */
-const NOT_SET_UP = ['PGRST202', 'PGRST205', '42P01'];
-
 /** The errors redeem_link_code() and save_client_plan() raise. */
 const RAISED_ERRORS: Record<string, string> = {
   invalid_code: 'Deze code is verlopen of al gebruikt. Vraag je klant om een nieuwe QR-code.',
@@ -20,7 +17,7 @@ const RAISED_ERRORS: Record<string, string> = {
 };
 
 function readable(error: PostgrestError, fallback: string) {
-  if (NOT_SET_UP.includes(error.code)) return new Error('Forged voor professionals is nog niet ingesteld in Supabase.');
+  if (isDatabaseBehind(error)) return new Error(DATABASE_BEHIND);
   return new Error(RAISED_ERRORS[error.message] ?? fallback);
 }
 
