@@ -75,17 +75,16 @@ export function changeExercise(draft: Draft, index: number, next: DraftExercise,
   return unticked >= 0 && isFrom(unticked) ? { ...changed, rest: null } : changed;
 }
 
-/** Moves the end of the rest; null when that leaves no time. */
+/** Moves the end of the rest; null when that leaves no time. Once it is over, this starts a new one from now. */
 export function moveRest(rest: Rest, endsAt: number, now = Date.now()): Rest | null {
   if (endsAt <= now) return null;
-  return { ...rest, endsAt, total: Math.max(rest.total, endsAt - now) };
+  const left = endsAt - now;
+  return { ...rest, endsAt, total: rest.endsAt > now ? Math.max(rest.total, left) : left };
 }
 
 /** Adds seconds, or takes them off. Once the rest is over, adding starts a short new one from now. */
 export function addToRest(rest: Rest, seconds: number, now = Date.now()): Rest | null {
-  const more = seconds * 1000;
-  if (rest.endsAt > now) return moveRest(rest, rest.endsAt + more, now);
-  return more > 0 ? { ...rest, endsAt: now + more, total: more } : null;
+  return moveRest(rest, Math.max(rest.endsAt, now) + seconds * 1000, now);
 }
 
 /** "1:28" */

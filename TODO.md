@@ -88,6 +88,8 @@ Run. Je ziet dan per bestand of het in orde is.
       Island en het vergrendelscherm, `npx expo run:android` voor de aftellende melding. In Expo Go werkt de
       timer in de app wel, maar daar komt er buiten de app enkel een melding als de rust voorbij is.
       Ook nog te proberen: de knoppen "+30 s" en "Sluiten" als de rust voorbij is, terwijl een andere app open is.
+- [ ] **Groot alarm testen op een echte iPhone** met iOS 26 of hoger: de vraag om toestemming, het geluid, met de
+      iPhone op stil en vergrendeld. De simulator van iOS 27 weigert alarmen en toont dus de gewone melding.
 - [ ] **Bundle ID vastleggen.** Nu staat er voorlopig `com.stijnschutyser.forged` in `app.json` (iOS en
       Android). Na de eerste publicatie in de App Store of Play Store kan dat niet meer veranderen.
 - [ ] **Doelen per oefening** in een schema (aantal sets, reps en gewicht), zodat een workout daarmee

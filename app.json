@@ -10,6 +10,9 @@
       "bundleIdentifier": "com.stijnschutyser.forged",
       "supportsTablet": true,
       "usesAppleSignIn": false,
+      "infoPlist": {
+        "NSAlarmKitUsageDescription": "Forged laat een alarm afgaan als je rust voorbij is."
+      },
       "icon": "./assets/icon/forged-app-icon-ios-1024.png"
     },
     "android": {

@@ -8,7 +8,8 @@ import { ADD, CLOSE } from './buttons';
 import { REST_STEP } from './rest';
 
 // The rest timer outside the app. What is possible depends on how the app was started:
-// - own build, iPhone: a Live Activity on the lock screen and in the Dynamic Island, and a notification at the end;
+// - own build, iPhone: a Live Activity on the lock screen and in the Dynamic Island. At the end the alarm of iOS 26
+//   (modules/rest-timer), or a notification on an older iOS or without permission for alarms;
 // - own build, Android: a notification that counts down (modules/rest-timer), and one at the end;
 // - Expo Go: only the notification at the end, because Expo Go has no native code of our own.
 
@@ -22,7 +23,11 @@ export type OutsideRest = {
   text: string;
   /** Notifications are allowed and switched on. A Live Activity has its own switch in the iPhone settings. */
   alert: boolean;
+  /** The big alarm of iOS 26 is allowed; it comes instead of the notification. */
+  alarm: boolean;
 };
+
+export type AlarmPermission = 'granted' | 'undetermined' | 'denied' | 'unavailable';
 
 type AndroidTimer = {
   show(rest: Record<string, string | number>): void;
@@ -31,6 +36,17 @@ type AndroidTimer = {
   endOf(id: number): number | null;
 };
 
+type IosAlarm = {
+  permission(): AlarmPermission;
+  ask(): Promise<AlarmPermission>;
+  schedule(rest: Record<string, string | number>): Promise<void>;
+  cancel(): Promise<void>;
+  /** The same as on Android, after the buttons of the alarm. */
+  endOf(id: number): number | null;
+  addListener(event: 'onButton', listener: () => void): { remove(): void };
+};
+
+const ios = Platform.OS === 'ios' ? requireOptionalNativeModule<IosAlarm>('ForgedRestAlarm') : null;
 const android = Platform.OS === 'android' ? requireOptionalNativeModule<AndroidTimer>('ForgedRestTimer') : null;
 const liveActivity = loadLiveActivity();
 
@@ -64,10 +80,26 @@ function inOrder(work: () => Promise<unknown> | void) {
 
 /** Shows the rest, or changes the one that is there. */
 export function showRest(rest: OutsideRest) {
-  const { id, endsAt, total, text, alert } = rest;
+  const { id, endsAt, total, text, alert, alarm } = rest;
   if (liveActivity) inOrder(() => liveActivity.show(endsAt, total, text));
   inOrder(async () => {
     await Notifications.cancelScheduledNotificationAsync(NOTIFICATION);
+    if (ios && alarm) {
+      try {
+        return await ios.schedule({
+          id,
+          endsAt,
+          title: doneText(text),
+          addLabel: ADD_LABEL,
+          addSeconds: REST_STEP,
+          color: colors.brandPrimary,
+        });
+      } catch (error) {
+        // For example too many alarms on this phone: the notification takes over.
+        console.warn('Geen alarm voor de rust', error);
+      }
+    }
+    await ios?.cancel();
     if (!alert) return android?.hide();
     if (android) {
       return android.show({
@@ -118,17 +150,30 @@ export function hideRest() {
   if (liveActivity) inOrder(() => liveActivity.hide());
   inOrder(async () => {
     android?.hide();
+    await ios?.cancel();
     await Notifications.cancelScheduledNotificationAsync(NOTIFICATION);
     await Notifications.dismissNotificationAsync(NOTIFICATION);
   });
 }
 
-/** When the rest ends according to the notification with buttons; 0 = skipped, null = nothing known. */
+/** When the rest ends according to the Android notification or the iPhone alarm; 0 = closed, null = nothing known. */
 export function changedOutside(id: number): number | null {
-  return android?.endOf(id) ?? null;
+  return (android ?? ios)?.endOf(id) ?? null;
 }
 
-/** Hears the buttons on the notification and the Live Activity. Those of our own Android notification: changedOutside. */
+/** A button on the iPhone alarm was tapped; changedOutside tells what it did. */
+export function onAlarmButton(listener: () => void) {
+  const subscription = ios?.addListener('onButton', listener);
+  return () => subscription?.remove();
+}
+
+/** Whether the big alarm may be used. "unavailable" on Android, before iOS 26 and in Expo Go. */
+export const alarmPermission = (): AlarmPermission => ios?.permission() ?? 'unavailable';
+
+/** Shows the question of iOS to allow alarms. */
+export const askAlarmPermission = async (): Promise<AlarmPermission> => (await ios?.ask()) ?? 'unavailable';
+
+/** Hears the buttons on the notification and the Live Activity. Those of our own Android notification and the alarm: changedOutside. */
 export function onOutsideButton(listener: (button: typeof ADD | typeof CLOSE) => void) {
   const hear = (button: string) => {
     if (button === ADD || button === CLOSE) listener(button);
