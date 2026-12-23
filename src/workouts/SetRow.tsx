@@ -35,8 +35,7 @@ type Props = {
   number: number;
   set: DraftSet;
   previous: LoggedSet | undefined;
-  /** What the plan asks for. */
-  target?: ExerciseTarget;
+  target: ExerciseTarget;
   logType: LogType;
   units: UnitSystem;
   onChange: (set: DraftSet) => void;
@@ -48,12 +47,12 @@ type Props = {
  */
 export default function SetRow({ number, set, previous, target, logType, units, onChange }: Props) {
   const amountField = useRef<TextInputInstance>(null);
-  const hint = suggestion(previous, units, target);
+  const hint = suggestion(previous, units, target, number - 1);
   const previousText = previous ? setText(previous, units) : '–';
 
   function toggle() {
     if (set.done) return onChange({ ...set, done: false });
-    const completed = completeSet(set, previous, units, target);
+    const completed = completeSet(set, previous, units, target, number - 1);
     if (!completed) return amountField.current?.focus();
     if (ios) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     else Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Confirm);
@@ -86,7 +85,7 @@ export default function SetRow({ number, set, previous, target, logType, units, 
         style={styles.amount}
         label={`Set ${number}, ${amountLabel(logType).toLowerCase()}`}
         value={set.amount}
-        placeholder={hint.amount || amountText(target)}
+        placeholder={hint.amount || amountText(target, number - 1)}
         onChangeText={(amount) => onChange(editSet(set, { amount }, units))}
       />
       <Pressable

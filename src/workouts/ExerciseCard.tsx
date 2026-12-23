@@ -1,12 +1,15 @@
-import { Dumbbell, Ellipsis, EllipsisVertical, Plus } from 'lucide-react-native';
+import { Dumbbell, Ellipsis, EllipsisVertical, Plus, SlidersHorizontal } from 'lucide-react-native';
+import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { openActionSheet } from '../components/ActionSheet';
 import { Icon } from '../design-system/Icon';
-import { colors, icon, radius, space, surfaces, touch, typography } from '../design-system/theme';
-import { targetText } from '../plans/targets';
+import { colors, icon, radius, space, touch, typography } from '../design-system/theme';
+import ExerciseOptions, { type Partner } from '../plans/ExerciseOptions';
+import RepsFields from '../plans/RepsFields';
+import { optionsText, targetText, withSets } from '../plans/targets';
 import type { UnitSystem } from '../profile/types';
-import { EMPTY_SET } from './draft';
+import { EMPTY_SET, fullTarget } from './draft';
 import SetRow, { SetHeader } from './SetRow';
 import type { DraftExercise, LoggedSet } from './types';
 
@@ -19,12 +22,21 @@ type Props = {
   units: UnitSystem;
   onChange: (exercise: DraftExercise) => void;
   onRemove: () => void;
+  /** The exercises it can make a superset with. */
+  partners: Partner[];
 };
 
-/** One exercise in the workout: its sets, a counter and a button to add a set. */
-export default function ExerciseCard({ exercise, previous, units, onChange, onRemove }: Props) {
-  const { name, logType, sets, target } = exercise;
+/** One exercise in the workout: its sets, a counter, and buttons to add a set and for the options. Goes in a card. */
+export default function ExerciseCard({ exercise, previous, units, onChange, onRemove, partners }: Props) {
+  const [open, setOpen] = useState(false);
+  const { name, logType, sets } = exercise;
+  // A pyramid has a number of reps for every set, also for ones added during the workout.
+  const asked = fullTarget(exercise.target);
+  const target = asked.reps_per_set ? withSets(asked, sets.length) : asked;
+  const timed = logType === 'time';
+  const inBlock = !!exercise.block;
   const goal = targetText(target);
+  const summary = optionsText(target, inBlock);
   const done = sets.filter((s) => s.done).length;
   const complete = done === sets.length;
 
@@ -54,13 +66,15 @@ export default function ExerciseCard({ exercise, previous, units, onChange, onRe
   }
 
   return (
-    <View style={styles.card}>
+    <View>
       <View style={styles.head}>
         <View style={styles.titles}>
           <Text style={styles.title} accessibilityRole="header">
             {name}
           </Text>
           {!!goal && <Text style={styles.goal}>Doel: {goal}</Text>}
+          {!!summary && <Text style={styles.summary}>{summary}</Text>}
+          {!!target.note && !open && <Text style={styles.note}>{target.note}</Text>}
         </View>
         <View
           style={[styles.counter, complete && styles.counterComplete]}
@@ -99,7 +113,28 @@ export default function ExerciseCard({ exercise, previous, units, onChange, onRe
         ))}
       </View>
 
-      <View style={ios && styles.footLine}>
+      {open && (
+        <View style={styles.options}>
+          <ExerciseOptions
+            name={name}
+            timed={timed}
+            target={target}
+            onChange={(next) => onChange({ ...exercise, target: next })}
+            inBlock={inBlock}
+            partners={partners}
+            reps={
+              <RepsFields
+                name={name}
+                timed={timed}
+                target={target}
+                onChange={(next) => onChange({ ...exercise, target: next })}
+              />
+            }
+          />
+        </View>
+      )}
+
+      <View style={[styles.foot, ios && styles.footLine]}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`Set toevoegen aan ${name}`}
@@ -110,17 +145,29 @@ export default function ExerciseCard({ exercise, previous, units, onChange, onRe
           <Icon icon={Plus} size={icon.sizeInline} color={colors.textPrimary} />
           <Text style={styles.addText}>Set toevoegen</Text>
         </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Rust, tempo en meer voor ${name}`}
+          accessibilityState={{ expanded: open }}
+          onPress={() => setOpen(!open)}
+          android_ripple={{ color: colors.disabledFill }}
+          style={({ pressed }) => [styles.add, ios && pressed && styles.pressed]}
+        >
+          <Icon icon={SlidersHorizontal} size={icon.sizeInline} color={colors.textPrimary} />
+          <Text style={styles.addText}>{open ? 'Sluiten' : 'Opties'}</Text>
+        </Pressable>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.card, overflow: 'hidden' },
   head: { flexDirection: 'row', alignItems: 'center', gap: space[3], padding: space[4], paddingBottom: space[3] },
   title: { ...typography.headline, color: colors.textPrimary },
   titles: { flex: 1, gap: space[1] },
   goal: { ...typography.label, fontVariant: ['tabular-nums'], color: colors.textSecondary },
+  summary: { ...typography.caption, fontVariant: ['tabular-nums'], color: colors.textMuted },
+  note: { ...typography.body, color: colors.textSecondary },
   counter: {
     paddingHorizontal: space[2],
     paddingVertical: space[1],
@@ -132,14 +179,17 @@ const styles = StyleSheet.create({
   counterTextComplete: { color: colors.onStatus },
   sets: { paddingHorizontal: space[2], paddingBottom: space[2] },
   divider: { height: StyleSheet.hairlineWidth, marginLeft: space[2], backgroundColor: colors.borderDivider },
+  options: { paddingHorizontal: space[4], paddingBottom: space[4] },
+  foot: { flexDirection: 'row' },
   footLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.borderDivider },
   add: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: ios ? 'center' : 'flex-start',
+    justifyContent: 'center',
     gap: space[2],
     minHeight: ios ? touch.ios : touch.android,
-    paddingHorizontal: space[4],
+    paddingHorizontal: space[2],
   },
   pressed: { backgroundColor: colors.surfaceRaised },
   addText: { ...typography.headline, color: colors.textPrimary },

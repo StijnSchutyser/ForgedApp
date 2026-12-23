@@ -10,6 +10,8 @@ const ios = Platform.OS === 'ios';
 
 type Props = {
   label: string;
+  /** For screen readers, when the label alone doesn't say enough. */
+  accessibilityLabel?: string;
   /** Shown before the label while the chip isn't selected. */
   icon?: LucideIcon;
   /** Leave out for a chip that is an action, e.g. "Eigen tag". */
@@ -18,12 +20,12 @@ type Props = {
 };
 
 /** A small choice that can be switched on and off. Selected: amber edge plus a check, never colour alone. */
-export default function Chip({ label, icon: glyph, selected, onPress }: Props) {
+export default function Chip({ label, accessibilityLabel = label, icon: glyph, selected, onPress }: Props) {
   const shown = selected ? Check : glyph;
   return (
     <Pressable
       accessibilityRole={selected === undefined ? 'button' : 'checkbox'}
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={selected === undefined ? undefined : { checked: selected }}
       onPress={() => {
         if (ios) Haptics.selectionAsync();

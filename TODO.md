@@ -4,6 +4,9 @@ Open punten voor Forged. Vink af met `[x]` wanneer iets klaar is.
 
 ## Nu
 
+- [ ] **SQL voor de opties per oefening uitvoeren.** Plak
+      `supabase/migrations/20261223010000_plan_exercise_options.sql` in Supabase → SQL Editor en klik
+      op Run. Zonder deze stap kunnen schema's niet opgeslagen worden.
 - [ ] **SQL voor het weekdoel uitvoeren.** Plak `supabase/migrations/20261223000000_weekly_goal.sql` in
       Supabase → SQL Editor en klik op Run. Zonder deze kolom kan de onboarding niet opslaan.
 - [x] **SQL voor sets en reps uitvoeren.** Plak `supabase/migrations/20261222050000_plan_exercise_targets.sql`

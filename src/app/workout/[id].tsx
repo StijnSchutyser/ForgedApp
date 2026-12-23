@@ -82,6 +82,12 @@ export default function WorkoutScreen() {
           {workout.exercises.map((exercise, i) => (
             <View key={i} style={styles.section}>
               <SectionHeading>{exercise.name}</SectionHeading>
+              {!!(exercise.block || exercise.tempo) && (
+                <Text style={styles.detail}>
+                  {[exercise.block && 'Superset', exercise.tempo && `Tempo ${exercise.tempo}`].filter(Boolean).join(' · ')}
+                </Text>
+              )}
+              {!!exercise.note && <Text style={styles.note}>{exercise.note}</Text>}
               <ListSection>
                 {exercise.sets.map((set, j) => (
                   <ListRow key={j} label={`Set ${j + 1}`} value={setText(set, units)} />
@@ -125,5 +131,7 @@ const styles = StyleSheet.create({
   statWide: { flex: 1.5 },
   statLabel: { ...typography.eyebrow, color: colors.textMuted },
   statValue: { ...typography.title, fontVariant: ['tabular-nums'], color: colors.textPrimary },
+  detail: { ...typography.label, color: colors.textMuted },
+  note: { ...typography.body, color: colors.textSecondary },
   missing: { ...typography.body, color: colors.textSecondary, textAlign: 'center', padding: space[8] },
 });
