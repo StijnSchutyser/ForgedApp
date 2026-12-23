@@ -9,6 +9,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../auth/AuthProvider';
 import { signOut } from '../auth/authActions';
 import { ExercisePickerProvider } from '../exercises/ExercisePickerProvider';
+import ActionSheetHost from '../components/ActionSheet';
 import PrimaryButton from '../components/PrimaryButton';
 import ExperienceUpgradePrompt from '../experience/ExperienceUpgradePrompt';
 import { isSupabaseConfigured } from '../lib/supabase';
@@ -119,6 +120,8 @@ function RootNavigator() {
           <ActivityIndicator color={colors.textPrimary} />
         </View>
       )}
+      {/* Gone while the app is locked: a sheet would lie on top of the lock screen. */}
+      {!locked && <ActionSheetHost />}
       {locked && <LockScreen />}
     </>
   );
