@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
-import { Alert } from 'react-native';
+import { Dumbbell } from 'lucide-react-native';
 
+import { openActionSheet } from '../components/ActionSheet';
 import { findExercise } from '../exercises/library';
 import { exercisesInPart, PLAN_PARTS, type Plan } from '../plans/types';
 import { useProfile } from '../profile/ProfileProvider';
@@ -32,10 +33,14 @@ export function useStartWorkout() {
 
   return (plan?: Plan) => {
     if (!draft) return start(plan);
-    Alert.alert('Je hebt nog een workout lopen', `"${draft.name}" is nog niet afgerond.`, [
-      { text: 'Verder gaan', onPress: () => router.push('/workout/active') },
-      { text: 'Weggooien en nieuwe starten', style: 'destructive', onPress: () => start(plan) },
-      { text: 'Annuleren', style: 'cancel' },
-    ]);
+    openActionSheet({
+      icon: Dumbbell,
+      title: 'Je hebt nog een workout lopen',
+      body: `"${draft.name}" is nog niet afgerond.`,
+      actions: [
+        { label: 'Verder gaan', onPress: () => router.push('/workout/active') },
+        { label: 'Weggooien en nieuwe starten', variant: 'destructive', onPress: () => start(plan) },
+      ],
+    });
   };
 }

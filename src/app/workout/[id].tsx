@@ -1,8 +1,10 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { openActionSheet } from '../../components/ActionSheet';
 import FloatingPanel from '../../components/FloatingPanel';
 import { ListRow, ListSection } from '../../components/List';
 import PrimaryButton from '../../components/PrimaryButton';
@@ -28,26 +30,31 @@ export default function WorkoutScreen() {
   const units = profile?.unit_system ?? 'metric';
 
   function confirmDelete(workoutId: string) {
-    Alert.alert('Workout verwijderen?', 'De sets tellen dan ook niet meer mee voor je records en je streak.', [
-      { text: 'Annuleren', style: 'cancel' },
-      {
-        text: 'Verwijderen',
-        style: 'destructive',
-        onPress: async () => {
-          setDeleting(true);
-          setError(null);
-          try {
-            await deleteWorkout(workoutId);
-          } catch {
-            setError('Je workout kon niet verwijderd worden. Probeer het opnieuw.');
-            setDeleting(false);
-            return;
-          }
-          router.back();
-          remove(workoutId);
+    openActionSheet({
+      icon: Trash2,
+      title: 'Workout verwijderen?',
+      body: 'De sets tellen dan ook niet meer mee voor je records en je streak.',
+      actions: [
+        {
+          label: 'Workout verwijderen',
+          variant: 'danger',
+          onPress: async () => {
+            setDeleting(true);
+            setError(null);
+            try {
+              await deleteWorkout(workoutId);
+            } catch {
+              setError('Je workout kon niet verwijderd worden. Probeer het opnieuw.');
+              setDeleting(false);
+              return;
+            }
+            router.back();
+            remove(workoutId);
+          },
         },
-      },
-    ]);
+      ],
+      cancel: 'Bewaren',
+    });
   }
 
   const volume = workout ? volumeKg(workout) : 0;

@@ -1,9 +1,10 @@
 import { router, Stack } from 'expo-router';
-import { Dumbbell } from 'lucide-react-native';
+import { CircleCheck, Dumbbell, Flag, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { openActionSheet } from '../../components/ActionSheet';
 import Linked from '../../components/Linked';
 import PrimaryButton from '../../components/PrimaryButton';
 import Scene from '../../components/Scene';
@@ -65,18 +66,22 @@ export default function ActiveWorkoutScreen() {
   function finish(current: Draft) {
     const { done, open } = countSets(current);
     if (done === 0) {
-      Alert.alert('Nog geen sets klaar', 'Vink minstens één set af om je workout te bewaren.');
+      openActionSheet({
+        icon: CircleCheck,
+        title: 'Nog geen sets klaar',
+        body: 'Vink minstens één set af om je workout te bewaren.',
+        cancel: 'Verder trainen',
+      });
       return;
     }
     if (open === 0) return save(current);
-    Alert.alert(
-      'Workout afronden?',
-      `${setsText(open)} ${open === 1 ? 'is' : 'zijn'} ingevuld maar niet afgevinkt. Die ${open === 1 ? 'wordt' : 'worden'} niet bewaard.`,
-      [
-        { text: 'Verder trainen', style: 'cancel' },
-        { text: 'Afronden', onPress: () => save(current) },
-      ],
-    );
+    openActionSheet({
+      icon: Flag,
+      title: 'Workout afronden?',
+      body: `${setsText(open)} ${open === 1 ? 'is' : 'zijn'} ingevuld maar niet afgevinkt. Die ${open === 1 ? 'wordt' : 'worden'} niet bewaard.`,
+      actions: [{ label: 'Workout afronden', onPress: () => save(current) }],
+      cancel: 'Verder trainen',
+    });
   }
 
   async function save(current: Draft) {
@@ -94,17 +99,22 @@ export default function ActiveWorkoutScreen() {
   }
 
   function confirmDiscard() {
-    Alert.alert('Workout weggooien?', 'De sets van deze workout worden niet bewaard.', [
-      { text: 'Verder trainen', style: 'cancel' },
-      {
-        text: 'Weggooien',
-        style: 'destructive',
-        onPress: () => {
-          router.back();
-          setDraft(null);
+    openActionSheet({
+      icon: Trash2,
+      title: 'Workout weggooien?',
+      body: 'De sets van deze workout worden niet bewaard.',
+      actions: [
+        {
+          label: 'Workout weggooien',
+          variant: 'danger',
+          onPress: () => {
+            router.back();
+            setDraft(null);
+          },
         },
-      },
-    ]);
+      ],
+      cancel: 'Verder trainen',
+    });
   }
 
   function exerciseCard(current: Draft, exercise: DraftExercise, index: number) {

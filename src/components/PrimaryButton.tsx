@@ -5,7 +5,7 @@ import { colors, radius, space, touch, typography } from '../design-system/theme
 /** Large button height from the Button spec: 50pt on iOS, 56dp on Android (Material 3 large). */
 export const LARGE_HEIGHT = Platform.OS === 'ios' ? 50 : 56;
 
-type Variant = 'primary' | 'secondary' | 'plain' | 'destructive';
+export type ButtonVariant = 'primary' | 'secondary' | 'plain' | 'destructive' | 'danger';
 
 type Props = {
   label: string;
@@ -15,18 +15,20 @@ type Props = {
   /**
    * primary: the one amber action of a screen (max one per screen).
    * secondary: a second action. plain: a light text action. destructive: delete or stop.
+   * danger: the filled delete button that confirms it, only in an ActionSheet.
    */
-  variant?: Variant;
+  variant?: ButtonVariant;
 };
 
 const ios = Platform.OS === 'ios';
 
 /** Text colour per variant (Button guidelines in DESIGN.md). */
-const textColor: Record<Variant, string> = {
+const textColor: Record<ButtonVariant, string> = {
   primary: colors.onBrand,
   secondary: colors.textPrimary,
   plain: colors.textPrimary,
   destructive: colors.danger,
+  danger: colors.onStatus,
 };
 
 /**
@@ -91,6 +93,7 @@ const styles = StyleSheet.create({
   secondary: { borderWidth: 1, borderColor: colors.borderControl },
   plain: {},
   destructive: {},
+  danger: { backgroundColor: colors.danger },
   disabled: { backgroundColor: colors.disabledFill, borderColor: colors.disabledFill },
 });
 
@@ -100,4 +103,5 @@ const pressedStyle = StyleSheet.create({
   secondary: { backgroundColor: colors.surfaceRaised },
   plain: ios ? { opacity: 0.5 } : { backgroundColor: colors.surfaceRaised },
   destructive: ios ? { opacity: 0.5 } : { backgroundColor: colors.surfaceRaised },
+  danger: ios ? { opacity: 0.8 } : {},
 });

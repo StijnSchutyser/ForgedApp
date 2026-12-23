@@ -1,9 +1,10 @@
 import { router, Stack, useLocalSearchParams, usePreventRemove } from 'expo-router';
-import { Plus } from 'lucide-react-native';
+import { PencilOff, Plus, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { openActionSheet } from '../../components/ActionSheet';
 import IconTile from '../../components/IconTile';
 import Linked from '../../components/Linked';
 import { ListRow, ListSection } from '../../components/List';
@@ -66,17 +67,22 @@ export default function PlanScreen() {
 
   // Catches the back button, swiping back and Android's back gesture.
   const allowLeaving = usePreventRemove(changed && !done, ({ repeat }) => {
-    Alert.alert('Wijzigingen weggooien?', 'Je schema is nog niet opgeslagen.', [
-      { text: 'Verder bewerken', style: 'cancel' },
-      {
-        text: 'Weggooien',
-        style: 'destructive',
-        onPress: () => {
-          setDone(true);
-          repeat();
+    openActionSheet({
+      icon: PencilOff,
+      title: 'Wijzigingen weggooien?',
+      body: 'Je schema is nog niet opgeslagen.',
+      actions: [
+        {
+          label: 'Wijzigingen weggooien',
+          variant: 'danger',
+          onPress: () => {
+            setDone(true);
+            repeat();
+          },
         },
-      },
-    ]);
+      ],
+      cancel: 'Verder bewerken',
+    });
   });
 
   async function run(kind: 'save' | 'delete', action: () => Promise<void>, failure: string) {
@@ -101,15 +107,20 @@ export default function PlanScreen() {
   }
 
   function confirmDelete(planId: string) {
-    Alert.alert('Schema verwijderen?', `"${plan?.name}" wordt definitief verwijderd.`, [
-      { text: 'Annuleren', style: 'cancel' },
-      {
-        text: 'Verwijderen',
-        style: 'destructive',
-        onPress: () =>
-          run('delete', () => deletePlan(planId), 'Je schema kon niet verwijderd worden. Probeer het opnieuw.'),
-      },
-    ]);
+    openActionSheet({
+      icon: Trash2,
+      title: 'Schema verwijderen?',
+      body: `"${plan?.name}" wordt definitief verwijderd.`,
+      actions: [
+        {
+          label: 'Schema verwijderen',
+          variant: 'danger',
+          onPress: () =>
+            run('delete', () => deletePlan(planId), 'Je schema kon niet verwijderd worden. Probeer het opnieuw.'),
+        },
+      ],
+      cancel: 'Bewaren',
+    });
   }
 
   function exerciseRow(exercise: PlanExercise) {
