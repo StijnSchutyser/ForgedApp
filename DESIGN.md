@@ -75,12 +75,11 @@ Tabs (via `NativeTabs`, `tintColor={colors.brandPrimary}`):
 | Voortgang | `chart.line.uptrend.xyaxis` | `show_chart` |
 | Profiel | `person` / `person.fill` | `person` |
 
-De professionele kant (`src/app/pro/`) heeft een eigen tabbalk. Wisselen gaat met `AccountSwitch`, bovenaan Profiel en Account:
+Beide kanten van de app gebruiken dezelfde tabbalk (`src/app/(tabs)/_layout.tsx`). Aan de professionele kant staan er twee tabs: Klanten en Profiel. Wisselen gaat met `AccountSwitch`, bovenaan Profiel. Wie wisselt, blijft op Profiel; enkel de gegevens en de andere tabs veranderen.
 
 | Tab | iOS `sf` (normaal / gekozen) | Android `md` |
 | --- | --- | --- |
 | Klanten | `person.2` / `person.2.fill` | `group` |
-| Account | `briefcase` / `briefcase.fill` | `work` |
 
 QR-codes komen uit `src/pro/QrCode.tsx`: carbon op chalk, afgeronde blokjes, het logo in het midden. Draai de kleuren niet om en maak de blokjes niet losser of het logo groter, want dan lezen sommige scanners de code niet meer.
 

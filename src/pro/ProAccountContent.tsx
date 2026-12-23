@@ -11,6 +11,7 @@ import { FieldMessage } from '../components/TextField';
 import { colors, layout, typography } from '../design-system/theme';
 import { displayName } from '../profile/format';
 import { useProfile } from '../profile/ProfileProvider';
+import { useProfilePhoto } from '../profile/useProfilePhoto';
 import AccountSwitch from './AccountSwitch';
 import { deleteProAccount } from './proApi';
 import { usePro } from './ProProvider';
@@ -21,6 +22,7 @@ export default function ProAccountContent({ onStopped }: { onStopped?: () => voi
   const { session } = useAuth();
   const { profile } = useProfile();
   const { account, refresh } = usePro();
+  const photo = useProfilePhoto();
   const [stopping, setStopping] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -65,9 +67,12 @@ export default function ProAccountContent({ onStopped }: { onStopped?: () => voi
         name={account.business_name ?? name}
         detail={account.business_name ? name : undefined}
         avatarUrl={profile?.avatar_url}
+        onPhotoPress={photo.change}
+        photoBusy={photo.busy}
       >
         <AccountSwitch />
       </ProfileHeader>
+      {photo.error && <FieldMessage text={photo.error} />}
 
       <ListSection title="Zichtbaar voor je klanten" footer="Zonder praktijknaam zien je klanten je eigen naam.">
         <ListRow

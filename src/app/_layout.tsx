@@ -34,12 +34,12 @@ import { WorkoutsProvider } from '../workouts/WorkoutsProvider';
 SplashScreen.preventAutoHideAsync();
 
 /** The first screen of each part of the app. */
-type Part = 'login' | 'onboarding' | 'pro' | '(tabs)';
+type Part = 'login' | 'onboarding' | '(tabs)';
 
 /**
  * Decides which part of the app is reachable:
- * logged out -> login, logged in without profile -> onboarding, otherwise -> the tabs of the side
- * that is open: the user's own workouts, or (with a professional account) their clients.
+ * logged out -> login, logged in without profile -> onboarding, otherwise -> the tabs. Those follow
+ * the side that is open: the user's own workouts, or (with a professional account) their clients.
  * Expo Router moves to the right screen by itself when these conditions change.
  */
 function RootNavigator() {
@@ -54,7 +54,7 @@ function RootNavigator() {
 
   // Without a profile it isn't known yet whether the user still has to do the onboarding.
   const known = !busy && !(signedIn && !profile && error);
-  const part: Part = !signedIn ? 'login' : !onboarded ? 'onboarding' : mode === 'pro' ? 'pro' : '(tabs)';
+  const part: Part = !signedIn ? 'login' : !onboarded ? 'onboarding' : '(tabs)';
 
   // The part that is open only changes once the new one is known, so a screen the user doesn't need
   // (like the onboarding, while the profile loads) never opens. null = nothing is known yet, at app start.
@@ -78,8 +78,11 @@ function RootNavigator() {
           <Stack.Protected guard={openPart === 'onboarding'} redirectTo={home}>
             <Stack.Screen name="onboarding" />
           </Stack.Protected>
-          <Stack.Protected guard={openPart === 'pro'} redirectTo={home}>
-            <Stack.Screen name="pro" />
+          <Stack.Protected guard={openPart === '(tabs)'} redirectTo={home}>
+            {/* One tab bar for both sides, so switching between them doesn't change the screen. */}
+            <Stack.Screen name="(tabs)" />
+          </Stack.Protected>
+          <Stack.Protected guard={openPart === '(tabs)' && mode === 'pro'} redirectTo={home}>
             <Stack.Screen name="scan-client" options={{ headerShown: true, title: 'Klant toevoegen' }} />
             <Stack.Screen name="client/[id]/index" options={{ headerShown: true, title: '' }} />
             <Stack.Screen name="client/[id]/send" options={{ headerShown: true, title: 'Schema sturen' }} />
@@ -88,8 +91,7 @@ function RootNavigator() {
             <Stack.Screen name="client/[id]/plan/[planId]" options={{ headerShown: true, title: '' }} />
             <Stack.Screen name="client/[id]/workout/[workoutId]" options={{ headerShown: true, title: '' }} />
           </Stack.Protected>
-          <Stack.Protected guard={openPart === '(tabs)'} redirectTo={home}>
-            <Stack.Screen name="(tabs)" />
+          <Stack.Protected guard={openPart === '(tabs)' && mode === 'personal'} redirectTo={home}>
             <Stack.Screen name="link-trainer" options={{ headerShown: true, title: 'Je trainer' }} />
             <Stack.Screen name="pro-account" options={{ headerShown: true, title: 'Professioneel account' }} />
             <Stack.Screen name="notifications" options={{ headerShown: true, title: 'Meldingen' }} />
@@ -110,7 +112,7 @@ function RootNavigator() {
             <Stack.Screen name="profile-name" options={{ headerShown: true, title: 'Naam' }} />
             <Stack.Screen name="profile-edit/[field]" options={{ presentation: 'modal' }} />
           </Stack.Protected>
-          <Stack.Protected guard={openPart === 'pro' || openPart === '(tabs)'} redirectTo={home}>
+          <Stack.Protected guard={openPart === '(tabs)'} redirectTo={home}>
             <Stack.Screen name="settings" />
             {/* The exercise picker, for the user's own plans and those for a client. */}
             <Stack.Screen name="exercises" options={{ headerShown: true, title: '' }} />
