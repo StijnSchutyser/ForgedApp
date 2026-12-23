@@ -17,6 +17,8 @@ import NotificationTapHandler from '../notifications/NotificationTapHandler';
 import WeeklyGoalReminder from '../notifications/WeeklyGoalReminder';
 import { NotificationsProvider } from '../notifications/NotificationsProvider';
 import { PlansProvider } from '../plans/PlansProvider';
+import { ClientsProvider } from '../pro/ClientsProvider';
+import { ProProvider, usePro } from '../pro/ProProvider';
 import { ProfileProvider, useProfile } from '../profile/ProfileProvider';
 import SetupNeededScreen from '../screens/SetupNeededScreen';
 import { AppLockProvider, useAppLock } from '../security/AppLockProvider';
@@ -32,34 +34,48 @@ SplashScreen.preventAutoHideAsync();
 
 /**
  * Decides which part of the app is reachable:
- * logged out -> login, logged in without profile -> onboarding, otherwise -> tabs.
+ * logged out -> login, logged in without profile -> onboarding, otherwise -> the tabs of the side
+ * that is open: the user's own workouts, or (with a professional account) their clients.
  * Expo Router moves to the right screen by itself when these conditions change.
  */
 function RootNavigator() {
   const { session, loading: authLoading } = useAuth();
   const { profile, loading: profileLoading, error, refresh } = useProfile();
+  const { mode, loading: proLoading } = usePro();
   const { locked } = useAppLock();
 
   const signedIn = !!session;
   const onboarded = !!profile?.onboarding_completed_at;
-  const busy = authLoading || (signedIn && profileLoading && !profile);
+  const busy = authLoading || (signedIn && ((profileLoading && !profile) || proLoading));
+
+  // Where to go when the open screen is no longer allowed. Without it, the router picks the
+  // available screen with the shortest name.
+  const home = !signedIn ? 'login' : !onboarded ? 'onboarding' : mode === 'pro' ? 'pro' : '(tabs)';
 
   return (
     <>
       <Stack screenOptions={{ ...stackScreenOptions, headerShown: false }}>
-        <Stack.Protected guard={!signedIn}>
+        <Stack.Protected guard={!signedIn} redirectTo={home}>
           <Stack.Screen name="login" />
           <Stack.Screen
             name="forgot-password"
             options={{ headerShown: true, title: '' }}
           />
         </Stack.Protected>
-        <Stack.Protected guard={signedIn && !onboarded}>
+        <Stack.Protected guard={signedIn && !onboarded} redirectTo={home}>
           <Stack.Screen name="onboarding" />
         </Stack.Protected>
-        <Stack.Protected guard={signedIn && onboarded}>
+        <Stack.Protected guard={signedIn && onboarded && mode === 'pro'} redirectTo={home}>
+          <Stack.Screen name="pro" />
+          <Stack.Screen name="scan-client" options={{ headerShown: true, title: 'Klant toevoegen' }} />
+          <Stack.Screen name="client/[id]/index" options={{ headerShown: true, title: '' }} />
+          <Stack.Screen name="client/[id]/plan/[planId]" options={{ headerShown: true, title: '' }} />
+          <Stack.Screen name="client/[id]/workout/[workoutId]" options={{ headerShown: true, title: '' }} />
+        </Stack.Protected>
+        <Stack.Protected guard={signedIn && onboarded && mode === 'personal'} redirectTo={home}>
           <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="settings" />
+          <Stack.Screen name="link-trainer" options={{ headerShown: true, title: 'Je trainer' }} />
+          <Stack.Screen name="pro-account" options={{ headerShown: true, title: 'Professioneel account' }} />
           <Stack.Screen name="notifications" options={{ headerShown: true, title: 'Meldingen' }} />
           {/* The user has to choose, so the sheet can't be swiped away. */}
           <Stack.Screen
@@ -87,14 +103,24 @@ function RootNavigator() {
           <Stack.Screen name="workout/[id]" options={{ headerShown: true, title: '' }} />
           <Stack.Screen name="profile-edit/[field]" options={{ presentation: 'modal' }} />
         </Stack.Protected>
-        {/*
-          Opened from email links; reachable signed in or out (the link signs you in).
-          Keep these last: when the router falls back to "the first available screen",
-          it must land on login, onboarding or the tabs, not on one of these.
-        */}
+        <Stack.Protected guard={signedIn && onboarded} redirectTo={home}>
+          <Stack.Screen name="settings" />
+          <Stack.Screen name="business-name" options={{ headerShown: true, title: 'Praktijknaam' }} />
+        </Stack.Protected>
+        {/* Opened from email links; reachable signed in or out (the link signs you in). */}
         <Stack.Screen name="reset-password" />
         <Stack.Screen name="auth/confirm" />
         <Stack.Screen name="auth/callback" />
+        {/* Opened from the login screen and from Profiel. Reachable signed in or out. */}
+        <Stack.Screen
+          name="pro-info"
+          options={{
+            presentation: 'formSheet',
+            sheetAllowedDetents: 'fitToContents',
+            sheetGrabberVisible: true,
+            contentStyle: { backgroundColor: colors.surfaceCard },
+          }}
+        />
       </Stack>
 
       {/* Opens the right screen when a lock screen notification is tapped. */}
@@ -145,15 +171,19 @@ export default function RootLayout() {
             <ProfileProvider>
               <AppLockProvider>
                 <NotificationsProvider>
-                  <PlansProvider>
-                    <WorkoutsProvider>
-                      <DraftProvider>
-                        <ExercisePickerProvider>
-                          <RootNavigator />
-                        </ExercisePickerProvider>
-                      </DraftProvider>
-                    </WorkoutsProvider>
-                  </PlansProvider>
+                  <ProProvider>
+                    <ClientsProvider>
+                      <PlansProvider>
+                        <WorkoutsProvider>
+                          <DraftProvider>
+                            <ExercisePickerProvider>
+                              <RootNavigator />
+                            </ExercisePickerProvider>
+                          </DraftProvider>
+                        </WorkoutsProvider>
+                      </PlansProvider>
+                    </ClientsProvider>
+                  </ProProvider>
                 </NotificationsProvider>
               </AppLockProvider>
             </ProfileProvider>

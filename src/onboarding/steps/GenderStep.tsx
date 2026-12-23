@@ -21,7 +21,7 @@ export default function GenderStep({ value, onChange, canDecline = true }: Props
     <View style={styles.container}>
       <StepHeader
         title="Welke past bij je?"
-        subtitle="Optioneel. Alleen jij ziet het, en je kan het later altijd aanpassen in je profiel."
+        subtitle="Optioneel. Alleen jij ziet het, en een trainer die je zelf koppelt. Aanpassen kan altijd in je profiel."
       />
       <View style={styles.options} accessibilityRole="radiogroup">
         <OptionCard

@@ -1,7 +1,7 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { MailCheck } from 'lucide-react-native';
+import { useEffect, useRef, useState } from 'react';
+import { BriefcaseBusiness, MailCheck } from 'lucide-react-native';
 import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -15,10 +15,13 @@ import {
 import FloatingPanel from '../components/FloatingPanel';
 import Glow from '../components/Glow';
 import GoogleSignInButton from '../components/GoogleSignInButton';
+import { ListRow, ListSection } from '../components/List';
+import IconTile from '../components/IconTile';
 import PrimaryButton, { LARGE_HEIGHT } from '../components/PrimaryButton';
 import TextField, { FieldMessage } from '../components/TextField';
 import { Icon } from '../design-system/Icon';
 import { colors, icon, layout, radius, space, typography } from '../design-system/theme';
+import { usePro } from '../pro/ProProvider';
 
 type Mode = 'signIn' | 'signUp';
 type Busy = 'email' | 'google' | 'apple' | null;
@@ -37,6 +40,14 @@ export default function LoginScreen() {
       AppleAuthentication.isAvailableAsync().then(setAppleAvailable);
     }
   }, []);
+
+  // Just chose Forged voor professionals in the sheet: most trainers start with a new account.
+  const { wantsPro, setWantsPro } = usePro();
+  const choseBefore = useRef(wantsPro);
+  useEffect(() => {
+    if (wantsPro && !choseBefore.current) setMode('signUp');
+    choseBefore.current = wantsPro;
+  }, [wantsPro]);
 
   async function run(kind: Exclude<Busy, null>, action: () => Promise<void>) {
     setError(null);
@@ -73,6 +84,13 @@ export default function LoginScreen() {
 
   const isSignIn = mode === 'signIn';
   const disabled = busy !== null;
+  const subtitle = wantsPro
+    ? isSignIn
+      ? 'Log in om je professionele account te starten.'
+      : 'Maak een account aan en start als professional.'
+    : isSignIn
+      ? 'Log in om verder te gaan met je workouts.'
+      : 'Maak een account aan om te starten.';
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -95,7 +113,7 @@ export default function LoginScreen() {
               Forged
             </Text>
             <Text style={styles.subtitle}>
-              {isSignIn ? 'Log in om verder te gaan met je workouts.' : 'Maak een account aan om te starten.'}
+              {subtitle}
             </Text>
           </View>
 
@@ -194,6 +212,28 @@ export default function LoginScreen() {
               )}
             </View>
           </FloatingPanel>
+
+          <ListSection>
+            {wantsPro ? (
+              <ListRow
+                label="Professioneel account"
+                detail="Start zodra je ingelogd bent"
+                leading={<IconTile icon={BriefcaseBusiness} tone="ember" />}
+                trailing={<Text style={styles.link}>Annuleren</Text>}
+                accessibilityHint="Annuleert het professionele account"
+                onPress={() => setWantsPro(false)}
+                disabled={disabled}
+              />
+            ) : (
+              <ListRow
+                label="Forged voor professionals"
+                detail="Volg je klanten op als personal trainer"
+                leading={<IconTile icon={BriefcaseBusiness} />}
+                onPress={() => router.push('/pro-info')}
+                disabled={disabled}
+              />
+            )}
+          </ListSection>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

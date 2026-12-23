@@ -1,0 +1,154 @@
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Link2Off } from 'lucide-react-native';
+import { useState } from 'react';
+import { RefreshControl, ScrollView, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { useAuth } from '../../../auth/AuthProvider';
+import { openActionSheet } from '../../../components/ActionSheet';
+import { ListRow, ListSection } from '../../../components/List';
+import PrimaryButton from '../../../components/PrimaryButton';
+import ProfileHeader from '../../../components/ProfileHeader';
+import { FieldMessage } from '../../../components/TextField';
+import { colors, layout } from '../../../design-system/theme';
+import ClientMissing from '../../../pro/ClientMissing';
+import { useClient } from '../../../pro/ClientsProvider';
+import { unlink } from '../../../pro/proApi';
+import {
+  ageText,
+  displayName,
+  experienceText,
+  genderText,
+  goalsText,
+  heightText,
+  timesPerWeek,
+  weightText,
+} from '../../../profile/format';
+import { useProfile } from '../../../profile/ProfileProvider';
+import { dateText, setsText } from '../../../workouts/format';
+import { setCount, trainedDaysThisWeek } from '../../../workouts/stats';
+
+/** A client, as their trainer sees them: body data, goals, plans and the latest workouts. */
+export default function ClientScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { session } = useAuth();
+  const { profile: own } = useProfile();
+  const { client, failed, refresh } = useClient(id);
+  const [refreshing, setRefreshing] = useState(false);
+  const [unlinking, setUnlinking] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (!client || !session) {
+    return <ClientMissing loading={client === undefined && !failed} failed={failed} onRetry={refresh} />;
+  }
+
+  // In the trainer's own units.
+  const profile = { ...client.profile, unit_system: own?.unit_system ?? 'metric' };
+  const name = displayName(profile, 'Klant zonder naam');
+  const days = trainedDaysThisWeek(client.workouts).filter(Boolean).length;
+
+  function confirmUnlink(trainerId: string) {
+    openActionSheet({
+      icon: Link2Off,
+      title: `Koppeling met ${name} stoppen?`,
+      body: 'Je ziet de gegevens en workouts dan niet meer. Opnieuw koppelen kan met een nieuwe QR-code.',
+      actions: [
+        {
+          label: 'Koppeling stoppen',
+          variant: 'danger',
+          onPress: async () => {
+            setUnlinking(true);
+            setError(null);
+            try {
+              await unlink(trainerId, id);
+              router.back();
+            } catch {
+              setError('De koppeling kon niet gestopt worden. Probeer het opnieuw.');
+              setUnlinking(false);
+            }
+          },
+        },
+      ],
+      cancel: 'Gekoppeld blijven',
+    });
+  }
+
+  async function pullToRefresh() {
+    setRefreshing(true);
+    await refresh();
+    setRefreshing(false);
+  }
+
+  return (
+    <SafeAreaView style={styles.safe} edges={['bottom']}>
+      <Stack.Screen options={{ title: name }} />
+      <ScrollView
+        contentContainerStyle={styles.content}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={pullToRefresh} tintColor={colors.textMuted} />}
+      >
+        <ProfileHeader name={name} detail={goalsText(profile)} avatarUrl={profile.avatar_url} />
+
+        <ListSection title="Training">
+          <ListRow label="Deze week" value={`${days} ${days === 1 ? 'dag' : 'dagen'} getraind`} />
+          <ListRow label="Weekdoel" value={profile.weekly_goal ? timesPerWeek(profile.weekly_goal) : 'Niet opgegeven'} />
+          <ListRow label="Ervaring" value={experienceText(profile)} />
+        </ListSection>
+
+        <ListSection title="Lichaam">
+          <ListRow label="Geslacht" value={genderText(profile)} />
+          <ListRow label="Leeftijd" value={ageText(profile)} />
+          <ListRow label="Lengte" value={heightText(profile)} />
+          <ListRow label="Gewicht" value={weightText(profile)} />
+        </ListSection>
+
+        <ListSection title="Schema’s">
+          {client.plans.length === 0 ? (
+            <ListRow label="Nog geen schema’s" disabled />
+          ) : (
+            client.plans.map((plan) => (
+              <ListRow
+                key={plan.id}
+                label={plan.name}
+                value={plan.exercises.length === 1 ? '1 oefening' : `${plan.exercises.length} oefeningen`}
+                onPress={() => router.push({ pathname: '/client/[id]/plan/[planId]', params: { id, planId: plan.id } })}
+              />
+            ))
+          )}
+        </ListSection>
+
+        <ListSection title="Laatste workouts">
+          {client.workouts.length === 0 ? (
+            <ListRow label="Nog geen workouts" disabled />
+          ) : (
+            client.workouts.map((workout) => (
+              <ListRow
+                key={workout.id}
+                label={workout.name}
+                value={`${dateText(new Date(workout.started_at))} · ${setsText(setCount(workout))}`}
+                onPress={() =>
+                  router.push({
+                    pathname: '/client/[id]/workout/[workoutId]',
+                    params: { id, workoutId: workout.id },
+                  })
+                }
+              />
+            ))
+          )}
+        </ListSection>
+
+        {(error || failed) && <FieldMessage text={error ?? 'Vernieuwen is niet gelukt. Je ziet de vorige gegevens.'} />}
+        <PrimaryButton
+          label="Koppeling stoppen"
+          variant="destructive"
+          onPress={() => confirmUnlink(session.user.id)}
+          loading={unlinking}
+        />
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  content: { padding: layout.screenMargin, gap: layout.sectionGap },
+});

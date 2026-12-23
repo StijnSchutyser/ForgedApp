@@ -2,6 +2,7 @@ import * as Notifications from 'expo-notifications';
 import { router, type Href } from 'expo-router';
 import { useEffect, useRef } from 'react';
 
+import { usePro } from '../pro/ProProvider';
 import { useNotifications } from './NotificationsProvider';
 
 /**
@@ -11,10 +12,13 @@ import { useNotifications } from './NotificationsProvider';
 export default function NotificationTapHandler() {
   const response = Notifications.useLastNotificationResponse();
   const { addFromSystem, markRead } = useNotifications();
+  const { mode, switchTo } = usePro();
   const handled = useRef<string | null>(null);
 
   useEffect(() => {
     if (!response || response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return;
+    // Notifications are about the user's own training. This runs again once that side is open.
+    if (mode === 'pro') return switchTo('personal');
     const key = `${response.notification.request.identifier}:${response.notification.date}`;
     if (handled.current === key) return;
     handled.current = key;
@@ -25,7 +29,7 @@ export default function NotificationTapHandler() {
 
     const href = response.notification.request.content.data?.href;
     router.push((typeof href === 'string' ? href : '/notifications') as Href);
-  }, [response, addFromSystem, markRead]);
+  }, [response, addFromSystem, markRead, mode, switchTo]);
 
   return null;
 }
