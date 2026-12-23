@@ -3,13 +3,13 @@ import { Children, isValidElement, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '../design-system/Icon';
-import { colors, icon, radius, space, touch, typography } from '../design-system/theme';
+import { colors, icon, radius, space, surfaces, touch, typography } from '../design-system/theme';
 
 const ios = Platform.OS === 'ios';
 
 /**
  * A titled group of rows. iOS: an inset grouped list (rows in a card, inset dividers).
- * Android (Material 3): rows without dividers, the header in the accent colour.
+ * Android (Material 3): rows without dividers, no chevrons.
  */
 export function ListSection({
   title,
@@ -132,15 +132,9 @@ const rowTitle = ios ? { ...typography.headline, fontFamily: typography.body.fon
 
 const styles = StyleSheet.create({
   section: { gap: space[2] },
-  sectionTitle: ios
-    ? { ...typography.label, color: colors.textMuted, paddingHorizontal: space[4] }
-    : { ...typography.labelLg, color: colors.brandPrimary, paddingHorizontal: space[4] },
+  sectionTitle: { ...typography.eyebrow, color: colors.textMuted, paddingHorizontal: space[4] },
   sectionFooter: { ...typography.caption, color: colors.textMuted, paddingHorizontal: space[4] },
-  card: {
-    borderRadius: radius.md,
-    backgroundColor: colors.surfaceCard,
-    overflow: 'hidden',
-  },
+  card: { ...surfaces.card, overflow: 'hidden' },
   // Inset divider: starts under the text, not at the card edge.
   divider: {
     height: StyleSheet.hairlineWidth,
@@ -151,7 +145,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space[3],
-    minHeight: ios ? touch.ios : 56,
+    minHeight: ios ? touch.ios + space[2] : 56,
     paddingHorizontal: space[4],
     paddingVertical: space[3],
   },

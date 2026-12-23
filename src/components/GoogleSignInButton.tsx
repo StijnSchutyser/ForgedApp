@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
     gap: PADDING.gap,
     paddingLeft: PADDING.left,
     paddingRight: PADDING.right,
-    borderRadius: ios ? radius.md : radius.pill,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: GOOGLE_DARK.stroke,
     backgroundColor: GOOGLE_DARK.fill,

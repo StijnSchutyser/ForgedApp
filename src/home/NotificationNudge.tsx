@@ -2,9 +2,9 @@ import { BellRing } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import IconTile from '../components/IconTile';
 import PrimaryButton from '../components/PrimaryButton';
-import { Icon } from '../design-system/Icon';
-import { colors, radius, space, typography } from '../design-system/theme';
+import { colors, space, surfaces, typography } from '../design-system/theme';
 import { useNotifications } from '../notifications/NotificationsProvider';
 
 /**
@@ -27,7 +27,7 @@ export default function NotificationNudge({ userId }: { userId: string }) {
   return (
     <View style={styles.card}>
       <View style={styles.row}>
-        <Icon icon={BellRing} color={colors.textPrimary} />
+        <IconTile icon={BellRing} />
         <View style={styles.text}>
           <Text style={styles.title} accessibilityRole="header">
             Een duwtje als het krap wordt?
@@ -51,7 +51,7 @@ export default function NotificationNudge({ userId }: { userId: string }) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.md, backgroundColor: colors.surfaceCard, padding: space[4], gap: space[4] },
+  card: { ...surfaces.card, padding: space[4], gap: space[4] },
   row: { flexDirection: 'row', gap: space[3], alignItems: 'flex-start' },
   text: { flex: 1, gap: space[1] },
   title: { ...typography.headline, color: colors.textPrimary },

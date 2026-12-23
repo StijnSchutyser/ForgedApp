@@ -1,8 +1,8 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Icon } from '../design-system/Icon';
-import { colors, radius, space, typography } from '../design-system/theme';
+import { colors, space, typography } from '../design-system/theme';
+import Scene from './Scene';
 
 type Props = {
   icon: LucideIcon;
@@ -11,34 +11,26 @@ type Props = {
   hint?: string;
 };
 
-/** Centred icon, title and explanation for result screens ("Check je mailbox", "Link verlopen"). */
+/** Picture, title and explanation for a screen with one message ("Check je mailbox", "Nog geen schema's"). */
 export default function StatusHero({ icon, title, body, hint }: Props) {
   return (
     <View style={styles.container}>
-      <View style={styles.circle}>
-        <Icon icon={icon} color={colors.brandPrimary} />
+      <Scene icon={icon} />
+      <View style={styles.text}>
+        <Text style={styles.title} accessibilityRole="header">
+          {title}
+        </Text>
+        <Text style={styles.body}>{body}</Text>
+        {hint && <Text style={styles.hint}>{hint}</Text>}
       </View>
-      <Text style={styles.title} accessibilityRole="header">
-        {title}
-      </Text>
-      <Text style={styles.body}>{body}</Text>
-      {hint && <Text style={styles.hint}>{hint}</Text>}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { alignItems: 'center', gap: space[3] },
-  circle: {
-    width: 72,
-    height: 72,
-    borderRadius: radius.pill,
-    backgroundColor: colors.surfaceCard,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: space[2],
-  },
-  title: { ...typography.title, color: colors.textPrimary, textAlign: 'center' },
+  container: { alignSelf: 'stretch', gap: space[8] },
+  text: { alignItems: 'center', gap: space[3], paddingHorizontal: space[2] },
+  title: { ...typography.display, color: colors.textPrimary, textAlign: 'center' },
   body: { ...typography.body, color: colors.textSecondary, textAlign: 'center' },
-  hint: { ...typography.caption, color: colors.textMuted, textAlign: 'center', marginTop: space[2] },
+  hint: { ...typography.caption, color: colors.textMuted, textAlign: 'center' },
 });

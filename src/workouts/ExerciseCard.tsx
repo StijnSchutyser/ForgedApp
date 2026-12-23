@@ -2,7 +2,7 @@ import { Ellipsis, EllipsisVertical, Plus } from 'lucide-react-native';
 import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '../design-system/Icon';
-import { colors, icon, radius, space, touch, typography } from '../design-system/theme';
+import { colors, icon, radius, space, surfaces, touch, typography } from '../design-system/theme';
 import { targetText } from '../plans/targets';
 import type { UnitSystem } from '../profile/types';
 import { EMPTY_SET } from './draft';
@@ -97,7 +97,7 @@ export default function ExerciseCard({ exercise, previous, units, onChange, onRe
           android_ripple={{ color: colors.disabledFill }}
           style={({ pressed }) => [styles.add, ios && pressed && styles.pressed]}
         >
-          <Icon icon={Plus} size={icon.sizeInline} color={colors.brandPrimary} />
+          <Icon icon={Plus} size={icon.sizeInline} color={colors.textPrimary} />
           <Text style={styles.addText}>Set toevoegen</Text>
         </Pressable>
       </View>
@@ -106,9 +106,9 @@ export default function ExerciseCard({ exercise, previous, units, onChange, onRe
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.md, backgroundColor: colors.surfaceCard, overflow: 'hidden' },
+  card: { ...surfaces.card, overflow: 'hidden' },
   head: { flexDirection: 'row', alignItems: 'center', gap: space[3], padding: space[4], paddingBottom: space[3] },
-  title: { ...(ios ? typography.headline : typography.title), color: colors.textPrimary },
+  title: { ...typography.headline, color: colors.textPrimary },
   titles: { flex: 1, gap: space[1] },
   goal: { ...typography.label, fontVariant: ['tabular-nums'], color: colors.textSecondary },
   counter: {
@@ -132,5 +132,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: space[4],
   },
   pressed: { backgroundColor: colors.surfaceRaised },
-  addText: { ...(ios ? typography.headline : typography.labelLg), color: colors.brandPrimary },
+  addText: { ...typography.headline, color: colors.textPrimary },
 });

@@ -56,7 +56,7 @@ export default function BodyStep(props: Props) {
       />
 
       <View style={styles.section}>
-        <Text style={styles.sectionLabel}>LENGTE</Text>
+        <Text style={styles.sectionLabel}>Lengte</Text>
         <View style={styles.valueRow} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <Text style={[styles.value, !hasHeight && styles.valueEmpty]} maxFontSizeMultiplier={1.3}>
             {hasHeight ? heightText : '–'}
@@ -94,7 +94,7 @@ export default function BodyStep(props: Props) {
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.sectionLabel}>GEWICHT</Text>
+        <Text style={styles.sectionLabel}>Gewicht</Text>
         <View style={styles.valueRow} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <Text style={[styles.value, !hasWeight && styles.valueEmpty]} maxFontSizeMultiplier={1.3}>
             {hasWeight ? weightText : '–'}
@@ -157,7 +157,7 @@ function ClearButton({ label, visible, onPress }: { label: string; visible: bool
 const styles = StyleSheet.create({
   container: { gap: space[6] },
   section: { gap: space[2] },
-  sectionLabel: { ...typography.label, textAlign: 'center', color: colors.textMuted },
+  sectionLabel: { ...typography.eyebrow, textAlign: 'center', color: colors.textMuted },
   valueRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: space[1] },
   value: { ...typography.metric, color: colors.textPrimary },
   valueEmpty: { color: colors.disabledContent },

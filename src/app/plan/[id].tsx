@@ -4,8 +4,11 @@ import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import IconTile from '../../components/IconTile';
+import Linked from '../../components/Linked';
 import { ListRow, ListSection } from '../../components/List';
 import PrimaryButton from '../../components/PrimaryButton';
+import SectionHeading from '../../components/SectionHeading';
 import TextField, { FieldMessage } from '../../components/TextField';
 import { Icon } from '../../design-system/Icon';
 import { colors, icon, layout, space, typography } from '../../design-system/theme';
@@ -137,46 +140,44 @@ export default function PlanScreen() {
             </View>
 
             <View style={styles.section}>
-              <Text style={styles.heading} accessibilityRole="header">
-                Onderdelen
-              </Text>
-              {PLAN_PARTS.map((part) => {
-                const chosen = exercisesInPart(exercises, part.key);
-                return (
-                  <ListSection key={part.key}>
-                    <ListRow
-                      label={part.label}
-                      leading={<Icon icon={part.icon} color={colors.textSecondary} />}
-                      trailing={<Icon icon={Plus} size={icon.sizeInline} color={colors.brandPrimary} />}
-                      accessibilityHint="Oefeningen toevoegen"
-                      onPress={() =>
-                        pickExercises({
-                          part: part.key,
-                          selected: chosen.map((e) => e.exercise_id),
-                          onDone: (ids) => setExercises((current) => withPart(current, part.key, ids)),
-                        })
-                      }
-                    />
-                    {chosen.map((exercise) => (
-                      <PlanExerciseRow
-                        key={exercise.exercise_id}
-                        exercise={exercise}
-                        onChange={(next) =>
-                          setExercises((current) => current.map((e) => (isSame(e, exercise) ? next : e)))
+              <SectionHeading>Onderdelen</SectionHeading>
+              <Linked>
+                {PLAN_PARTS.map((part) => {
+                  const chosen = exercisesInPart(exercises, part.key);
+                  return (
+                    <ListSection key={part.key}>
+                      <ListRow
+                        label={part.label}
+                        leading={<IconTile icon={part.icon} tone={chosen.length > 0 ? 'ember' : 'neutral'} />}
+                        trailing={<Icon icon={Plus} size={icon.sizeInline} color={colors.brandPrimary} />}
+                        accessibilityHint="Oefeningen toevoegen"
+                        onPress={() =>
+                          pickExercises({
+                            part: part.key,
+                            selected: chosen.map((e) => e.exercise_id),
+                            onDone: (ids) => setExercises((current) => withPart(current, part.key, ids)),
+                          })
                         }
-                        onRemove={() => setExercises((current) => current.filter((e) => !isSame(e, exercise)))}
                       />
-                    ))}
-                  </ListSection>
-                );
-              })}
+                      {chosen.map((exercise) => (
+                        <PlanExerciseRow
+                          key={exercise.exercise_id}
+                          exercise={exercise}
+                          onChange={(next) =>
+                            setExercises((current) => current.map((e) => (isSame(e, exercise) ? next : e)))
+                          }
+                          onRemove={() => setExercises((current) => current.filter((e) => !isSame(e, exercise)))}
+                        />
+                      ))}
+                    </ListSection>
+                  );
+                })}
+              </Linked>
               <Text style={styles.footnote}>Vul alleen de onderdelen in die je nodig hebt.</Text>
             </View>
 
             <View style={styles.section}>
-              <Text style={styles.heading} accessibilityRole="header">
-                Tags
-              </Text>
+              <SectionHeading>Tags</SectionHeading>
               <TagPicker
                 value={tags}
                 onChange={setTags}
@@ -220,7 +221,6 @@ const styles = StyleSheet.create({
   content: { padding: layout.screenMargin, gap: layout.sectionGap },
   fields: { gap: space[4] },
   section: { gap: space[3] },
-  heading: { ...typography.headline, color: colors.textPrimary },
   footnote: { ...typography.caption, color: colors.textMuted, paddingHorizontal: space[4] },
   missing: { ...typography.body, color: colors.textSecondary, textAlign: 'center', padding: space[8] },
   footer: { paddingHorizontal: layout.screenMargin, paddingTop: space[3], paddingBottom: space[2], gap: space[2] },

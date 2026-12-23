@@ -20,7 +20,7 @@ export const navigationTheme = {
 export const stackScreenOptions = {
   headerStyle: { backgroundColor: colors.surfaceCanvas },
   headerShadowVisible: false,
-  headerTintColor: colors.brandPrimary,
+  headerTintColor: colors.textPrimary,
   headerTitleStyle: { fontFamily: typography.headline.fontFamily, color: colors.textPrimary },
   headerBackButtonDisplayMode: 'minimal' as const,
   contentStyle: { backgroundColor: colors.surfaceCanvas },

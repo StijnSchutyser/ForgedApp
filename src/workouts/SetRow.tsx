@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
     width: CHECK,
     height: CHECK,
     borderRadius: ios ? radius.pill : radius.xs / 2,
-    borderWidth: 2,
+    borderWidth: ios ? 1 : 2,
     borderColor: ios ? colors.borderControl : colors.textSecondary,
     alignItems: 'center',
     justifyContent: 'center',

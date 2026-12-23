@@ -49,29 +49,34 @@ export default function HomeScreen() {
   }
 
   return (
-    <ScreenScroll onRefresh={refresh}>
-      <View style={styles.introRow}>
-        <View style={styles.intro}>
-          <Text style={styles.title} accessibilityRole="header">
-            {firstName ? `${greetingFor(now)}, ${firstName}` : greetingFor(now)}
-          </Text>
-          <Text style={styles.subtitle}>{line}</Text>
-        </View>
-        <GlassIconButton
-          icon={Bell}
-          accessibilityLabel="Meldingen"
-          badge={unreadCount > 0}
-          onPress={() => router.push('/notifications')}
-        />
-      </View>
+    <ScreenScroll
+      onRefresh={refresh}
+      hero={
+        <>
+          <View style={styles.introRow}>
+            <View style={styles.intro}>
+              <Text style={styles.title} accessibilityRole="header">
+                {firstName ? `${greetingFor(now)}, ${firstName}` : greetingFor(now)}
+              </Text>
+              <Text style={styles.subtitle}>{line}</Text>
+            </View>
+            <GlassIconButton
+              icon={Bell}
+              accessibilityLabel="Meldingen"
+              badge={unreadCount > 0}
+              onPress={() => router.push('/notifications')}
+            />
+          </View>
 
-      <NextWorkoutCard
-        onNewWorkout={() => router.push('/plans')}
-        onQuickStart={() => startWorkout()}
-        active={draft}
-        onContinue={() => router.push('/workout/active')}
-      />
-
+          <NextWorkoutCard
+            onNewWorkout={() => router.push('/plans')}
+            onQuickStart={() => startWorkout()}
+            active={draft}
+            onContinue={() => router.push('/workout/active')}
+          />
+        </>
+      }
+    >
       {failed && <FieldMessage text="Je workouts konden niet geladen worden. Trek omlaag om het opnieuw te proberen." />}
       <WeekCard
         trainedDays={trainedDays}
@@ -89,8 +94,8 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  introRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space[3], marginBottom: space[2] },
-  intro: { flex: 1, gap: space[1] },
-  title: { ...typography.title, color: colors.textPrimary },
-  subtitle: { ...typography.body, color: colors.textSecondary },
+  introRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space[3], minHeight: space[12] * 2 },
+  intro: { flex: 1, gap: space[2] },
+  title: { ...typography.display, color: colors.textPrimary },
+  subtitle: { ...typography.body, color: colors.textPrimary },
 });
