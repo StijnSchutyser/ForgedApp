@@ -1,4 +1,5 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
+import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { BriefcaseBusiness, MailCheck } from 'lucide-react-native';
@@ -36,7 +37,12 @@ export default function LoginScreen() {
   const [appleAvailable, setAppleAvailable] = useState(false);
 
   useEffect(() => {
-    if (Platform.OS === 'ios') {
+    // Our own build can only do this with usesAppleSignIn in app.json, which needs a certificate
+    // from Apple (see TODO.md). Expo Go always can.
+    const allowed =
+      Constants.executionEnvironment === ExecutionEnvironment.StoreClient ||
+      Constants.expoConfig?.ios?.usesAppleSignIn;
+    if (Platform.OS === 'ios' && allowed) {
       AppleAuthentication.isAvailableAsync().then(setAppleAvailable);
     }
   }, []);

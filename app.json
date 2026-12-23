@@ -9,7 +9,7 @@
     "ios": {
       "bundleIdentifier": "com.stijnschutyser.forged",
       "supportsTablet": true,
-      "usesAppleSignIn": true,
+      "usesAppleSignIn": false,
       "icon": "./assets/icon/forged-app-icon-ios-1024.png"
     },
     "android": {
@@ -26,9 +26,9 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
+      "./plugins/withoutAppleSignIn",
       "expo-sqlite",
       "expo-web-browser",
-      "expo-apple-authentication",
       "expo-font",
       "expo-router",
       [
