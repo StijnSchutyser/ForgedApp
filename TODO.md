@@ -4,6 +4,8 @@ Open punten voor Forged. Vink af met `[x]` wanneer iets klaar is.
 
 ## Nu
 
+- [ ] **SQL voor het weekdoel uitvoeren.** Plak `supabase/migrations/20261223000000_weekly_goal.sql` in
+      Supabase → SQL Editor en klik op Run. Zonder deze kolom kan de onboarding niet opslaan.
 - [x] **SQL voor sets en reps uitvoeren.** Plak `supabase/migrations/20261222050000_plan_exercise_targets.sql`
       in Supabase → SQL Editor en klik op Run. Zonder deze stap kunnen schema's niet opgeslagen worden.
 - [ ] **SQL voor workouts uitvoeren.** Plak `supabase/migrations/20261222040000_workouts.sql` in
@@ -58,4 +60,6 @@ Open punten voor Forged. Vink af met `[x]` wanneer iets klaar is.
 - [ ] **Koppeling met Strava.** Vraagt een app-registratie bij Strava, een Strava-abonnement voor de
       ontwikkelaar en een stukje server in Supabase. Gebruik dan de officiële knop
       "Connect with Strava".
+- [ ] **Nudge om apps te koppelen** op Home, Profiel of bij de meldingen, zodra een koppeling werkt. De
+      stap "Apps koppelen" is daarom uit de onboarding gehaald.
 - [ ] **Uitloggen tijdens de onboarding** mogelijk maken.

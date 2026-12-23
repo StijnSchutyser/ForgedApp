@@ -1,6 +1,6 @@
 import { CircleAlert, CircleX } from 'lucide-react-native';
-import { useState, type ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { useState, type ReactNode, type Ref } from 'react';
+import { Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
 
 import { Icon } from '../design-system/Icon';
 import { colors, icon, radius, space, touch, typography } from '../design-system/theme';
@@ -14,6 +14,7 @@ type Props = Omit<TextInputProps, 'style'> & {
   error?: string | null;
   /** Element at the right edge of the field, e.g. a show-password button. */
   trailing?: ReactNode;
+  ref?: Ref<TextInputInstance>;
 };
 
 /**

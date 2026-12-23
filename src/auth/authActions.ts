@@ -3,6 +3,7 @@ import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 
 import { supabase } from '../lib/supabase';
+import { NAME_MAX, rememberAppleName } from './loginName';
 
 // Closes the browser popup correctly when the app comes back from a login page.
 WebBrowser.maybeCompleteAuthSession();
@@ -112,22 +113,32 @@ export async function signInWithApple() {
 
   if (!credential.identityToken) throw new Error('Apple gaf geen identiteitstoken terug.');
 
+  // Apple only shares the name on the very first login. Remember it before signing in, so the
+  // onboarding has it right away, and save it afterwards.
+  const firstName = credential.fullName?.givenName?.trim().slice(0, NAME_MAX) ?? '';
+  const lastName = credential.fullName?.familyName?.trim().slice(0, NAME_MAX) ?? '';
+  const hasName = !!(firstName || lastName);
+  rememberAppleName(hasName ? { firstName, lastName } : null);
+
   const { error } = await supabase.auth.signInWithIdToken({
     provider: 'apple',
     token: credential.identityToken,
   });
   if (error) throw error;
 
-  // Apple only shares the name on the very first login, so save it right away.
-  if (credential.fullName?.givenName || credential.fullName?.familyName) {
-    const fullName = [credential.fullName.givenName, credential.fullName.familyName]
-      .filter(Boolean)
-      .join(' ');
-    await supabase.auth.updateUser({ data: { full_name: fullName } });
+  if (hasName) {
+    await supabase.auth.updateUser({
+      data: {
+        full_name: [firstName, lastName].filter(Boolean).join(' '),
+        given_name: firstName,
+        family_name: lastName,
+      },
+    });
   }
 }
 
 export async function signOut() {
+  rememberAppleName(null);
   const { error } = await supabase.auth.signOut();
   if (error) throw error;
 }
@@ -156,6 +167,7 @@ export async function deleteAccount(userId: string) {
     throw error;
   }
 
+  rememberAppleName(null);
   // 3. Forget the session on this device. "local": the account no longer exists on the server.
   await supabase.auth.signOut({ scope: 'local' });
 }

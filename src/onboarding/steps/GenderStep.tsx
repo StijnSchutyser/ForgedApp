@@ -9,14 +9,19 @@ import StepHeader from '../StepHeader';
 /** 'unspecified' = "liever niet zeggen"; undefined = nothing chosen yet. */
 export type GenderChoice = Gender | 'unspecified' | undefined;
 
-type Props = { value: GenderChoice; onChange: (value: GenderChoice) => void };
+type Props = {
+  value: GenderChoice;
+  onChange: (value: GenderChoice) => void;
+  /** Show "Liever niet zeggen". Not needed in the onboarding, which has a skip button. */
+  canDecline?: boolean;
+};
 
-export default function GenderStep({ value, onChange }: Props) {
+export default function GenderStep({ value, onChange, canDecline = true }: Props) {
   return (
     <View style={styles.container}>
       <StepHeader
         title="Welke past bij je?"
-        subtitle="We gebruiken dit om je calorieën en trainingsadvies beter af te stemmen. Alleen jij ziet het."
+        subtitle="Optioneel. Alleen jij ziet het, en je kan het later altijd aanpassen in je profiel."
       />
       <View style={styles.options} accessibilityRole="radiogroup">
         <OptionCard
@@ -31,12 +36,14 @@ export default function GenderStep({ value, onChange }: Props) {
           selected={value === 'male'}
           onPress={() => onChange('male')}
         />
-        <OptionCard
-          label="Liever niet zeggen"
-          icon={Lock}
-          selected={value === 'unspecified'}
-          onPress={() => onChange('unspecified')}
-        />
+        {canDecline && (
+          <OptionCard
+            label="Liever niet zeggen"
+            icon={Lock}
+            selected={value === 'unspecified'}
+            onPress={() => onChange('unspecified')}
+          />
+        )}
       </View>
     </View>
   );
