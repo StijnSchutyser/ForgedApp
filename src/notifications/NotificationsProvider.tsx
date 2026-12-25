@@ -205,7 +205,7 @@ async function scheduleWeeklyKickoff() {
   });
 }
 
-const KINDS: NotificationKind[] = ['welcome', 'plan', 'workout', 'reminder', 'streak', 'form'];
+const KINDS: NotificationKind[] = ['welcome', 'plan', 'workout', 'reminder', 'streak', 'form', 'report'];
 
 /** False when it was sent to another account on this phone. Reminders name no account. */
 function isFor(notification: Notifications.Notification, userId?: string) {

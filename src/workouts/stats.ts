@@ -5,7 +5,7 @@ import type { LoggedExercise, LoggedSet, Workout } from './types';
 
 type Started = Pick<Workout, 'started_at'>;
 
-const dayOf = (workout: Started) => dayNumber(new Date(workout.started_at));
+export const dayOf = (workout: Started) => dayNumber(new Date(workout.started_at));
 
 /** Seven values, Monday to Sunday of this week: did the user train that day? */
 export function trainedDaysThisWeek(workouts: Started[], now = new Date()): boolean[] {
@@ -59,7 +59,7 @@ export function volumePerWeek(workouts: Workout[], weeks: number, now = new Date
 }
 
 /** The better of two sets: heavier first, then more reps, then longer. */
-function isBetter(set: LoggedSet, than: LoggedSet) {
+export function isBetter(set: LoggedSet, than: LoggedSet) {
   return (
     (set.weight_kg ?? 0) - (than.weight_kg ?? 0) ||
     (set.reps ?? 0) - (than.reps ?? 0) ||
@@ -94,7 +94,7 @@ export function personalRecords(workouts: Workout[]): PersonalRecord[] {
 
 export type NewRecord = { exerciseId: string; name: string; best: LoggedSet; previous: LoggedSet };
 
-const bestOf = (sets: LoggedSet[]) =>
+export const bestOf = (sets: LoggedSet[]) =>
   sets.reduce<LoggedSet | null>((best, set) => (!best || isBetter(set, best) ? set : best), null);
 
 /** The exercises that went better than ever in this workout. The first time an exercise is done is no record. */

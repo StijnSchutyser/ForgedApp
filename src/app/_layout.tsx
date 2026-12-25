@@ -16,6 +16,7 @@ import { FormsProvider } from '../forms/FormsProvider';
 import { isSupabaseConfigured } from '../lib/supabase';
 import FormNotifier from '../notifications/FormNotifier';
 import NotificationTapHandler from '../notifications/NotificationTapHandler';
+import ReportNotifier from '../notifications/ReportNotifier';
 import TrainerPlanNotifier from '../notifications/TrainerPlanNotifier';
 import WeeklyGoalReminder from '../notifications/WeeklyGoalReminder';
 import { NotificationsProvider } from '../notifications/NotificationsProvider';
@@ -24,6 +25,7 @@ import { ClientsProvider } from '../pro/ClientsProvider';
 import { ProProvider, usePro } from '../pro/ProProvider';
 import { TrainersProvider } from '../pro/TrainersProvider';
 import { ProfileProvider, useProfile } from '../profile/ProfileProvider';
+import { ReportsProvider } from '../reports/ReportsProvider';
 import RestTimerSync from '../rest/RestTimerSync';
 import SetupNeededScreen from '../screens/SetupNeededScreen';
 import { AppLockProvider, useAppLock } from '../security/AppLockProvider';
@@ -96,6 +98,10 @@ function RootNavigator() {
             <Stack.Screen name="client/[id]/index" options={{ headerShown: true, title: '' }} />
             <Stack.Screen name="client/[id]/send" options={{ headerShown: true, title: 'Schema sturen' }} />
             <Stack.Screen name="client/[id]/progress" options={{ headerShown: true, title: 'Voortgang' }} />
+            <Stack.Screen name="client/[id]/compare" options={{ headerShown: true, title: 'Toen en nu' }} />
+            <Stack.Screen name="client/[id]/reports" options={{ headerShown: true, title: 'Gestuurde rapporten' }} />
+            <Stack.Screen name="client/[id]/report/new" options={{ headerShown: true, title: '' }} />
+            <Stack.Screen name="client/[id]/report/[reportId]" options={{ headerShown: true, title: 'Rapport' }} />
             <Stack.Screen name="client/[id]/workouts" options={{ headerShown: true, title: 'Voorbije workouts' }} />
             <Stack.Screen name="client/[id]/form/[form]" options={{ headerShown: true, title: '' }} />
             <Stack.Screen name="client/[id]/plan/[planId]" options={{ headerShown: true, title: '' }} />
@@ -126,6 +132,9 @@ function RootNavigator() {
             <Stack.Screen name="workout/[id]" options={{ headerShown: true, title: '' }} />
             <Stack.Screen name="workout/all" options={{ headerShown: true, title: 'Alle workouts' }} />
             <Stack.Screen name="workout/edit/[id]" options={{ headerShown: true, title: 'Workout bewerken' }} />
+            <Stack.Screen name="compare" options={{ headerShown: true, title: 'Toen en nu' }} />
+            <Stack.Screen name="report/[id]" options={{ headerShown: true, title: 'Rapport' }} />
+            <Stack.Screen name="report/all" options={{ headerShown: true, title: 'Rapporten' }} />
             <Stack.Screen name="exercise/[id]" options={{ headerShown: true, title: '' }} />
             <Stack.Screen name="profile-name" options={{ headerShown: true, title: 'Naam' }} />
             <Stack.Screen name="profile-edit/[field]" options={{ presentation: 'modal' }} />
@@ -169,6 +178,8 @@ function RootNavigator() {
       {signedIn && onboarded && !busy && <WeeklyGoalReminder />}
       {/* Tells when the user's trainer sent a plan. */}
       {signedIn && onboarded && !busy && <TrainerPlanNotifier />}
+      {/* Tells when the user's trainer sent a report. */}
+      {signedIn && onboarded && !busy && <ReportNotifier />}
       {/* Tells a client which forms are left to fill in, and a trainer which ones came in. */}
       {signedIn && onboarded && !busy && <FormNotifier />}
       {/* Keeps the rest timer going outside the app, and signals when it is over. */}
@@ -224,13 +235,15 @@ export default function RootLayout() {
                       <FormsProvider>
                         <PlansProvider>
                           <WorkoutsProvider>
-                            <TrainersProvider>
-                              <DraftProvider>
-                                <ExercisePickerProvider>
-                                  <RootNavigator />
-                                </ExercisePickerProvider>
-                              </DraftProvider>
-                            </TrainersProvider>
+                            <ReportsProvider>
+                              <TrainersProvider>
+                                <DraftProvider>
+                                  <ExercisePickerProvider>
+                                    <RootNavigator />
+                                  </ExercisePickerProvider>
+                                </DraftProvider>
+                              </TrainersProvider>
+                            </ReportsProvider>
                           </WorkoutsProvider>
                         </PlansProvider>
                       </FormsProvider>

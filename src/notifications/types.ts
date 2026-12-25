@@ -1,5 +1,5 @@
 /** What a notification is about. Decides its icon. */
-export type NotificationKind = 'welcome' | 'plan' | 'workout' | 'reminder' | 'streak' | 'form';
+export type NotificationKind = 'welcome' | 'plan' | 'workout' | 'reminder' | 'streak' | 'form' | 'report';
 
 /** One notification in the in-app list behind the bell. */
 export type AppNotification = {
