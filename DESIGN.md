@@ -49,7 +49,7 @@ De stijl is afgeleid van calendly.com (voorbeeld van Stijn, 2026-12-23), vertaal
 16. **Terugzetten in plaats van vragen.** Een oefening of set verwijderen gebeurt meteen, met een balk "Zet terug" (`useUndo` in `src/components/UndoBar.tsx`). Een bevestiging is er alleen voor wat echt weg is, zoals een schema of een workout.
 17. **Velden** hebben altijd een zichtbare rand (`borderControl`), en een fout kleurt de rand rood met de uitleg eronder.
 18. **Uitleg bij een pagina** staat bovenaan in `PageIntro`: icoon, titel en één of twee zinnen, zoals in de instellingen van iOS. De bovenbalk blijft dan zonder titel.
-19. **Een lange lijst krijgt een eigen pagina.** Toon er enkele en een rij met het aantal die de rest opent; klap ze niet open op dezelfde plek.
+19. **Een lange lijst krijgt een eigen pagina.** Toon er enkele en een rij met het aantal in een `badge` die de rest opent; klap ze niet open op dezelfde plek.
 20. **Een waarde in een rij blijft op één lijn** als het een naam of e-mailadres is (`oneLine`, met drie puntjes). Voor een keuze van meerdere dingen toont `badge` het aantal.
 21. **Twee stijlen voor titels in een scherm.** `SectionHeading` (of `ListSection` met `large`) voor de hoofdgroepen van een scherm met inhoud. Het kleine label van `ListSection` voor lijstjes met gegevens of instellingen, zoals Profiel, en voor een onderverdeling onder een hoofdgroep. Gebruik op één niveau nooit allebei.
 

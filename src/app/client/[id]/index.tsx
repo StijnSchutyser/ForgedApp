@@ -140,14 +140,14 @@ export default function ClientScreen() {
           <ListRow
             label="Voorbije workouts"
             detail={last ? `Laatste op ${dateText(new Date(last.started_at))}` : 'Nog geen workouts'}
-            value={last && String(client.workouts.length)}
+            badge={last && String(client.workouts.length)}
             onPress={() => router.push({ pathname: '/client/[id]/workouts', params: { id } })}
           />
           {!!client.reports?.length && (
             <ListRow
               label="Gestuurde rapporten"
               detail={`Laatste op ${dateText(new Date(client.reports[0].created_at))}`}
-              value={String(client.reports.length)}
+              badge={String(client.reports.length)}
               onPress={() => router.push({ pathname: '/client/[id]/reports', params: { id } })}
             />
           )}

@@ -100,7 +100,7 @@ export default function ProgressScreen() {
           />
         ))}
         {workouts.length > RECENT && (
-          <ListRow label={`Alle ${workouts.length} workouts`} onPress={() => router.push('/workout/all')} />
+          <ListRow label="Alle workouts" badge={String(workouts.length)} onPress={() => router.push('/workout/all')} />
         )}
       </ListSection>
 
