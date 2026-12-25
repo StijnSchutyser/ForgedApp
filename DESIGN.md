@@ -93,12 +93,16 @@ Een schema openen toont een rustige leespagina (`PlanDetails`) met "Start" onder
 
 Een oefening in de tijd (`ExerciseProgress`) is één amberen lijn van 2px met een punt op het einde, zonder gloed. De lijst eronder zegt dezelfde getallen.
 
+Toen en nu (`src/progress/`) zet de laatste 4 weken naast 4 vroegere weken van dezelfde persoon, voor de gebruiker zelf en voor hun trainer. Per oefening twee staven op een eigen schaal: grijs voor toen, amber voor nu, altijd met de getallen erbij. Achteruitgang staat er rustig bij, in `textMuted` met een pijl omlaag en nooit in `danger`. Een pagina met een bovenbalk en een gloed gebruikt `PageHero`.
+
+Een rapport (`src/reports/`) is die vergelijking met een boodschap van de trainer. De cijfers worden bewaard zoals ze op dat moment zijn, dus verander nooit wat een sleutel in `ReportContent` betekent. Pijn en opmerkingen uit de check-ins ziet alleen de trainer, bij het maken; ze gaan niet mee in het rapport.
+
 De klantenlijst begint met wie een week of langer geen workout deed ("Vraagt aandacht", icoon en tekst in `warning`).
 
 QR-codes komen uit `src/pro/QrCode.tsx`: carbon op chalk, afgeronde blokjes, het logo in het midden. Draai de kleuren niet om en maak de blokjes niet losser of het logo groter, want dan lezen sommige scanners de code niet meer.
 
 Klanten van een trainer krijgen vragen vóór en na hun workout (`src/checkIns/`), telkens over te slaan. Het zijn geen aparte schermen maar fasen van de lopende workout (`Draft.phase`), zodat "Verder gaan" altijd op de juiste plek opent. Een workout die de klant niet deelt, krijgt een trainer nergens te zien of geteld: dat regelen `client_details()` en `my_clients()` in Supabase.
 
-Een schema maken of aanpassen gebeurt altijd in `src/plans/PlanEditor.tsx`, voor je eigen schema's en voor die van een klant. Wat een trainer ziet en mag aanpassen, staat voor de klant in `src/app/link-trainer.tsx`; hou die lijst gelijk met de SQL-functies `client_details()`, `client_forms_of()` en `save_client_plan()`.
+Een schema maken of aanpassen gebeurt altijd in `src/plans/PlanEditor.tsx`, voor je eigen schema's en voor die van een klant. Wat een trainer ziet en mag aanpassen, staat voor de klant in `src/app/link-trainer.tsx`; hou die lijst gelijk met de SQL-functies `client_details()`, `client_forms_of()`, `save_client_plan()` en `send_client_report()`.
 
 De PAR-Q en het intakeformulier staan in `src/forms/questions.ts`, het medische advies bij de PAR-Q in `src/forms/parqAdvice.ts`. De vragen en het advies komen uit de documenten van Stijn: verander de medische inhoud niet op eigen houtje, en verander nooit een `id`, want bewaarde antwoorden gebruiken die. Een formulier invullen gebeurt in delen, met één kaart per vraag en zonder gloed.

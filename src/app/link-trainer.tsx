@@ -43,10 +43,11 @@ const SHARED = [
   ['Je formulieren', 'De PAR-Q en het intakeformulier, met je medische antwoorden'],
 ] as const;
 
-/** Everything save_client_plan() lets a trainer change. */
+/** Everything save_client_plan() and send_client_report() let a trainer do. */
 const ALLOWED = [
   ['Schema’s sturen', 'Ze staan meteen tussen je eigen schema’s'],
   ['Je schema’s aanpassen', 'Ook de schema’s die je zelf maakte'],
+  ['Rapporten sturen', 'Een overzicht van je vooruitgang, uit de workouts die je deelt'],
 ] as const;
 
 const nameOf = (trainer: Trainer) => trainer.name ?? 'Je trainer';

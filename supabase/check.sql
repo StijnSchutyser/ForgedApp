@@ -38,7 +38,10 @@ with files (file, done) as (
       and (
         select count(*) = 2 from pg_proc
         where oid in (to_regprocedure('public.my_clients()'), to_regprocedure('public.client_details(uuid)'))
-          and prosrc like '%shared_with_trainer%'))
+          and prosrc like '%shared_with_trainer%')),
+    ('20261225220000_client_reports.sql',
+      to_regprocedure('public.send_client_report(uuid, text, jsonb)') is not null
+      and to_regprocedure('public.client_reports_of(uuid)') is not null)
 )
 select file as bestand, case when done then 'in orde' else 'NOG UITVOEREN' end as status
 from files

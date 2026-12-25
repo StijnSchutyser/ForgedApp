@@ -1,14 +1,20 @@
 import { router } from 'expo-router';
-import { ChartLine, CloudOff } from 'lucide-react-native';
+import { ChartLine, CloudOff, History } from 'lucide-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import EmptyState from '../../../components/EmptyState';
+import IconTile from '../../../components/IconTile';
 import { ListRow, ListSection } from '../../../components/List';
 import ScreenScroll from '../../../components/ScreenScroll';
 import SectionHeading from '../../../components/SectionHeading';
 import { colors, layout, space } from '../../../design-system/theme';
 import { useProfile } from '../../../profile/ProfileProvider';
+import { comparisons, firstChoice } from '../../../progress/compare';
+import { summary } from '../../../progress/text';
+import ReportRows from '../../../reports/ReportRows';
+import { useReports } from '../../../reports/ReportsProvider';
+import { senderName } from '../../../reports/types';
 import { dateText, setsText } from '../../../workouts/format';
 import RecordsSection from '../../../workouts/RecordsSection';
 import { setCount, volumePerWeek } from '../../../workouts/stats';
@@ -23,6 +29,7 @@ const RECENT = 3;
 export default function ProgressScreen() {
   const { workouts, failed, refresh } = useWorkouts();
   const { profile } = useProfile();
+  const { reports, refresh: refreshReports } = useReports();
   const startWorkout = useStartWorkout();
   const [refreshing, setRefreshing] = useState(false);
   const units = profile?.unit_system ?? 'metric';
@@ -57,11 +64,12 @@ export default function ProgressScreen() {
 
   async function pullToRefresh() {
     setRefreshing(true);
-    await refresh();
+    await Promise.all([refresh(), refreshReports()]);
     setRefreshing(false);
   }
 
   const weeks = volumePerWeek(workouts, WEEKS);
+  const comparison = firstChoice(comparisons(workouts));
 
   return (
     <ScreenScroll
@@ -71,6 +79,30 @@ export default function ProgressScreen() {
       // Someone who only trains with body weight or on time has no volume to show.
       hero={weeks.some((w) => w.kg > 0) ? <VolumeHero weeks={weeks} units={units} /> : undefined}
     >
+      {comparison && (
+        <ListSection>
+          <ListRow
+            label="Toen en nu"
+            detail={summary(comparison)}
+            leading={<IconTile icon={History} tone="ember" />}
+            onPress={() => router.push('/compare')}
+          />
+        </ListSection>
+      )}
+
+      {!!reports?.length && (
+        <View style={styles.section}>
+          <SectionHeading>Van je trainer</SectionHeading>
+          <ReportRows
+            reports={reports}
+            label={(report) => `Rapport van ${senderName(report)}`}
+            onOpen={(id) => router.push({ pathname: '/report/[id]', params: { id } })}
+            limit={RECENT}
+            onAll={() => router.push('/report/all')}
+          />
+        </View>
+      )}
+
       <RecordsSection
         workouts={workouts}
         units={units}

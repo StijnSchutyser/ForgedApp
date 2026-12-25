@@ -13,3 +13,14 @@ export function mondayOf(week: number) {
   const utc = new Date((week * 7 - 3) * 86_400_000);
   return new Date(utc.getUTCFullYear(), utc.getUTCMonth(), utc.getUTCDate());
 }
+
+/** The local calendar date of a day number, as "2026-12-25". */
+export function isoDay(day: number) {
+  return new Date(day * 86_400_000).toISOString().slice(0, 10);
+}
+
+/** "2026-12-25" as a local date. */
+export function fromIsoDay(text: string) {
+  const [year, month, day] = text.split('-').map(Number);
+  return new Date(year, month - 1, day);
+}

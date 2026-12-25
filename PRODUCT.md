@@ -28,7 +28,9 @@ Een Nederlandstalige app om krachttraining te plannen, te loggen en op te volgen
 2. Een schema maken of aanpassen, ook met supersets en circuits.
 3. Zien of het vooruitgaat: weekdoel, streak, records en verloop per oefening.
 4. Koppelen met een trainer via een QR-code, en die koppeling zelf weer stoppen.
-5. Als trainer: klanten opvolgen, schema's sturen en aanpassen, formulieren lezen.
+5. Toen en nu naast elkaar zetten: de laatste 4 weken tegenover een vroegere periode van dezelfde persoon.
+6. Als trainer: een rapport met die vergelijking en een eigen boodschap naar een klant sturen.
+7. Als trainer: klanten opvolgen, schema's sturen en aanpassen, formulieren lezen.
 
 ## Product Principles (aanname, afgeleid uit eerdere keuzes)
 

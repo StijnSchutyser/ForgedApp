@@ -1,7 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Link2Off } from 'lucide-react-native';
 import { useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAuth } from '../../../auth/AuthProvider';
@@ -10,7 +10,7 @@ import { ListRow, ListSection } from '../../../components/List';
 import PrimaryButton from '../../../components/PrimaryButton';
 import ProfileHeader from '../../../components/ProfileHeader';
 import { FieldMessage } from '../../../components/TextField';
-import { colors, layout } from '../../../design-system/theme';
+import { colors, layout, space } from '../../../design-system/theme';
 import { parqYesCount, yesText } from '../../../forms/parqAdvice';
 import { FORM_KEYS, FORMS } from '../../../forms/questions';
 import { exercisesText } from '../../../plans/types';
@@ -94,16 +94,28 @@ export default function ClientScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={pullToRefresh} tintColor={colors.textMuted} />}
       >
         <ProfileHeader name={name} detail={goalsText(profile)} avatarUrl={profile.avatar_url} />
-        <PrimaryButton
-          label="Schema sturen"
-          onPress={() => router.push({ pathname: '/client/[id]/send', params: { id } })}
-        />
+        <View style={styles.actions}>
+          <PrimaryButton
+            label="Schema sturen"
+            onPress={() => router.push({ pathname: '/client/[id]/send', params: { id } })}
+          />
+          <PrimaryButton
+            label="Rapport maken"
+            variant="secondary"
+            onPress={() => router.push({ pathname: '/client/[id]/report/new', params: { id } })}
+          />
+        </View>
 
         <ListSection title="Deze week">
           <ListRow label="Getraind" value={weekText} />
         </ListSection>
 
         <ListSection title="Opvolgen">
+          <ListRow
+            label="Toen en nu"
+            detail="De beste sets van twee periodes"
+            onPress={() => router.push({ pathname: '/client/[id]/compare', params: { id } })}
+          />
           <ListRow
             label="Voortgang"
             detail="Volume per week en records"
@@ -115,6 +127,14 @@ export default function ClientScreen() {
             value={last && String(client.workouts.length)}
             onPress={() => router.push({ pathname: '/client/[id]/workouts', params: { id } })}
           />
+          {!!client.reports?.length && (
+            <ListRow
+              label="Gestuurde rapporten"
+              detail={`Laatste op ${dateText(new Date(client.reports[0].created_at))}`}
+              value={String(client.reports.length)}
+              onPress={() => router.push({ pathname: '/client/[id]/reports', params: { id } })}
+            />
+          )}
         </ListSection>
 
         {client.forms && (
@@ -181,4 +201,5 @@ export default function ClientScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
   content: { padding: layout.screenMargin, gap: layout.sectionGap },
+  actions: { gap: space[3] },
 });
