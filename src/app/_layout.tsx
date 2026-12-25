@@ -16,6 +16,7 @@ import { FormsProvider } from '../forms/FormsProvider';
 import { isSupabaseConfigured } from '../lib/supabase';
 import FormNotifier from '../notifications/FormNotifier';
 import NotificationTapHandler from '../notifications/NotificationTapHandler';
+import ReplyNotifier from '../notifications/ReplyNotifier';
 import ReportNotifier from '../notifications/ReportNotifier';
 import SignalNotifier from '../notifications/SignalNotifier';
 import TrainerPlanNotifier from '../notifications/TrainerPlanNotifier';
@@ -26,6 +27,7 @@ import { ClientsProvider } from '../pro/ClientsProvider';
 import { ProProvider, usePro } from '../pro/ProProvider';
 import { TrainersProvider } from '../pro/TrainersProvider';
 import { ProfileProvider, useProfile } from '../profile/ProfileProvider';
+import { RepliesProvider } from '../replies/RepliesProvider';
 import { ReportsProvider } from '../reports/ReportsProvider';
 import RestTimerSync from '../rest/RestTimerSync';
 import SetupNeededScreen from '../screens/SetupNeededScreen';
@@ -110,9 +112,10 @@ function RootNavigator() {
             <Stack.Screen name="client/[id]/plan/[planId]" options={{ headerShown: true, title: '' }} />
             <Stack.Screen name="client/[id]/exercise/[exerciseId]" options={{ headerShown: true, title: '' }} />
             <Stack.Screen name="client/[id]/workout/[workoutId]" options={{ headerShown: true, title: '' }} />
+            <Stack.Screen name="client/[id]/reply/[workoutId]" options={{ headerShown: true, title: '' }} />
           </Stack.Protected>
           <Stack.Protected guard={openPart === '(tabs)' && mode === 'personal'} redirectTo={home}>
-            <Stack.Screen name="link-trainer" options={{ headerShown: true, title: 'Je trainer' }} />
+            <Stack.Screen name="link-trainer" options={{ headerShown: true, title: 'Je Personal Trainer' }} />
             <Stack.Screen name="pro-account" options={{ headerShown: true, title: 'Professioneel account' }} />
             <Stack.Screen name="form/[form]" options={{ headerShown: true, title: '' }} />
             {/* The user has to choose, so the sheet can't be swiped away. */}
@@ -183,6 +186,8 @@ function RootNavigator() {
       {signedIn && onboarded && !busy && <TrainerPlanNotifier />}
       {/* Tells when the user's trainer sent a report. */}
       {signedIn && onboarded && !busy && <ReportNotifier />}
+      {/* Tells when the user's trainer wrote back on a workout. */}
+      {signedIn && onboarded && !busy && <ReplyNotifier />}
       {/* Tells a client which forms are left to fill in, and a trainer which ones came in. */}
       {signedIn && onboarded && !busy && <FormNotifier />}
       {/* Tells a trainer when a client passed something on after a workout. */}
@@ -243,13 +248,15 @@ export default function RootLayout() {
                         <PlansProvider>
                           <WorkoutsProvider>
                             <ReportsProvider>
-                              <TrainersProvider>
-                                <DraftProvider>
-                                  <ExercisePickerProvider>
-                                    <RootNavigator />
-                                  </ExercisePickerProvider>
-                                </DraftProvider>
-                              </TrainersProvider>
+                              <RepliesProvider>
+                                <TrainersProvider>
+                                  <DraftProvider>
+                                    <ExercisePickerProvider>
+                                      <RootNavigator />
+                                    </ExercisePickerProvider>
+                                  </DraftProvider>
+                                </TrainersProvider>
+                              </RepliesProvider>
                             </ReportsProvider>
                           </WorkoutsProvider>
                         </PlansProvider>

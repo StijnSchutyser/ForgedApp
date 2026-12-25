@@ -32,7 +32,7 @@ export default function AboutYouStep({ value, onChange, onValid }: Props) {
     <View style={styles.container}>
       <StepHeader
         title="Nog iets over jezelf"
-        subtitle="Optioneel: vul in wat je wil. Alleen jij ziet het, en een trainer die je zelf koppelt. Aanpassen kan altijd in je profiel."
+        subtitle="Optioneel: vul in wat je wil. Alleen jij ziet het, en een Personal Trainer die je zelf koppelt. Aanpassen kan altijd in je profiel."
       />
 
       <View style={styles.group}>

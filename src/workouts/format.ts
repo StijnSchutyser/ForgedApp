@@ -33,6 +33,21 @@ export function volumeText(kg: number, units: UnitSystem) {
   return `${whole.replace(/\B(?=(\d{3})+$)/g, '.')} ${unitLabel(units)}`;
 }
 
+/** From here on a total is written in thousands where there is little room. */
+const SHORT_FROM = 10_000;
+
+/**
+ * Totals next to each other in little room: "8.450 kg", or from ten thousand on "13,0 ton" (in pounds
+ * "28,7k lb"). All of them the same way, so they can be compared.
+ */
+export function shortVolumes(kgs: number[], units: UnitSystem): string[] {
+  if (kgs.every((kg) => fromKg(kg, units) < SHORT_FROM)) return kgs.map((kg) => volumeText(kg, units));
+  return kgs.map((kg) => {
+    const thousands = (fromKg(kg, units) / 1000).toFixed(1).replace('.', ',');
+    return units === 'imperial' ? `${thousands}k lb` : `${thousands} ton`;
+  });
+}
+
 /** "82,5" in the user's unit -> kg. null when it is empty or not a number. */
 export function parseWeight(text: string, units: UnitSystem): number | null {
   const clean = text.trim().replace(',', '.');

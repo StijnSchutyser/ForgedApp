@@ -15,7 +15,7 @@ type Props = {
 };
 
 /**
- * The glow at the top of a page with a top bar. It starts in the colour of that bar, so the two run
+ * The glow at the top of a page with a top bar, for reports (DESIGN.md, rule 12). It starts in the colour of that bar, so the two run
  * into each other. Put it first in a ScrollView without padding.
  */
 export default function PageHero({ eyebrow, title, subtitle, children }: Props) {

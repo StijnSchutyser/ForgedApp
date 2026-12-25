@@ -41,7 +41,7 @@ export default function ForgotPasswordScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={['bottom']}>
         <View style={styles.center}>
-          <StatusHero
+          <StatusHero glow
             icon={Mail}
             title="Check je mailbox"
             body={`Als er een account bestaat voor ${sentTo}, ontvang je een mail met een link om een nieuw wachtwoord te kiezen. Open die link op deze telefoon.`}

@@ -105,6 +105,7 @@ export default function ClientScreen() {
       >
         <ProfileHeader name={name} detail={goalsText(profile)} avatarUrl={profile.avatar_url} />
         <LastWorkout
+          replies={client.replies}
           workouts={client.workouts}
           parq={client.forms?.find((f) => f.form === 'parq')}
           week={weekText}
@@ -125,7 +126,7 @@ export default function ClientScreen() {
           />
         </View>
 
-        <ListSection title="Opvolgen">
+        <ListSection title="Opvolgen" large>
           <ListRow
             label="Toen en nu"
             detail="De beste sets van twee periodes"
@@ -153,7 +154,7 @@ export default function ClientScreen() {
         </ListSection>
 
         {client.forms && (
-          <ListSection title="Formulieren">
+          <ListSection title="Formulieren" large>
             {FORM_KEYS.map((key) => {
               const sent = client.forms?.find((f) => f.form === key);
               if (!sent) return <ListRow key={key} label={FORMS[key].title} value="Nog niet ingevuld" />;
@@ -172,7 +173,7 @@ export default function ClientScreen() {
           </ListSection>
         )}
 
-        <ListSection title="Schema’s">
+        <ListSection title="Schema’s" large>
           {client.plans.length === 0 ? (
             <ListRow label="Nog geen schema’s" disabled />
           ) : (
@@ -189,12 +190,12 @@ export default function ClientScreen() {
           )}
         </ListSection>
 
-        <ListSection title="Over je klant">
+        <ListSection title="Over je klant" large>
           <ListRow label="Weekdoel" value={profile.weekly_goal ? timesPerWeek(profile.weekly_goal) : 'Niet opgegeven'} />
           <ListRow label="Ervaring" value={experienceText(profile)} />
         </ListSection>
 
-        <ListSection title="Lichaam">
+        <ListSection title="Lichaam" large>
           <ListRow label="Geslacht" value={genderText(profile)} />
           <ListRow label="Leeftijd" value={ageText(profile)} />
           <ListRow label="Lengte" value={heightText(profile)} />

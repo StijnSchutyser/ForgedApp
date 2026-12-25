@@ -72,7 +72,7 @@ export default function ProInfoSheet() {
         <Text style={styles.title} accessibilityRole="header">
           Forged voor professionals
         </Text>
-        <Text style={styles.body}>Voor personal trainers die hun klanten ook buiten de gym willen opvolgen.</Text>
+        <Text style={styles.body}>Voor Personal Trainers die hun klanten ook buiten de gym willen opvolgen.</Text>
       </View>
 
       <View style={styles.features}>

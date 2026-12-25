@@ -75,9 +75,9 @@ function FormPage({ formKey }: { formKey: FormKey }) {
         {title}
         <EmptyState
           icon={UserPlus}
-          title="Koppel eerst met je trainer"
-          body="Dit formulier is voor je personal trainer. Zodra jullie gekoppeld zijn, kan je het invullen."
-          action={{ label: 'Koppelen met je trainer', onPress: () => router.replace('/link-trainer') }}
+          title="Koppel eerst met je Personal Trainer"
+          body="Dit formulier is voor je Personal Trainer. Zodra jullie gekoppeld zijn, kan je het invullen."
+          action={{ label: 'Koppelen met je Personal Trainer', onPress: () => router.replace('/link-trainer') }}
         />
       </>
     );

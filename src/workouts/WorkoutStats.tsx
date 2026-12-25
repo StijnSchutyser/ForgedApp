@@ -2,7 +2,7 @@ import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { colors, space, typography } from '../design-system/theme';
 import type { UnitSystem } from '../profile/types';
-import { durationText, volumeText } from './format';
+import { durationText, shortVolumes } from './format';
 import { setCount, volumeKg } from './stats';
 import type { Workout } from './types';
 
@@ -16,21 +16,19 @@ export default function WorkoutStats({ workout, units }: { workout: Workout; uni
   const stats = [
     { label: 'Duur', value: durationText(workout.started_at, workout.finished_at) },
     { label: 'Sets', value: String(setCount(workout)) },
-    ...(volume > 0 ? [{ label: 'Volume', value: volumeText(volume, units), wide: true }] : []),
+    ...(volume > 0 ? [{ label: 'Volume', value: shortVolumes([volume], units)[0] }] : []),
   ];
   return (
     <View style={!stacked && styles.row}>
-      {stats.map(({ label, value, wide }) => (
+      {stats.map(({ label, value }) => (
         <View
           key={label}
-          style={stacked ? styles.line : [styles.stat, wide && styles.wide]}
+          style={stacked ? styles.line : styles.stat}
           accessible
           accessibilityLabel={`${label}: ${value}`}
         >
           <Text style={styles.label}>{label}</Text>
-          <Text style={styles.value} numberOfLines={stacked ? undefined : 1} adjustsFontSizeToFit={!stacked}>
-            {value}
-          </Text>
+          <Text style={styles.value}>{value}</Text>
         </View>
       ))}
     </View>
@@ -38,9 +36,9 @@ export default function WorkoutStats({ workout, units }: { workout: Workout; uni
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: space[3] },
-  stat: { flex: 1, gap: space[1] },
-  wide: { flex: 1.4 },
+  // Each as wide as its own number, so "1 u 12 min" never gets cut; on a narrow phone the last one moves down.
+  row: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space[4], rowGap: space[3] },
+  stat: { flexGrow: 1, gap: space[1] },
   line: {
     flexDirection: 'row',
     flexWrap: 'wrap',

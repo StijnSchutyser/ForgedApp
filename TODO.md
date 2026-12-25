@@ -7,18 +7,21 @@ Open punten voor Forged. Vink af met `[x]` wanneer iets klaar is.
 Weet je niet meer welke SQL al uitgevoerd is? Plak `supabase/check.sql` in Supabase → SQL Editor en klik op
 Run. Je ziet dan per bestand of het in orde is.
 
-- [ ] **SQL voor signalen van klanten uitvoeren.** Plak
+- [ ] **SQL voor antwoorden bij workouts uitvoeren.** Plak
+      `supabase/migrations/20261226010000_workout_replies.sql` in Supabase → SQL Editor en klik op Run. Zonder
+      deze stap werkt de rest van de app gewoon, maar ziet een Personal Trainer geen knop om te antwoorden.
+- [x] **SQL voor signalen van klanten uitvoeren.** Plak
       `supabase/migrations/20261226000000_client_signals.sql` in Supabase → SQL Editor en klik op Run. Zonder
       deze stap werkt de rest van de app gewoon, maar ziet een trainer pijn, opmerkingen en een "ja" op de PAR-Q
       niet in de klantenlijst en krijgt die er geen melding van.
-- [ ] **SQL voor rapporten uitvoeren.** Plak
+- [x] **SQL voor rapporten uitvoeren.** Plak
       `supabase/migrations/20261225220000_client_reports.sql` in Supabase → SQL Editor en klik op Run. Zonder
       deze stap werkt de rest van de app gewoon, maar kan een trainer geen rapporten sturen.
-- [ ] **SQL voor check-ins rond workouts uitvoeren.** Plak
+- [x] **SQL voor check-ins rond workouts uitvoeren.** Plak
       `supabase/migrations/20261225180000_workout_check_ins.sql` in Supabase → SQL Editor en klik op Run,
       vóór je deze versie online zet. Zonder deze stap kunnen klanten met een trainer hun workout niet
       bewaren.
-- [ ] **SQL voor de PAR-Q en het intakeformulier uitvoeren.** Plak
+- [x] **SQL voor de PAR-Q en het intakeformulier uitvoeren.** Plak
       `supabase/migrations/20261225000000_client_forms.sql` in Supabase → SQL Editor en klik op Run, na de
       SQL voor schema's sturen hieronder. Zonder deze stap werkt de rest van de app gewoon, maar krijgen
       klanten geen to-do's.
@@ -81,6 +84,11 @@ Run. Je ziet dan per bestand of het in orde is.
 
 ## Later
 
+- [ ] **Intakeformulier korter laten beginnen.** Het heeft 67 vragen in 8 delen, zonder verschil tussen nodig en
+      handig. Stijn duidt aan wat nodig is voor de eerste workout; de rest kan een klant later invullen. Verander
+      nooit een `id` van een vraag (punt 14 uit de designkritiek van 25 december 2026).
+- [ ] **Rijen met "Binnenkort" verbergen** tot ze werken: Apple Health en Strava in Instellingen, Betaalmethode en
+      Facturen in het professionele account (punt 15 uit de designkritiek).
 - [ ] **Widget van de app maken** voor het beginscherm van de telefoon. Pas beginnen wanneer de app klaar
       is voor een eerste lancering. Bepaal dan eerst wat de widget toont.
 - [ ] **Abonnement voor professionals.** Nu is een professioneel account gratis en meteen actief. Bepaal

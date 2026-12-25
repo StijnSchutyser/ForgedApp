@@ -8,11 +8,23 @@ import { exercisesText, type Plan } from './types';
 
 const ios = Platform.OS === 'ios';
 
-type Props = { plan: Plan; onPress: () => void; onStart: () => void };
+type Props = {
+  plan: Plan;
+  /** The workout of this plan is going on. */
+  running?: boolean;
+  onPress: () => void;
+  onStart: () => void;
+};
 
-/** One plan in the Schema's tab. Tap to open it, or start a workout with the play button. */
-export default function PlanCard({ plan, onPress, onStart }: Props) {
-  const eyebrow = [plan.trainer_id && 'Van je trainer', plan.exercises.length > 0 && exercisesText(plan)].filter(Boolean).join(' · ');
+/** One plan in the Schema's tab. Tap to open it, or start its workout (or go on with it) with the play button. */
+export default function PlanCard({ plan, running = false, onPress, onStart }: Props) {
+  const eyebrow = [
+    running ? 'Nu bezig' : plan.trainer_id && 'Van je Personal Trainer',
+    // The number stays on one line with its word.
+    plan.exercises.length > 0 && exercisesText(plan).replace(' ', '\u00a0'),
+  ]
+    .filter(Boolean)
+    .join(' · ');
   return (
     <View style={styles.wrapper}>
       <Pressable
@@ -42,7 +54,7 @@ export default function PlanCard({ plan, onPress, onStart }: Props) {
       </Pressable>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${plan.name} starten`}
+        accessibilityLabel={running ? `Verder gaan met ${plan.name}` : `${plan.name} starten`}
         onPress={onStart}
         android_ripple={{ color: colors.disabledFill, borderless: true }}
         style={({ pressed }) => [styles.start, ios && pressed && styles.startPressed]}

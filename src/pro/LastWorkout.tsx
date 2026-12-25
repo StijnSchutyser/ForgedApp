@@ -8,6 +8,7 @@ import { colors, icon } from '../design-system/theme';
 import type { SubmittedForm } from '../forms/formsApi';
 import { parqYesCount, yesText } from '../forms/parqAdvice';
 import { painOf, remarksOf } from '../progress/feel';
+import type { Reply } from '../replies/types';
 import { dateText } from '../workouts/format';
 import type { Workout } from '../workouts/types';
 import { recentWorkouts } from './signals';
@@ -19,6 +20,8 @@ type Props = {
   /** Newest first. */
   workouts: Workout[];
   parq?: SubmittedForm;
+  /** What the trainer wrote back. */
+  replies?: Reply[];
   /** "2 van 3 dagen" */
   week: string;
   onOpenWorkout: (id: string) => void;
@@ -26,7 +29,7 @@ type Props = {
 };
 
 /** What a trainer wants to know first about a client: pain, remarks, and how the last workout went. */
-export default function LastWorkout({ workouts, parq, week, onOpenWorkout, onOpenParq }: Props) {
+export default function LastWorkout({ workouts, parq, replies = [], week, onOpenWorkout, onOpenParq }: Props) {
   const last = workouts.at(0);
   const recent = recentWorkouts(workouts);
   const yes = parq ? parqYesCount(parq.answers) : 0;
@@ -42,12 +45,12 @@ export default function LastWorkout({ workouts, parq, week, onOpenWorkout, onOpe
   return (
     <>
       {(yes > 0 || mentions.length > 0) && (
-        <ListSection title="Let op">
+        <ListSection title="Let op" large>
           {mentions.slice(0, all ? undefined : SHOWN).map(({ kind, workoutId, date, text }) => (
             <ListRow
               key={kind + workoutId}
               label={text}
-              detail={`${kind === 'pain' ? 'Pijn of ongemak' : 'Opmerking voor jou'}, ${dateText(new Date(date))}`}
+              detail={`${kind === 'pain' ? 'Pijn of ongemak' : 'Opmerking voor jou'}, ${dateText(new Date(date))}${replies.some((r) => r.workout_id === workoutId) ? '. Beantwoord' : ''}`}
               leading={
                 <Icon
                   icon={kind === 'pain' ? CircleAlert : MessageCircle}
@@ -78,7 +81,7 @@ export default function LastWorkout({ workouts, parq, week, onOpenWorkout, onOpe
           )}
         </ListSection>
       )}
-      <ListSection title="Laatste workout">
+      <ListSection title="Laatste workout" large>
         {last ? (
           <ListRow
             label={last.name}

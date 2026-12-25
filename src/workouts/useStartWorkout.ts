@@ -11,7 +11,13 @@ import { useDraft } from './DraftProvider';
 import { previousSets } from './stats';
 import { useWorkouts } from './WorkoutsProvider';
 
-/** Starts a workout from a plan, or an empty one, and opens the logging screen. */
+/** The plan whose workout is going on; null without one. Nothing is going on yet during the check-in. */
+export function useRunningPlanId() {
+  const { draft } = useDraft();
+  return draft && draft.phase !== 'checkIn' ? draft.planId : null;
+}
+
+/** Starts a workout from a plan, or an empty one, and opens the logging screen. Goes on with one that already runs. */
 export function useStartWorkout() {
   const { draft, setDraft } = useDraft();
   const { workouts } = useWorkouts();
@@ -37,6 +43,7 @@ export function useStartWorkout() {
   return (plan?: Plan) => {
     // During the check-in nothing is done yet, so nothing gets lost.
     if (!draft || draft.phase === 'checkIn') return start(plan);
+    if (plan && draft.planId === plan.id) return router.push('/workout/active');
     openActionSheet({
       icon: Dumbbell,
       title: 'Je hebt nog een workout lopen',

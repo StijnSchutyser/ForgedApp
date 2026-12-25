@@ -83,6 +83,6 @@ export function useForms() {
 /** "Stijn", or "Stijn en Lisa" with two trainers. */
 export function trainerNames(trainers: Trainer[] | null) {
   const names = (trainers ?? []).map((t) => t.name).filter((name) => name !== null);
-  if (names.length === 0) return 'je trainer';
+  if (names.length === 0) return 'je Personal Trainer';
   return names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} en ${names.at(-1)}`;
 }

@@ -2,16 +2,16 @@ import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import PageHero from '../components/PageHero';
 import SectionHeading from '../components/SectionHeading';
-import { colors, layout, space, typography } from '../design-system/theme';
+import { colors, layout, space, surfaces, typography } from '../design-system/theme';
 import type { UnitSystem } from '../profile/types';
 import type { Workout } from '../workouts/types';
 import AgainstPicker from './AgainstPicker';
 import { comparisons, firstChoice, type Against } from './compare';
+import ComparisonTitle from './ComparisonTitle';
 import ExerciseComparisons from './ExerciseComparisons';
 import PeriodTable from './PeriodTable';
-import { headline, periodText, subline } from './text';
+import { periodText } from './text';
 import TooEarly from './TooEarly';
 
 type Props = {
@@ -34,27 +34,26 @@ export default function ComparisonPage({ workouts, units, onOpen, initial, foote
   const { exercises, added, then, now } = comparison;
   return (
     <SafeAreaView style={styles.safe} edges={['bottom']}>
-      <ScrollView>
-        <PageHero title={headline(comparison)} subtitle={subline(comparison)}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <ComparisonTitle comparison={comparison} />
+        <View style={styles.card}>
           <PeriodTable comparison={comparison} units={units} />
-        </PageHero>
-        <View style={styles.content}>
-          <AgainstPicker options={options} value={comparison.against} onChange={setChosen} />
-          <View style={styles.section}>
-            <View>
-              <SectionHeading>Per oefening</SectionHeading>
-              <Text style={styles.caption}>
-                Beste set van {periodText(then)} en {periodText(now)}
-              </Text>
-            </View>
-            {exercises.length > 0 ? (
-              <ExerciseComparisons exercises={exercises} units={units} onOpen={onOpen} />
-            ) : (
-              <Text style={styles.body}>Geen enkele oefening staat in beide periodes.</Text>
-            )}
-            {added.length > 0 && <Text style={styles.note}>Nieuw sinds toen, dus nog niet vergeleken: {added.join(', ')}.</Text>}
-            {footer && <Text style={styles.note}>{footer}</Text>}
+        </View>
+        <AgainstPicker options={options} value={comparison.against} onChange={setChosen} />
+        <View style={styles.section}>
+          <View>
+            <SectionHeading>Per oefening</SectionHeading>
+            <Text style={styles.caption}>
+              Beste set van {periodText(then)} en {periodText(now)}
+            </Text>
           </View>
+          {exercises.length > 0 ? (
+            <ExerciseComparisons exercises={exercises} units={units} onOpen={onOpen} />
+          ) : (
+            <Text style={styles.body}>Geen enkele oefening staat in beide periodes.</Text>
+          )}
+          {added.length > 0 && <Text style={styles.note}>Nieuw sinds toen, dus nog niet vergeleken: {added.join(', ')}.</Text>}
+          {footer && <Text style={styles.note}>{footer}</Text>}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -64,6 +63,7 @@ export default function ComparisonPage({ workouts, units, onOpen, initial, foote
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
   content: { padding: layout.screenMargin, gap: layout.sectionGap },
+  card: { ...surfaces.card, padding: space[4] },
   section: { gap: space[3] },
   caption: { ...typography.caption, color: colors.textMuted },
   body: { ...typography.body, color: colors.textSecondary },

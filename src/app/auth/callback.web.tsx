@@ -35,7 +35,7 @@ export default function AuthCallback() {
     <SafeAreaView style={styles.safe}>
       <View style={styles.center}>
         {failed ? (
-          <StatusHero icon={CircleAlert} title="Inloggen is niet gelukt" body="Probeer het opnieuw, of log in met je e-mailadres." />
+          <StatusHero glow icon={CircleAlert} title="Inloggen is niet gelukt" body="Probeer het opnieuw, of log in met je e-mailadres." />
         ) : (
           <ActivityIndicator color={colors.textPrimary} />
         )}

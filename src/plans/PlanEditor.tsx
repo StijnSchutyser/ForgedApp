@@ -1,5 +1,5 @@
 import { usePreventRemove } from 'expo-router';
-import { PencilOff, Plus, Trash2 } from 'lucide-react-native';
+import { ChevronDown, ChevronUp, PencilOff, Plus, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -85,6 +85,13 @@ export default function PlanEditor({ plan: initial, ownTags, saveLabel, onSave, 
   /** The part whose order is being changed. */
   const [ordering, setOrdering] = useState<PartKey | null>(null);
   const [dragging, setDragging] = useState(false);
+  /** Shows the parts that aren't in the plan yet. */
+  const [addingPart, setAddingPart] = useState(false);
+  const [tagsOpen, setTagsOpen] = useState(false);
+
+  // Almost every plan has strength; the other parts are there once they have an exercise.
+  const isUsed = ({ key }: (typeof PLAN_PARTS)[number]) => key === 'strength' || exercises.some((e) => e.part === key);
+  const unused = PLAN_PARTS.filter((part) => !isUsed(part));
 
   const changed =
     name !== (plan?.name ?? '') ||
@@ -160,6 +167,17 @@ export default function PlanEditor({ plan: initial, ownTags, saveLabel, onSave, 
       }));
   }
 
+  function choose(part: PartKey) {
+    pickExercises({
+      part,
+      selected: exercisesInPart(exercises, part).map((e) => e.exercise_id),
+      onDone: (ids) => {
+        setExercises((current) => withPart(current, part, ids));
+        setAddingPart(false);
+      },
+    });
+  }
+
   function removeExercise(exercise: PlanExercise) {
     const before = exercises;
     const index = before.findIndex((e) => isSame(e, exercise));
@@ -217,7 +235,7 @@ export default function PlanEditor({ plan: initial, ownTags, saveLabel, onSave, 
         <View style={styles.section}>
           <SectionHeading>Onderdelen</SectionHeading>
           <Linked>
-            {PLAN_PARTS.map((part) => {
+            {PLAN_PARTS.filter(isUsed).map((part) => {
               const chosen = exercisesInPart(exercises, part.key);
               const groups = groupBlocks(chosen);
               const isOrdering = ordering === part.key && groups.length > 1;
@@ -228,13 +246,7 @@ export default function PlanEditor({ plan: initial, ownTags, saveLabel, onSave, 
                     leading={<IconTile icon={part.icon} tone={chosen.length > 0 ? 'ember' : 'neutral'} />}
                     trailing={<Icon icon={Plus} size={icon.sizeInline} color={colors.brandPrimary} />}
                     accessibilityHint="Oefeningen toevoegen"
-                    onPress={() =>
-                      pickExercises({
-                        part: part.key,
-                        selected: chosen.map((e) => e.exercise_id),
-                        onDone: (ids) => setExercises((current) => withPart(current, part.key, ids)),
-                      })
-                    }
+                    onPress={() => choose(part.key)}
                   />
                   {groups.length > 1 && (
                     <View style={styles.order}>
@@ -291,21 +303,52 @@ export default function PlanEditor({ plan: initial, ownTags, saveLabel, onSave, 
               );
             })}
           </Linked>
-          <Text style={styles.footnote}>Vul alleen de onderdelen in die je nodig hebt.</Text>
+          {unused.length > 0 && (
+            <ListSection>
+              <ListRow
+                label="Onderdeel toevoegen"
+                detail={addingPart ? undefined : 'Warm-up, cardio en meer'}
+                expanded={addingPart}
+                trailing={<Icon icon={addingPart ? ChevronUp : ChevronDown} size={icon.sizeInline} color={colors.textMuted} />}
+                onPress={() => setAddingPart(!addingPart)}
+              />
+              {addingPart &&
+                unused.map((part) => (
+                  <ListRow
+                    key={part.key}
+                    label={part.label}
+                    leading={<IconTile icon={part.icon} />}
+                    trailing={<Icon icon={Plus} size={icon.sizeInline} color={colors.brandPrimary} />}
+                    accessibilityHint="Oefeningen toevoegen"
+                    onPress={() => choose(part.key)}
+                  />
+                ))}
+            </ListSection>
+          )}
         </View>
 
         <View style={styles.section}>
-          <SectionHeading>Tags</SectionHeading>
-          <TagPicker
-            value={tags}
-            onChange={setTags}
-            suggested={suggestTags(
-              name,
-              description,
-              exercises.map((e) => ({ part: e.part, area: findExercise(e.exercise_id)?.area })),
-            )}
+          <ListSection>
+            <ListRow
+              label="Tags"
+              detail={tags.length > 0 ? tags.join(', ') : 'Optioneel, om je schema’s te herkennen'}
+              expanded={tagsOpen}
+              trailing={<Icon icon={tagsOpen ? ChevronUp : ChevronDown} size={icon.sizeInline} color={colors.textMuted} />}
+              onPress={() => setTagsOpen(!tagsOpen)}
+            />
+          </ListSection>
+          {tagsOpen && (
+            <TagPicker
+              value={tags}
+              onChange={setTags}
+              suggested={suggestTags(
+                name,
+                description,
+                exercises.map((e) => ({ part: e.part, area: findExercise(e.exercise_id)?.area })),
+              )}
             ownTags={ownTags}
           />
+          )}
         </View>
 
         {onDelete && (
@@ -341,6 +384,5 @@ const styles = StyleSheet.create({
   order: { alignItems: 'flex-end', paddingHorizontal: space[4], paddingVertical: space[3] },
   block: { gap: space[2], paddingHorizontal: space[4], paddingBottom: space[2] },
   caption: { ...typography.label, color: colors.textSecondary },
-  footnote: { ...typography.caption, color: colors.textMuted, paddingHorizontal: space[4] },
   footer: { paddingHorizontal: layout.screenMargin, paddingTop: space[3], paddingBottom: space[2], gap: space[2] },
 });

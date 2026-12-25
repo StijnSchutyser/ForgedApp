@@ -22,7 +22,7 @@ export default function LockScreen() {
   return (
     <SafeAreaView style={styles.overlay}>
       <View style={styles.center}>
-        <StatusHero icon={Lock} title="Forged is vergrendeld" body={`Ontgrendel met ${label} om verder te gaan.`} />
+        <StatusHero glow icon={Lock} title="Forged is vergrendeld" body={`Ontgrendel met ${label} om verder te gaan.`} />
       </View>
       <View style={styles.footer}>
         <PrimaryButton label={`Ontgrendelen met ${label}`} onPress={unlock} />

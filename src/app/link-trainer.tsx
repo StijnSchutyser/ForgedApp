@@ -8,13 +8,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../auth/AuthProvider';
 import { openActionSheet } from '../components/ActionSheet';
 import Avatar from '../components/Avatar';
-import FloatingPanel from '../components/FloatingPanel';
 import { ListRow, ListSection } from '../components/List';
 import PrimaryButton from '../components/PrimaryButton';
-import Scene from '../components/Scene';
 import StatusHero from '../components/StatusHero';
 import { FieldMessage } from '../components/TextField';
-import { colors, layout, space, typography } from '../design-system/theme';
+import { colors, layout, space, surfaces, typography } from '../design-system/theme';
 import { FORMS } from '../forms/questions';
 import { useForms } from '../forms/FormsProvider';
 import { qrText, readableCode } from '../pro/linkCode';
@@ -29,8 +27,8 @@ import { errorText } from '../lib/errors';
 const CHECK_MS = 3000;
 
 const STEPS = [
-  'Laat je trainer in Forged bij Klanten een klant toevoegen.',
-  'Hou deze code voor de camera van je trainer.',
+  'Laat je Personal Trainer in Forged bij Klanten een klant toevoegen.',
+  'Hou deze code voor de camera van je Personal Trainer.',
   'Je ziet het hier meteen als de koppeling gelukt is.',
 ];
 
@@ -43,14 +41,15 @@ const SHARED = [
   ['Je formulieren', 'De PAR-Q en het intakeformulier, met je medische antwoorden'],
 ] as const;
 
-/** Everything save_client_plan() and send_client_report() let a trainer do. */
+/** Everything save_client_plan(), send_client_report() and reply_to_workout() let a trainer do. */
 const ALLOWED = [
   ['Schema’s sturen', 'Ze staan meteen tussen je eigen schema’s'],
   ['Je schema’s aanpassen', 'Ook de schema’s die je zelf maakte'],
   ['Rapporten sturen', 'Een overzicht van je vooruitgang, uit de workouts die je deelt'],
+  ['Antwoorden bij een workout', 'Een kort bericht bij een workout die je deelt'],
 ] as const;
 
-const nameOf = (trainer: Trainer) => trainer.name ?? 'Je trainer';
+const nameOf = (trainer: Trainer) => trainer.name ?? 'Je Personal Trainer';
 
 /** Linking with a personal trainer: what they will see, then the QR code they scan. */
 export default function LinkTrainerScreen() {
@@ -115,7 +114,7 @@ export default function LinkTrainerScreen() {
     openActionSheet({
       icon: Link2Off,
       title: `Koppeling met ${nameOf(trainer)} stoppen?`,
-      body: 'Je trainer ziet je gegevens en workouts dan niet meer. De schema’s die je kreeg, blijven staan.',
+      body: 'Je Personal Trainer ziet je gegevens en workouts dan niet meer. De schema’s die je kreeg, blijven staan.',
       actions: [
         {
           label: 'Koppeling stoppen',
@@ -147,7 +146,7 @@ export default function LinkTrainerScreen() {
             icon={UserCheck}
             title="Gekoppeld!"
             body={`${nameOf(linked)} kan je workouts nu volgen en je schema’s sturen. Je kan de koppeling altijd stoppen in je profiel.`}
-            hint={todos?.length ? 'Je trainer wil je graag wat beter leren kennen. Je to-do’s staan ook op Home.' : undefined}
+            hint={todos?.length ? 'Je Personal Trainer wil je graag wat beter leren kennen. Je to-do’s staan ook op Home.' : undefined}
           />
         </ScrollView>
         <View style={styles.footer}>
@@ -189,14 +188,16 @@ export default function LinkTrainerScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['bottom']}>
       <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.intro}>
-          <Text style={styles.title} accessibilityRole="header">
-            Train samen met je personal trainer
-          </Text>
-          <Text style={styles.body}>Je trainer scant je QR-code en kan daarna je workouts volgen en je schema’s sturen.</Text>
-        </View>
-
-        {!!trainers?.length && (
+        {!trainers?.length ? (
+          <View style={styles.intro}>
+            <Text style={styles.title} accessibilityRole="header">
+              Train samen met je Personal Trainer
+            </Text>
+            <Text style={styles.body}>
+              Je Personal Trainer scant je QR-code en kan daarna je workouts volgen en je schema’s sturen.
+            </Text>
+          </View>
+        ) : (
           <ListSection title="Gekoppeld">
             {trainers.map((trainer) => (
               <ListRow
@@ -212,14 +213,14 @@ export default function LinkTrainerScreen() {
           </ListSection>
         )}
 
-        <ListSection title="Dit ziet je trainer">
+        <ListSection title="Dit ziet je Personal Trainer">
           {SHARED.map(([label, detail]) => (
             <ListRow key={label} label={label} detail={detail} />
           ))}
         </ListSection>
         <ListSection
-          title="Dit kan je trainer doen"
-          footer="Je trainer kan geen schema’s verwijderen, en je workouts en gegevens niet aanpassen. Je kan de koppeling altijd stoppen."
+          title="Dit kan je Personal Trainer doen"
+          footer="Je Personal Trainer kan geen schema’s verwijderen, en je workouts en gegevens niet aanpassen. Je kan de koppeling altijd stoppen."
         >
           {ALLOWED.map(([label, detail]) => (
             <ListRow key={label} label={label} detail={detail} />
@@ -228,13 +229,19 @@ export default function LinkTrainerScreen() {
       </ScrollView>
       <View style={styles.footer}>
         {error && <FieldMessage text={error} />}
-        <PrimaryButton label="Toon mijn QR-code" onPress={showCode} loading={busy} />
+        {/* Linked already: this is only for a second one, so it doesn't ask for attention. */}
+        <PrimaryButton
+          label={trainers?.length ? 'Nog een Personal Trainer koppelen' : 'Toon mijn QR-code'}
+          variant={trainers?.length ? 'secondary' : 'primary'}
+          onPress={showCode}
+          loading={busy}
+        />
       </View>
     </SafeAreaView>
   );
 }
 
-/** The QR code on the glow, with the time it still works. */
+/** The QR code on a card, with the time it still works. */
 function CodeCard({ code, onRenew, renewing }: { code: LinkCode; onRenew: () => void; renewing: boolean }) {
   const { width } = useWindowDimensions();
   const [now, setNow] = useState(() => Date.now());
@@ -248,32 +255,28 @@ function CodeCard({ code, onRenew, renewing }: { code: LinkCode; onRenew: () => 
   const size = Math.min(width - (layout.screenMargin + space[4] + space[6]) * 2, QR_MAX);
 
   return (
-    <Scene>
-      <View style={styles.codeCard}>
-        <FloatingPanel style={styles.codePanel}>
-          {left > 0 ? (
-            <>
-              <QrCode text={qrText(code.code)} size={size} label="QR-code om te koppelen met je trainer" />
-              <View style={styles.codeText}>
-                <Text style={styles.caption}>Of geef deze code door</Text>
-                <Text style={styles.code} accessibilityLabel={code.code.split('').join(' ')} selectable>
-                  {readableCode(code.code)}
-                </Text>
-                <Text style={styles.caption}>Nog {time} geldig, en maar één keer te gebruiken</Text>
-              </View>
-            </>
-          ) : (
-            <>
-              <Text style={styles.title}>Deze code is verlopen</Text>
-              <Text style={styles.body}>Zo kan niemand je code later nog gebruiken.</Text>
-              <View style={styles.renew}>
-                <PrimaryButton label="Nieuwe QR-code" onPress={onRenew} loading={renewing} />
-              </View>
-            </>
-          )}
-        </FloatingPanel>
-      </View>
-    </Scene>
+    <View style={styles.codeCard}>
+      {left > 0 ? (
+        <>
+          <QrCode text={qrText(code.code)} size={size} label="QR-code om te koppelen met je Personal Trainer" />
+          <View style={styles.codeText}>
+            <Text style={styles.caption}>Of geef deze code door</Text>
+            <Text style={styles.code} accessibilityLabel={code.code.split('').join(' ')} selectable>
+              {readableCode(code.code)}
+            </Text>
+            <Text style={styles.caption}>Nog {time} geldig, en maar één keer te gebruiken</Text>
+          </View>
+        </>
+      ) : (
+        <>
+          <Text style={styles.title}>Deze code is verlopen</Text>
+          <Text style={styles.body}>Zo kan niemand je code later nog gebruiken.</Text>
+          <View style={styles.renew}>
+            <PrimaryButton label="Nieuwe QR-code" onPress={onRenew} loading={renewing} />
+          </View>
+        </>
+      )}
+    </View>
   );
 }
 
@@ -287,8 +290,7 @@ const styles = StyleSheet.create({
   intro: { gap: space[2] },
   title: { ...typography.title, color: colors.textPrimary, textAlign: 'center' },
   body: { ...typography.body, color: colors.textSecondary, textAlign: 'center' },
-  codeCard: { alignSelf: 'stretch', padding: space[4] },
-  codePanel: { alignItems: 'center' },
+  codeCard: { ...surfaces.card, alignItems: 'center', gap: space[4], padding: space[6] },
   codeText: { alignItems: 'center', gap: space[1] },
   code: { ...typography.display, fontVariant: ['tabular-nums'], color: colors.textPrimary },
   caption: { ...typography.caption, color: colors.textMuted, textAlign: 'center' },

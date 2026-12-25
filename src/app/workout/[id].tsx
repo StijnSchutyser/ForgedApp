@@ -10,6 +10,8 @@ import PrimaryButton from '../../components/PrimaryButton';
 import { FieldMessage } from '../../components/TextField';
 import { colors, layout, space, typography } from '../../design-system/theme';
 import { useProfile } from '../../profile/ProfileProvider';
+import { useReplies } from '../../replies/RepliesProvider';
+import ReplyCard from '../../replies/ReplyCard';
 import WorkoutDetails from '../../workouts/WorkoutDetails';
 import { useWorkouts } from '../../workouts/WorkoutsProvider';
 import { deleteWorkout } from '../../workouts/workoutsApi';
@@ -19,6 +21,7 @@ export default function WorkoutScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { workouts, remove } = useWorkouts();
   const { profile } = useProfile();
+  const { replies } = useReplies();
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -73,7 +76,15 @@ export default function WorkoutScreen() {
         <Text style={styles.missing}>Deze workout is niet gevonden.</Text>
       ) : (
         <ScrollView contentContainerStyle={styles.content}>
-          <WorkoutDetails workout={workout} units={units} />
+          <WorkoutDetails
+            workout={workout}
+            units={units}
+            reply={replies
+              ?.filter((r) => r.workout_id === workout.id)
+              .map((r) => (
+                <ReplyCard key={r.id} title={`Antwoord van ${r.trainer_name ?? 'je Personal Trainer'}`} reply={r} />
+              ))}
+          />
 
           {error && <FieldMessage text={error} />}
           <PrimaryButton

@@ -6,8 +6,8 @@ import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAuth } from '../auth/AuthProvider';
+import IconTile from '../components/IconTile';
 import PrimaryButton from '../components/PrimaryButton';
-import Scene from '../components/Scene';
 import { FieldMessage } from '../components/TextField';
 import { Icon } from '../design-system/Icon';
 import { colors, icon, layout, space, typography } from '../design-system/theme';
@@ -57,8 +57,8 @@ export default function LevelUpSheet() {
 
   return (
     <View style={[styles.sheet, { paddingBottom: Platform.OS === 'ios' ? space[4] : bottom + space[4] }]}>
-      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <Scene icon={to.icon} />
+      <View style={styles.picture} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <IconTile icon={to.icon} size={72} tone="ember" />
         <View style={[styles.confetti, styles.confettiLeft]}>
           <Icon icon={PartyPopper} color={colors.textPrimary} />
         </View>
@@ -66,7 +66,7 @@ export default function LevelUpSheet() {
           <Icon icon={Sparkles} color={colors.textPrimary} />
         </View>
         <View style={[styles.confetti, styles.confettiLow]}>
-          <Icon icon={Star} size={icon.sizeSmall} color={colors.onBrand} />
+          <Icon icon={Star} size={icon.sizeSmall} color={colors.textPrimary} />
         </View>
       </View>
 
@@ -110,10 +110,11 @@ const styles = StyleSheet.create({
     gap: space[6],
     backgroundColor: colors.surfaceCard,
   },
+  picture: { alignItems: 'center', paddingVertical: space[4] },
   confetti: { position: 'absolute' },
-  confettiLeft: { left: '12%', top: '18%' },
-  confettiRight: { right: '12%', top: '14%' },
-  confettiLow: { right: '14%', bottom: '18%' },
+  confettiLeft: { left: '25%', top: '30%' },
+  confettiRight: { right: '25%', top: '10%' },
+  confettiLow: { right: '30%', bottom: '10%' },
   text: { gap: space[2] },
   title: { ...typography.display, color: colors.textPrimary, textAlign: 'center' },
   body: { ...typography.body, color: colors.textSecondary, textAlign: 'center' },

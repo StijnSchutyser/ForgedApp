@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { colors, space, typography } from '../design-system/theme';
 import type { UnitSystem } from '../profile/types';
-import { volumeText } from '../workouts/format';
+import { shortVolumes } from '../workouts/format';
 import { PERIOD_WEEKS, type Comparison } from './compare';
 import { decimalText } from './text';
 
@@ -13,11 +13,8 @@ export default function PeriodTable({ comparison: { then, now }, units }: { comp
   ];
   // Someone who only trains with body weight or on time has no volume to show.
   if (then.volume_kg || now.volume_kg) {
-    rows.push([
-      'Volume per week',
-      volumeText(then.volume_kg / PERIOD_WEEKS, units),
-      volumeText(now.volume_kg / PERIOD_WEEKS, units),
-    ]);
+    const volumes = shortVolumes([then.volume_kg / PERIOD_WEEKS, now.volume_kg / PERIOD_WEEKS], units);
+    rows.push(['Volume per week', ...volumes]);
   }
   return (
     <View style={styles.table}>
@@ -29,10 +26,10 @@ export default function PeriodTable({ comparison: { then, now }, units }: { comp
       {rows.map(([label, before, after]) => (
         <View key={label} style={styles.row} accessible accessibilityLabel={`${label}: toen ${before}, nu ${after}`}>
           <Text style={styles.label}>{label}</Text>
-          <Text style={[styles.value, styles.then]} numberOfLines={1} adjustsFontSizeToFit>
+          <Text style={[styles.value, styles.then]} numberOfLines={1}>
             {before}
           </Text>
-          <Text style={[styles.value, styles.now]} numberOfLines={1} adjustsFontSizeToFit>
+          <Text style={[styles.value, styles.now]} numberOfLines={1}>
             {after}
           </Text>
         </View>

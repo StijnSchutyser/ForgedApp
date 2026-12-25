@@ -8,9 +8,9 @@ import CheckInForm from '../../checkIns/CheckInForm';
 import ReviewForm from '../../checkIns/ReviewForm';
 import { openActionSheet } from '../../components/ActionSheet';
 import HeaderTextButton from '../../components/HeaderTextButton';
+import IconTile from '../../components/IconTile';
 import Linked from '../../components/Linked';
 import PrimaryButton from '../../components/PrimaryButton';
-import Scene from '../../components/Scene';
 import { FieldMessage } from '../../components/TextField';
 import { useUndo } from '../../components/UndoBar';
 import { colors, layout, radius, space, surfaces, typography } from '../../design-system/theme';
@@ -299,7 +299,7 @@ export default function ActiveWorkoutScreen() {
           >
             {draft.exercises.length === 0 && (
               <View style={styles.empty}>
-                <Scene icon={Dumbbell} />
+                <IconTile icon={Dumbbell} size={72} tone="ember" />
                 <Text style={styles.emptyText}>Voeg je eerste oefening toe en vul je sets in.</Text>
               </View>
             )}

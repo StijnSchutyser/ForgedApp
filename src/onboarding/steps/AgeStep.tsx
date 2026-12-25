@@ -21,7 +21,7 @@ export default function AgeStep({ value, onChange, onValid }: Props) {
     <View style={styles.container}>
       <StepHeader
         title="Hoe oud ben je?"
-        subtitle="Optioneel. Schuif naar je leeftijd of typ ze in. Alleen jij ziet het, en een trainer die je zelf koppelt."
+        subtitle="Optioneel. Schuif naar je leeftijd of typ ze in. Alleen jij ziet het, en een Personal Trainer die je zelf koppelt."
       />
       <TypedNumber look="hero" label="Leeftijd" unit="jaar" {...AGE} value={value} onChange={onChange} onValid={onValid} />
       <RulerPicker
