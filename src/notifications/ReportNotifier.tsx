@@ -3,7 +3,7 @@ import { AppState } from 'react-native';
 
 import { useAuth } from '../auth/AuthProvider';
 import { useReports } from '../reports/ReportsProvider';
-import { senderName, type Report } from '../reports/types';
+import type { Report } from '../reports/types';
 import { useNotifications } from './NotificationsProvider';
 
 /** How often to look for new reports while the app is open. */
