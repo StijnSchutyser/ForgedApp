@@ -85,4 +85,6 @@ De rusttimer (`src/rest/`) start na elke afgevinkte set, en bij een superset of 
 
 QR-codes komen uit `src/pro/QrCode.tsx`: carbon op chalk, afgeronde blokjes, het logo in het midden. Draai de kleuren niet om en maak de blokjes niet losser of het logo groter, want dan lezen sommige scanners de code niet meer.
 
-Een schema maken of aanpassen gebeurt altijd in `src/plans/PlanEditor.tsx`, voor je eigen schema's en voor die van een klant. Wat een trainer ziet en mag aanpassen, staat voor de klant in `src/app/link-trainer.tsx`; hou die lijst gelijk met de SQL-functies `client_details()` en `save_client_plan()`.
+Een schema maken of aanpassen gebeurt altijd in `src/plans/PlanEditor.tsx`, voor je eigen schema's en voor die van een klant. Wat een trainer ziet en mag aanpassen, staat voor de klant in `src/app/link-trainer.tsx`; hou die lijst gelijk met de SQL-functies `client_details()`, `client_forms_of()` en `save_client_plan()`.
+
+De PAR-Q en het intakeformulier staan in `src/forms/questions.ts`, het medische advies bij de PAR-Q in `src/forms/parqAdvice.ts`. De vragen en het advies komen uit de documenten van Stijn: verander de medische inhoud niet op eigen houtje, en verander nooit een `id`, want bewaarde antwoorden gebruiken die. Een formulier invullen gebeurt in delen, met één kaart per vraag en zonder gloed.

@@ -1,5 +1,5 @@
 import { router, Stack, useFocusEffect } from 'expo-router';
-import { CloudOff, Plus, Users } from 'lucide-react-native';
+import { Bell, CloudOff, Plus, Users } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -10,6 +10,7 @@ import { ListRow, ListSection } from '../../../components/List';
 import SearchField from '../../../components/SearchField';
 import { colors, layout, space, typography } from '../../../design-system/theme';
 import { matches } from '../../../lib/text';
+import { useNotifications } from '../../../notifications/NotificationsProvider';
 import { useClients } from '../../../pro/ClientsProvider';
 import { CLIENT_GYM, type Client } from '../../../pro/types';
 import { displayName } from '../../../profile/format';
@@ -28,6 +29,7 @@ const nameOf = (client: Client) => displayName(client, 'Klant zonder naam');
 /** Klanten tab: everyone the trainer is linked to, to search by name, and how their week is going. */
 export default function ClientsScreen() {
   const { clients, failed, refresh } = useClients();
+  const { unreadCount } = useNotifications();
   const [refreshing, setRefreshing] = useState(false);
   const [query, setQuery] = useState('');
 
@@ -84,7 +86,17 @@ export default function ClientsScreen() {
       {/* Not on the empty screen: its own button does the same. */}
       <Stack.Screen
         options={{
-          headerRight: () => <HeaderIconButton icon={Plus} accessibilityLabel="Klant toevoegen" onPress={addClient} />,
+          headerRight: () => (
+            <View style={styles.buttons}>
+              <HeaderIconButton
+                icon={Bell}
+                accessibilityLabel="Meldingen"
+                badge={unreadCount > 0}
+                onPress={() => router.push('/notifications')}
+              />
+              <HeaderIconButton icon={Plus} accessibilityLabel="Klant toevoegen" onPress={addClient} />
+            </View>
+          ),
         }}
       />
       <Text style={styles.title} accessibilityRole="header">
@@ -116,6 +128,7 @@ const styles = StyleSheet.create({
   screen: { backgroundColor: colors.surfaceCanvas },
   container: { padding: layout.screenMargin, gap: layout.sectionGap },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceCanvas },
+  buttons: { flexDirection: 'row', gap: space[6] },
   title: { ...typography.display, color: colors.textPrimary },
   nobody: { ...typography.body, color: colors.textSecondary, textAlign: 'center', paddingVertical: space[8] },
 });

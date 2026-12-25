@@ -7,6 +7,10 @@ Open punten voor Forged. Vink af met `[x]` wanneer iets klaar is.
 Weet je niet meer welke SQL al uitgevoerd is? Plak `supabase/check.sql` in Supabase → SQL Editor en klik op
 Run. Je ziet dan per bestand of het in orde is.
 
+- [ ] **SQL voor de PAR-Q en het intakeformulier uitvoeren.** Plak
+      `supabase/migrations/20261225000000_client_forms.sql` in Supabase → SQL Editor en klik op Run, na de
+      SQL voor schema's sturen hieronder. Zonder deze stap werkt de rest van de app gewoon, maar krijgen
+      klanten geen to-do's.
 - [ ] **SQL voor schema's sturen naar klanten uitvoeren.** Plak
       `supabase/migrations/20261223040000_trainer_plans.sql` in Supabase → SQL Editor en klik op Run, na
       de SQL voor Forged voor professionals hieronder. Zonder deze stap kan een trainer geen schema's
@@ -73,8 +77,8 @@ Run. Je ziet dan per bestand of het in orde is.
       De plek voor betaalmethode en facturen staat al klaar in het beheer.
 - [ ] **Gym van een klant.** Nu staat overal "Victory Gym" (`CLIENT_GYM` in `src/pro/types.ts`). Bepaal waar
       de gym vandaan komt: van de klant, de trainer of de gym zelf.
-- [ ] **Meldingen als de app dicht is.** Een klant krijgt nu een melding van een nieuw schema zodra Forged
-      open is of opnieuw geopend wordt. Echte pushmeldingen vragen een Apple Developer-account, een
+- [ ] **Meldingen als de app dicht is.** Een klant krijgt nu een melding van een nieuw schema of een to-do, en
+      een trainer van een ingevuld formulier, zodra Forged open is of opnieuw geopend wordt. Echte pushmeldingen vragen een Apple Developer-account, een
       development build en een stukje server in Supabase.
 - [ ] **QR-code scannen testen** met twee echte telefoons. De simulator heeft geen camera; daar kan je de
       code intypen.

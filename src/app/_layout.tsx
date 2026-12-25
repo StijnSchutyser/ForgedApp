@@ -12,7 +12,9 @@ import { ExercisePickerProvider } from '../exercises/ExercisePickerProvider';
 import ActionSheetHost from '../components/ActionSheet';
 import PrimaryButton from '../components/PrimaryButton';
 import ExperienceUpgradePrompt from '../experience/ExperienceUpgradePrompt';
+import { FormsProvider } from '../forms/FormsProvider';
 import { isSupabaseConfigured } from '../lib/supabase';
+import FormNotifier from '../notifications/FormNotifier';
 import NotificationTapHandler from '../notifications/NotificationTapHandler';
 import TrainerPlanNotifier from '../notifications/TrainerPlanNotifier';
 import WeeklyGoalReminder from '../notifications/WeeklyGoalReminder';
@@ -94,13 +96,14 @@ function RootNavigator() {
             <Stack.Screen name="client/[id]/send" options={{ headerShown: true, title: 'Schema sturen' }} />
             <Stack.Screen name="client/[id]/progress" options={{ headerShown: true, title: 'Voortgang' }} />
             <Stack.Screen name="client/[id]/workouts" options={{ headerShown: true, title: 'Voorbije workouts' }} />
+            <Stack.Screen name="client/[id]/form/[form]" options={{ headerShown: true, title: '' }} />
             <Stack.Screen name="client/[id]/plan/[planId]" options={{ headerShown: true, title: '' }} />
             <Stack.Screen name="client/[id]/workout/[workoutId]" options={{ headerShown: true, title: '' }} />
           </Stack.Protected>
           <Stack.Protected guard={openPart === '(tabs)' && mode === 'personal'} redirectTo={home}>
             <Stack.Screen name="link-trainer" options={{ headerShown: true, title: 'Je trainer' }} />
             <Stack.Screen name="pro-account" options={{ headerShown: true, title: 'Professioneel account' }} />
-            <Stack.Screen name="notifications" options={{ headerShown: true, title: 'Meldingen' }} />
+            <Stack.Screen name="form/[form]" options={{ headerShown: true, title: '' }} />
             {/* The user has to choose, so the sheet can't be swiped away. */}
             <Stack.Screen
               name="level-up"
@@ -122,6 +125,7 @@ function RootNavigator() {
           </Stack.Protected>
           <Stack.Protected guard={openPart === '(tabs)'} redirectTo={home}>
             <Stack.Screen name="settings" />
+            <Stack.Screen name="notifications" options={{ headerShown: true, title: 'Meldingen' }} />
             {/* The exercise picker, for the user's own plans and those for a client. */}
             <Stack.Screen name="exercises" options={{ headerShown: true, title: '' }} />
             <Stack.Screen
@@ -158,6 +162,8 @@ function RootNavigator() {
       {signedIn && onboarded && !busy && <WeeklyGoalReminder />}
       {/* Tells when the user's trainer sent a plan. */}
       {signedIn && onboarded && !busy && <TrainerPlanNotifier />}
+      {/* Tells a client which forms are left to fill in, and a trainer which ones came in. */}
+      {signedIn && onboarded && !busy && <FormNotifier />}
       {/* Keeps the rest timer going outside the app, and signals when it is over. */}
       {signedIn && onboarded && !busy && <RestTimerSync />}
       {/* Only does something in the web version: a sound after the rest, and the screen stays on. */}
@@ -208,15 +214,17 @@ export default function RootLayout() {
                 <NotificationsProvider>
                   <ProProvider>
                     <ClientsProvider>
-                      <PlansProvider>
-                        <WorkoutsProvider>
-                          <DraftProvider>
-                            <ExercisePickerProvider>
-                              <RootNavigator />
-                            </ExercisePickerProvider>
-                          </DraftProvider>
-                        </WorkoutsProvider>
-                      </PlansProvider>
+                      <FormsProvider>
+                        <PlansProvider>
+                          <WorkoutsProvider>
+                            <DraftProvider>
+                              <ExercisePickerProvider>
+                                <RootNavigator />
+                              </ExercisePickerProvider>
+                            </DraftProvider>
+                          </WorkoutsProvider>
+                        </PlansProvider>
+                      </FormsProvider>
                     </ClientsProvider>
                   </ProProvider>
                 </NotificationsProvider>

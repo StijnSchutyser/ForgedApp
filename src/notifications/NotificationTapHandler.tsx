@@ -14,20 +14,21 @@ import { useNotifications } from './NotificationsProvider';
 export default function NotificationTapHandler() {
   const response = Notifications.useLastNotificationResponse();
   const { addFromSystem, markRead } = useNotifications();
-  const { mode, switchTo } = usePro();
+  const { account, mode, switchTo } = usePro();
   const { draft } = useDraft();
   const training = !!draft;
   const handled = useRef<string | null>(null);
 
   useEffect(() => {
     if (!response || response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return;
-    // Notifications are about the user's own training. This runs again once that side is open.
-    if (mode === 'pro') return switchTo('personal');
+    const { data } = response.notification.request.content;
+    // The screen is on one side of the app. This runs again once that side is open.
+    const side = data?.side === 'pro' && account ? 'pro' : 'personal';
+    if (mode !== side) return switchTo(side);
     const key = `${response.notification.request.identifier}:${response.notification.date}`;
     if (handled.current === key) return;
     handled.current = key;
 
-    const { data } = response.notification.request.content;
     const id = addFromSystem(response.notification);
     Notifications.clearLastNotificationResponse();
     // "Rust voorbij" goes back to the workout, if that is still going on.
@@ -41,7 +42,7 @@ export default function NotificationTapHandler() {
 
     const href = data?.href;
     router.push((typeof href === 'string' ? href : '/notifications') as Href);
-  }, [response, addFromSystem, markRead, mode, switchTo, training]);
+  }, [response, addFromSystem, markRead, account, mode, switchTo, training]);
 
   return null;
 }

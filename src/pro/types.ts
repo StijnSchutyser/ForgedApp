@@ -1,3 +1,4 @@
+import type { SubmittedForm } from '../forms/formsApi';
 import type { Plan } from '../plans/types';
 import type { Profile } from '../profile/types';
 import type { Workout } from '../workouts/types';
@@ -56,6 +57,8 @@ export type ClientDetails = {
   plans: Plan[];
   /** Newest first. */
   workouts: Workout[];
+  /** Added by the client_forms migration; missing until that SQL has run. */
+  forms?: SubmittedForm[];
 };
 
 export type LinkCode = { code: string; expires_at: string };

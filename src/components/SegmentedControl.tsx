@@ -7,13 +7,15 @@ type Props<T extends string> = {
   options: { value: T; label: string }[];
   value: T;
   onChange: (value: T) => void;
+  /** Amber for the chosen option: for an answer in a form, where it must stand out from an unanswered question. */
+  accent?: boolean;
 };
 
 /**
  * Two or more side-by-side options where exactly one is active (e.g. kg/cm vs lb/ft).
  * Looks like the iOS segmented control: a lighter "thumb" behind the chosen option.
  */
-export default function SegmentedControl<T extends string>({ options, value, onChange }: Props<T>) {
+export default function SegmentedControl<T extends string>({ options, value, onChange, accent = false }: Props<T>) {
   return (
     <View style={styles.container} accessibilityRole="tablist">
       {options.map((option) => {
@@ -27,9 +29,9 @@ export default function SegmentedControl<T extends string>({ options, value, onC
               if (Platform.OS === 'ios' && !active) Haptics.selectionAsync();
               onChange(option.value);
             }}
-            style={[styles.segment, active && styles.segmentActive]}
+            style={[styles.segment, active && styles.segmentActive, active && accent && styles.segmentAccent]}
           >
-            <Text style={[styles.text, active && styles.textActive]}>{option.label}</Text>
+            <Text style={[styles.text, active && styles.textActive, active && accent && styles.textAccent]}>{option.label}</Text>
           </Pressable>
         );
       })}
@@ -52,6 +54,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   segmentActive: { backgroundColor: colors.borderDivider },
+  segmentAccent: { backgroundColor: colors.brandPrimary },
   text: { ...typography.label, color: colors.textSecondary },
   textActive: { color: colors.textPrimary },
+  textAccent: { color: colors.onBrand },
 });
