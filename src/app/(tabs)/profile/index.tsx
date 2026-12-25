@@ -71,9 +71,10 @@ function PersonalProfile() {
         <ListRow
           label="Naam"
           value={hasName ? name : 'Toevoegen'}
+          oneLine
           onPress={() => router.push('/profile-name')}
         />
-        <ListRow label="E-mailadres" value={email} />
+        <ListRow label="E-mailadres" value={email} oneLine />
       </ListSection>
 
       <ListSection title="Over jou">
@@ -85,7 +86,12 @@ function PersonalProfile() {
       </ListSection>
 
       <ListSection title="Doelen">
-        <ListRow label="Mijn doelen" value={goalsText(profile)} onPress={edit('goals')} />
+        <ListRow
+          label="Mijn doelen"
+          badge={String(profile.goals.length)}
+          spokenValue={goalsText(profile)}
+          onPress={edit('goals')}
+        />
         <ListRow label="Weekdoel" value={weeklyGoalText(profile)} onPress={edit('weekly-goal')} />
       </ListSection>
 

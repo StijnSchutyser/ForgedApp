@@ -92,6 +92,10 @@ export function personalRecords(workouts: Workout[]): PersonalRecord[] {
   return [...records.values()];
 }
 
+/** The records with the most recent one first. */
+export const newestRecords = (workouts: Workout[]) =>
+  personalRecords(workouts).sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+
 export type NewRecord = { exerciseId: string; name: string; best: LoggedSet; previous: LoggedSet };
 
 export const bestOf = (sets: LoggedSet[]) =>

@@ -45,6 +45,7 @@ export default function ClientProgressScreen() {
           onOpen={(exerciseId) =>
             router.push({ pathname: '/client/[id]/exercise/[exerciseId]', params: { id, exerciseId } })
           }
+          onAll={() => router.push({ pathname: '/client/[id]/records', params: { id } })}
         />
         <VolumeSection workouts={client.workouts} units={units} />
       </ScrollView>

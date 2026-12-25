@@ -50,7 +50,9 @@ export function ListSection({
 type RowProps = {
   label: string;
   value?: string;
-  /** What screen readers say for the value, when that is short on screen. */
+  /** A short number on a badge instead of the value, e.g. how many things are chosen. */
+  badge?: string;
+  /** What screen readers say for the value or badge, when that is short on screen. */
   spokenValue?: string;
   /** Second, quieter line under the label; or an element whose `text` says the same for screen readers. */
   detail?: string | ReactElement<{ text: string }>;
@@ -61,7 +63,7 @@ type RowProps = {
   onPress?: () => void;
   disabled?: boolean;
   destructive?: boolean;
-  /** Keeps the label on one line and cuts a long one, e.g. the name of a person. */
+  /** Keeps the label and the value on one line and cuts a long one, e.g. a name or an email address. */
   oneLine?: boolean;
   /** For a row that is ticked on and off; put the tick itself in trailing. */
   checked?: boolean;
@@ -77,7 +79,8 @@ type RowProps = {
 export function ListRow({
   label,
   value,
-  spokenValue = value,
+  badge,
+  spokenValue = badge ?? value,
   detail,
   leading,
   trailing,
@@ -100,10 +103,14 @@ export function ListRow({
         {typeof detail === 'string' ? detail !== '' && <Text style={styles.detail}>{detail}</Text> : detail}
       </View>
       {trailing ??
-        (value !== undefined && (
-          <Text style={styles.value} numberOfLines={2}>
-            {value}
-          </Text>
+        (badge !== undefined ? (
+          <Badge label={badge} />
+        ) : (
+          value !== undefined && (
+            <Text style={styles.value} numberOfLines={oneLine ? 1 : 2}>
+              {value}
+            </Text>
+          )
         ))}
       {/* A chevron means "opens a screen"; red actions don't get one. */}
       {onPress && !trailing && !destructive && (
@@ -135,7 +142,7 @@ export function ListRow({
   );
 }
 
-/** Small label on a raised surface, e.g. "Binnenkort". */
+/** Small label on a raised surface, e.g. "Binnenkort" or a number. */
 export function Badge({ label }: { label: string }) {
   return (
     <View style={styles.badge}>
