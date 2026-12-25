@@ -1,82 +1,73 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { CloudOff } from 'lucide-react-native';
-import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import EmptyState from '../../components/EmptyState';
-import { colors, space, typography } from '../../design-system/theme';
-import { DATABASE_BEHIND, isDatabaseBehind } from '../../lib/supabase';
-import PlanEditor from '../../plans/PlanEditor';
-import { deletePlan, savePlan } from '../../plans/plansApi';
+import HeaderTextButton from '../../components/HeaderTextButton';
+import PrimaryButton from '../../components/PrimaryButton';
+import { colors, layout, space, typography } from '../../design-system/theme';
+import OwnPlanEditor from '../../plans/OwnPlanEditor';
+import PlanDetails from '../../plans/PlanDetails';
+import PlansLoaded from '../../plans/PlansLoaded';
 import { usePlans } from '../../plans/PlansProvider';
-import { ownTagsIn } from '../../plans/tags';
-import type { PlanInput } from '../../plans/types';
+import { useProfile } from '../../profile/ProfileProvider';
+import { useStartWorkout } from '../../workouts/useStartWorkout';
+import { useWorkouts } from '../../workouts/WorkoutsProvider';
 
-/** Make a plan (/plan/new) or change an existing one (/plan/<id>). */
+/** A plan to read and start (/plan/<id>), or the editor for a new one (/plan/new). */
 export default function PlanScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { plans, failed, refresh } = usePlans();
+  if (id === 'new') return <OwnPlanEditor onSaved={() => router.back()} />;
+  return (
+    <PlansLoaded>
+      <ReadPlan id={id} />
+    </PlansLoaded>
+  );
+}
 
-  // A notification can open the app right here, before the plans are loaded.
-  if (id !== 'new' && !plans) {
-    return failed ? (
-      <EmptyState
-        icon={CloudOff}
-        title="Je schema kon niet geladen worden"
-        body="Controleer je internetverbinding en probeer het opnieuw."
-        action={{ label: 'Opnieuw proberen', onPress: refresh }}
-      />
-    ) : (
-      <View style={styles.loading}>
-        <ActivityIndicator color={colors.textPrimary} />
+function ReadPlan({ id }: { id: string }) {
+  const { plans } = usePlans();
+  const { workouts } = useWorkouts();
+  const { profile } = useProfile();
+  const startWorkout = useStartWorkout();
+  const plan = plans?.find((p) => p.id === id);
+
+  if (!plan) {
+    return (
+      <View style={styles.safe}>
+        <Text style={styles.missing}>Dit schema bestaat niet meer.</Text>
       </View>
     );
   }
-  return <OwnPlan id={id} />;
-}
 
-function OwnPlan({ id }: { id: string }) {
-  const { plans, refresh } = usePlans();
-  // The plan as it was when the screen opened; undefined for a new one.
-  const [plan] = useState(() => plans?.find((p) => p.id === id));
-
-  async function run(action: Promise<void>, failure: string) {
-    try {
-      await action;
-    } catch (e) {
-      throw new Error(isDatabaseBehind(e) ? DATABASE_BEHIND : failure);
-    }
-    await refresh();
-  }
-
-  const save = (input: PlanInput) =>
-    run(savePlan(input, plan?.id), 'Je schema kon niet opgeslagen worden. Probeer het opnieuw.');
+  const edit = () => router.push({ pathname: '/plan/edit/[id]', params: { id } });
+  const empty = plan.exercises.length === 0;
 
   return (
-    <>
-      <Stack.Screen options={{ title: id === 'new' ? 'Nieuw schema' : 'Schema bewerken' }} />
-      {id !== 'new' && !plan ? (
-        <View style={styles.screen}>
-          <Text style={styles.missing}>Dit schema bestaat niet meer.</Text>
-        </View>
-      ) : (
-        <PlanEditor
-          plan={plan}
-          ownTags={ownTagsIn(plans ?? [])}
-          saveLabel="Schema opslaan"
-          onSave={save}
-          onDelete={
-            plan && (() => run(deletePlan(plan.id), 'Je schema kon niet verwijderd worden. Probeer het opnieuw.'))
-          }
-          onDone={() => router.back()}
-        />
-      )}
-    </>
+    <SafeAreaView style={styles.safe} edges={['bottom']}>
+      <Stack.Screen
+        options={{
+          title: plan.name,
+          headerRight: () => <HeaderTextButton label="Bewerken" accessibilityLabel="Schema bewerken" onPress={edit} />,
+        }}
+      />
+      <ScrollView contentContainerStyle={styles.content}>
+        <PlanDetails plan={plan} workouts={workouts ?? []} units={profile?.unit_system ?? 'metric'} />
+        {empty && <Text style={styles.missing}>Er staan nog geen oefeningen in dit schema.</Text>}
+      </ScrollView>
+      <View style={styles.footer}>
+        {empty ? (
+          <PrimaryButton label="Oefeningen toevoegen" onPress={edit} />
+        ) : (
+          <PrimaryButton label={`Start ${plan.name}`} onPress={() => startWorkout(plan)} />
+        )}
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceCanvas },
-  screen: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  content: { padding: layout.screenMargin, paddingTop: space[2], gap: layout.sectionGap },
+  footer: { paddingHorizontal: layout.screenMargin, paddingTop: space[3], paddingBottom: space[2] },
   missing: { ...typography.body, color: colors.textSecondary, textAlign: 'center', padding: space[8] },
 });

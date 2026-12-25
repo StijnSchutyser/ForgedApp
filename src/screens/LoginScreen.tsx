@@ -18,14 +18,29 @@ import Glow from '../components/Glow';
 import GoogleSignInButton from '../components/GoogleSignInButton';
 import { ListRow, ListSection } from '../components/List';
 import IconTile from '../components/IconTile';
+import PasswordField from '../components/PasswordField';
 import PrimaryButton, { LARGE_HEIGHT } from '../components/PrimaryButton';
 import TextField, { FieldMessage } from '../components/TextField';
 import { Icon } from '../design-system/Icon';
 import { colors, icon, layout, radius, space, typography } from '../design-system/theme';
 import { usePro } from '../pro/ProProvider';
+import { authErrorCode, errorText } from '../lib/errors';
 
 type Mode = 'signIn' | 'signUp';
+const MIN_PASSWORD = 6;
+
 type Busy = 'email' | 'google' | 'apple' | null;
+
+/** Which fields get a red edge, by the code of the error. */
+const WRONG_FIELDS: Record<string, { email?: boolean; password?: boolean } | undefined> = {
+  invalid_credentials: { email: true, password: true },
+  user_already_exists: { email: true },
+  email_exists: { email: true },
+  email_address_invalid: { email: true },
+  validation_failed: { email: true },
+  email_address_not_authorized: { email: true },
+  weak_password: { password: true },
+};
 
 export default function LoginScreen() {
   const [mode, setMode] = useState<Mode>('signIn');
@@ -33,6 +48,8 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState<Busy>(null);
   const [error, setError] = useState<string | null>(null);
+  /** The fields the error is about. */
+  const [wrong, setWrong] = useState<{ email?: boolean; password?: boolean }>({});
   const [notice, setNotice] = useState<string | null>(null);
   const [appleAvailable, setAppleAvailable] = useState(false);
 
@@ -55,15 +72,28 @@ export default function LoginScreen() {
     choseBefore.current = wantsPro;
   }, [wantsPro]);
 
+  function fail(message: string, fields: typeof wrong = {}) {
+    setError(message);
+    setWrong(fields);
+  }
+
+  /** Correcting a field takes its red edge away. */
+  function edit(field: keyof typeof wrong, value: string) {
+    if (field === 'email') setEmail(value);
+    else setPassword(value);
+    setWrong((now) => ({ ...now, [field]: false }));
+  }
+
   async function run(kind: Exclude<Busy, null>, action: () => Promise<void>) {
     setError(null);
+    setWrong({});
     setNotice(null);
     setBusy(kind);
     try {
       await action();
     } catch (e) {
       if (!(e instanceof AuthCancelled)) {
-        setError(e instanceof Error ? e.message : 'Er ging iets mis. Probeer het opnieuw.');
+        fail(errorText(e), WRONG_FIELDS[authErrorCode(e) ?? '']);
       }
     } finally {
       setBusy(null);
@@ -72,7 +102,11 @@ export default function LoginScreen() {
 
   function onSubmitEmail() {
     if (!email.trim() || !password) {
-      setError('Vul je e-mailadres en wachtwoord in.');
+      fail('Vul je e-mailadres en wachtwoord in.', { email: !email.trim(), password: !password });
+      return;
+    }
+    if (mode === 'signUp' && password.length < MIN_PASSWORD) {
+      fail(`Kies een wachtwoord van minstens ${MIN_PASSWORD} tekens.`, { password: true });
       return;
     }
     run('email', async () => {
@@ -132,16 +166,18 @@ export default function LoginScreen() {
                 keyboardType="email-address"
                 textContentType="emailAddress"
                 value={email}
-                onChangeText={setEmail}
+                onChangeText={(text) => edit('email', text)}
+                invalid={wrong.email}
                 editable={!disabled}
               />
-              <TextField
+              <PasswordField
                 label="Wachtwoord"
-                secureTextEntry
+                hint={isSignIn ? undefined : `Minstens ${MIN_PASSWORD} tekens`}
                 autoComplete={isSignIn ? 'current-password' : 'new-password'}
                 textContentType={isSignIn ? 'password' : 'newPassword'}
                 value={password}
-                onChangeText={setPassword}
+                onChangeText={(text) => edit('password', text)}
+                invalid={wrong.password}
                 onSubmitEditing={onSubmitEmail}
                 editable={!disabled}
               />
@@ -180,6 +216,7 @@ export default function LoginScreen() {
                 onPress={() => {
                   setMode(isSignIn ? 'signUp' : 'signIn');
                   setError(null);
+                  setWrong({});
                   setNotice(null);
                 }}
                 disabled={disabled}

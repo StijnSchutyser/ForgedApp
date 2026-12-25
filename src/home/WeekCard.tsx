@@ -1,4 +1,4 @@
-import { Check, ChevronRight, CircleCheck, Clock, Dumbbell, Flag, Flame, type LucideIcon } from 'lucide-react-native';
+import { Check, ChevronRight, CircleCheck, Clock, Flag, Flame, type LucideIcon } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
@@ -19,17 +19,9 @@ const DAYS = [
   { short: 'Z', long: 'zondag' },
 ];
 
-/** A workout planned this week. Later this comes from the schedule the user makes or follows. */
-export type PlannedWorkout = {
-  /** 0 = Monday … 6 = Sunday. */
-  day: number;
-  name: string;
-};
-
 type Props = {
   /** Seven values, Monday to Sunday: did the user train that day? */
   trainedDays: boolean[];
-  planned: PlannedWorkout[];
   /** Days a week the user wants to train; null when not set. */
   goal: number | null;
   /** How the week is going against the goal; null without a goal or while loading. */
@@ -41,24 +33,16 @@ type Props = {
 };
 
 /**
- * This week at a glance: your weekly goal, planned workouts, which days you trained, and
- * your streak in weeks.
- * Day markers never rely on colour alone: trained = amber with a check, planned = dumbbell,
+ * This week at a glance: your weekly goal, which days you trained, and your streak in weeks.
+ * Day markers never rely on colour alone: trained = amber with a check,
  * today = amber ring and a brighter letter.
  */
-export default function WeekCard({ trainedDays, planned, goal, status, onSetGoal, streakWeeks, today = new Date() }: Props) {
+export default function WeekCard({ trainedDays, goal, status, onSetGoal, streakWeeks, today = new Date() }: Props) {
   const todayIndex = (today.getDay() + 6) % 7;
-  const plannedDays = new Set(planned.map((p) => p.day));
   const trainedCount = trainedDays.filter(Boolean).length;
-  const doneOfPlanned = planned.filter((p) => trainedDays[p.day]).length;
-  const counter = goal
-    ? `${trainedCount} van ${goal} ${goal === 1 ? 'dag' : 'dagen'}`
-    : planned.length > 0
-      ? `${doneOfPlanned} van ${planned.length} gedaan`
-      : `${trainedCount} van 7 dagen`;
+  const counter = `${trainedCount} van ${goal ?? 7} ${goal === 1 ? 'dag' : 'dagen'}`;
   // The streak counts weeks with at least one workout; this week still needs its first.
   const streakAtStake = streakWeeks > 0 && trainedCount === 0;
-  const upcoming = [...planned].sort((a, b) => a.day - b.day);
 
   return (
     <Linked>
@@ -73,9 +57,8 @@ export default function WeekCard({ trainedDays, planned, goal, status, onSetGoal
         <View style={styles.days}>
           {DAYS.map((day, i) => {
             const trained = trainedDays[i];
-            const isPlanned = plannedDays.has(i);
             const isToday = i === todayIndex;
-            const status = trained ? 'getraind' : isPlanned ? 'workout gepland' : 'niets gepland';
+            const status = trained ? 'getraind' : 'niet getraind';
             return (
               <View
                 key={day.long}
@@ -86,11 +69,7 @@ export default function WeekCard({ trainedDays, planned, goal, status, onSetGoal
                 {/* Days in a row are joined, like links in a chain. */}
                 {trained && trainedDays[i + 1] && <DayLink />}
                 <View style={[styles.dot, trained && styles.dotTrained, isToday && !trained && styles.dotToday]}>
-                  {trained ? (
-                    <Icon icon={Check} size={icon.sizeSmall} color={colors.onBrand} />
-                  ) : (
-                    isPlanned && <Icon icon={Dumbbell} size={icon.sizeSmall} color={colors.textPrimary} />
-                  )}
+                  {trained && <Icon icon={Check} size={icon.sizeSmall} color={colors.onBrand} />}
                 </View>
                 <Text style={[styles.dayLabel, isToday && styles.dayLabelToday]}>{day.short}</Text>
               </View>
@@ -117,35 +96,6 @@ export default function WeekCard({ trainedDays, planned, goal, status, onSetGoal
           </Pressable>
         )}
 
-        <View style={styles.divider} />
-
-        {upcoming.length > 0 ? (
-          <View style={styles.list}>
-            {upcoming.map((workout) => {
-              const done = trainedDays[workout.day];
-              return (
-                <View
-                  key={`${workout.day}-${workout.name}`}
-                  style={styles.listRow}
-                  accessible
-                  accessibilityLabel={`${DAYS[workout.day].long}: ${workout.name}${done ? ', gedaan' : ''}`}
-                >
-                  <Text style={[styles.listDay, workout.day === todayIndex && styles.listDayToday]}>
-                    {workout.day === todayIndex ? 'Vandaag' : capitalize(DAYS[workout.day].long)}
-                  </Text>
-                  <Text style={[styles.listName, done && styles.listNameDone]} numberOfLines={1}>
-                    {workout.name}
-                  </Text>
-                  {done && <Icon icon={Check} size={icon.sizeSmall} color={colors.success} />}
-                </View>
-              );
-            })}
-          </View>
-        ) : (
-          <Text style={styles.empty}>
-            Nog geen workouts gepland. Ze verschijnen hier zodra je een schema kiest of maakt.
-          </Text>
-        )}
       </View>
 
       <View
@@ -174,7 +124,7 @@ const STATUS_ICON: Record<WeekStatus['kind'], { icon: LucideIcon; color: string 
   atRisk: { icon: Clock, color: colors.warning },
   starting: { icon: Flag, color: colors.textPrimary },
   missed: { icon: Flag, color: colors.textMuted },
-  reached: { icon: CircleCheck, color: colors.success },
+  reached: { icon: CircleCheck, color: colors.brandPrimary },
 };
 
 /** The neck between two trained days; it stretches to whatever space the row leaves. */
@@ -188,17 +138,11 @@ function DayLink() {
   );
 }
 
-function capitalize(text: string) {
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
 /** Day circles: big enough to read and tap later (36pt inside a 44pt column). */
 const DOT = space[8] + space[1];
 /** The link starts inside the circles, where it is still lower than the circle itself. */
 const LINK_INSET = space[2];
 const LINK = space[6] + space[1];
-/** Width of the day column in the planned list, so the workout names line up. */
-const DAY_COLUMN = space[12] * 2;
 
 const styles = StyleSheet.create({
   card: { ...surfaces.card, padding: space[4] + space[1], gap: space[4] },
@@ -228,20 +172,12 @@ const styles = StyleSheet.create({
   dotToday: { borderWidth: 1, borderColor: colors.brandPrimary },
   dayLabel: { ...typography.caption, color: colors.textMuted },
   dayLabelToday: { color: colors.textPrimary },
-  divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.borderDivider },
-  list: { gap: space[3] },
-  listRow: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
-  listDay: { ...typography.label, width: DAY_COLUMN, color: colors.textMuted },
-  listDayToday: { color: colors.brandPrimary },
-  listName: { ...typography.body, flex: 1, color: colors.textPrimary },
-  listNameDone: { color: colors.textSecondary },
   goalRow: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   goalText: { ...typography.body, flex: 1, color: colors.textPrimary },
   setGoal: { ...typography.body, flex: 1, color: colors.textPrimary },
   pressed: { opacity: 0.5 },
   streakTexts: { flex: 1 },
   streakHint: { ...typography.caption, color: colors.textMuted },
-  empty: { ...typography.body, color: colors.textSecondary },
   streak: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[4] },
   streakNumber: { ...typography.display, fontVariant: ['tabular-nums'], color: colors.textPrimary },
   streakText: { ...typography.headline, color: colors.textPrimary },

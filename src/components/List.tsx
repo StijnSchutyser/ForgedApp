@@ -1,5 +1,5 @@
 import { ChevronRight } from 'lucide-react-native';
-import { Children, isValidElement, type ReactNode } from 'react';
+import { Children, isValidElement, type ReactElement, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '../design-system/Icon';
@@ -13,10 +13,13 @@ const ios = Platform.OS === 'ios';
  */
 export function ListSection({
   title,
+  large = false,
   footer,
   children,
 }: {
   title?: string;
+  /** The title as a heading, for the main groups of a screen instead of a small label. */
+  large?: boolean;
   footer?: string;
   children: ReactNode;
 }) {
@@ -24,7 +27,7 @@ export function ListSection({
   return (
     <View style={styles.section}>
       {title && (
-        <Text style={styles.sectionTitle} accessibilityRole="header">
+        <Text style={large ? styles.sectionHeading : styles.sectionTitle} accessibilityRole="header">
           {title}
         </Text>
       )}
@@ -44,8 +47,10 @@ export function ListSection({
 type RowProps = {
   label: string;
   value?: string;
-  /** Second, quieter line under the label. */
-  detail?: string;
+  /** What screen readers say for the value, when that is short on screen. */
+  spokenValue?: string;
+  /** Second, quieter line under the label; or an element whose `text` says the same for screen readers. */
+  detail?: string | ReactElement<{ text: string }>;
   /** Element on the left, e.g. an avatar. */
   leading?: ReactNode;
   /** Element on the right instead of the value, e.g. a switch or badge. */
@@ -53,6 +58,8 @@ type RowProps = {
   onPress?: () => void;
   disabled?: boolean;
   destructive?: boolean;
+  /** Keeps the label on one line and cuts a long one, e.g. the name of a person. */
+  oneLine?: boolean;
   /** For a row that is ticked on and off; put the tick itself in trailing. */
   checked?: boolean;
   accessibilityHint?: string;
@@ -65,22 +72,26 @@ type RowProps = {
 export function ListRow({
   label,
   value,
+  spokenValue = value,
   detail,
   leading,
   trailing,
   onPress,
   disabled = false,
   destructive = false,
+  oneLine = false,
   checked,
   accessibilityHint,
 }: RowProps) {
-  const spoken = [label, detail, value].filter(Boolean).join(', ');
+  const spoken = [label, isValidElement<{ text: string }>(detail) ? detail.props.text : detail, spokenValue].filter(Boolean).join(', ');
   const content = (
     <>
       {leading}
       <View style={styles.text}>
-        <Text style={[styles.label, destructive && styles.destructive, disabled && styles.muted]}>{label}</Text>
-        {detail && <Text style={styles.detail}>{detail}</Text>}
+        <Text style={[styles.label, destructive && styles.destructive, disabled && styles.muted]} numberOfLines={oneLine ? 1 : undefined}>
+          {label}
+        </Text>
+        {typeof detail === 'string' ? detail !== '' && <Text style={styles.detail}>{detail}</Text> : detail}
       </View>
       {trailing ??
         (value !== undefined && (
@@ -133,6 +144,7 @@ const rowTitle = ios ? { ...typography.headline, fontFamily: typography.body.fon
 const styles = StyleSheet.create({
   section: { gap: space[2] },
   sectionTitle: { ...typography.eyebrow, color: colors.textMuted, paddingHorizontal: space[4] },
+  sectionHeading: { ...typography.headline, color: colors.textPrimary, paddingHorizontal: space[1] },
   sectionFooter: { ...typography.caption, color: colors.textMuted, paddingHorizontal: space[4] },
   card: { ...surfaces.card, overflow: 'hidden' },
   // Inset divider: starts under the text, not at the card edge.

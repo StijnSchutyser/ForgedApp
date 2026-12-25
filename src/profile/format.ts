@@ -1,5 +1,5 @@
 import { cmToInches, formatFeetInches, formatKg, kgToLb } from '../onboarding/units';
-import { EXPERIENCE_LEVELS, GOALS, LANGUAGES, type Profile } from './types';
+import { EXPERIENCE_LEVELS, GOALS, type Profile } from './types';
 
 /** The functions below ask only for what they use, because a trainer sees part of a client's profile. */
 type Has<Key extends keyof Profile> = Pick<Profile, Key>;
@@ -55,8 +55,4 @@ export function weeklyGoalText(profile: Profile) {
 
 export function timesPerWeek(days: number) {
   return `${days} ${days === 1 ? 'dag' : 'dagen'} per week`;
-}
-
-export function languageText(profile: Profile | null) {
-  return LANGUAGES.find((l) => l.value === (profile?.language ?? 'nl'))?.label ?? 'Nederlands';
 }

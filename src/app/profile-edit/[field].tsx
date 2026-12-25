@@ -19,6 +19,7 @@ import type { Profile, ProfileUpdate } from '../../profile/types';
 import { FieldMessage } from '../../components/TextField';
 import { Icon } from '../../design-system/Icon';
 import { colors, icon, layout, space, touch } from '../../design-system/theme';
+import { errorText } from '../../lib/errors';
 
 type Field = 'gender' | 'age' | 'body' | 'experience' | 'goals' | 'weekly-goal';
 
@@ -42,6 +43,8 @@ function Editor({ field, profile }: { field: Field; profile: Profile }) {
   const [experience, setExperience] = useState(profile.training_experience ?? null);
   const [goals, setGoals] = useState(profile.goals);
   const [weeklyGoal, setWeeklyGoal] = useState(profile.weekly_goal ?? null);
+  /** Whether the numbers that were typed can be saved. */
+  const [valid, setValid] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -75,7 +78,7 @@ function Editor({ field, profile }: { field: Field; profile: Profile }) {
       }
       router.back();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Opslaan mislukt.');
+      setError(errorText(e, 'Opslaan mislukt.'));
       setSaving(false);
     }
   }
@@ -96,9 +99,9 @@ function Editor({ field, profile }: { field: Field; profile: Profile }) {
         </Pressable>
       </View>
 
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
         {field === 'gender' && <GenderStep value={gender} onChange={setGender} />}
-        {field === 'age' && <AgeStep value={age} onChange={setAge} />}
+        {field === 'age' && <AgeStep value={age} onChange={setAge} onValid={setValid} />}
         {field === 'body' && (
           <BodyStep
             unitSystem={unitSystem}
@@ -107,6 +110,7 @@ function Editor({ field, profile }: { field: Field; profile: Profile }) {
             onHeightChange={setHeightCm}
             weightKg={weightKg}
             onWeightChange={setWeightKg}
+            onValid={setValid}
           />
         )}
         {field === 'experience' && <ExperienceStep value={experience} onChange={setExperience} />}
@@ -121,13 +125,14 @@ function Editor({ field, profile }: { field: Field; profile: Profile }) {
           onPress={save}
           loading={saving}
           disabled={
+            !valid ||
             (field === 'goals' && goals.length === 0) ||
             (field === 'experience' && !experience) ||
             (field === 'weekly-goal' && !weeklyGoal)
           }
         />
         {field === 'age' && (
-          <PrimaryButton label="Liever niet zeggen" variant="plain" onPress={() => setAge(null)} />
+          <PrimaryButton label="Liever niet zeggen" variant="plain" onPress={() => { setAge(null); setValid(true); }} />
         )}
       </View>
     </SafeAreaView>

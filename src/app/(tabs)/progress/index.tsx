@@ -17,7 +17,7 @@ import VolumeHero from '../../../workouts/VolumeHero';
 import { useWorkouts } from '../../../workouts/WorkoutsProvider';
 
 const WEEKS = 8;
-const RECENT = 10;
+const RECENT = 3;
 
 /** Voortgang tab: volume per week, the best set of every exercise and the latest workouts. */
 export default function ProgressScreen() {
@@ -71,7 +71,11 @@ export default function ProgressScreen() {
       // Someone who only trains with body weight or on time has no volume to show.
       hero={weeks.some((w) => w.kg > 0) ? <VolumeHero weeks={weeks} units={units} /> : undefined}
     >
-      <RecordsSection workouts={workouts} units={units} />
+      <RecordsSection
+        workouts={workouts}
+        units={units}
+        onOpen={(id) => router.push({ pathname: '/exercise/[id]', params: { id } })}
+      />
 
       <View style={styles.section}>
         <SectionHeading>Laatste workouts</SectionHeading>
@@ -85,6 +89,9 @@ export default function ProgressScreen() {
               onPress={() => router.push({ pathname: '/workout/[id]', params: { id: w.id } })}
             />
           ))}
+          {workouts.length > RECENT && (
+            <ListRow label={`Alle ${workouts.length} workouts`} onPress={() => router.push('/workout/all')} />
+          )}
         </ListSection>
       </View>
     </ScreenScroll>

@@ -15,6 +15,7 @@ import { isHigherLevel } from '../experience/rules';
 import { experienceChange, updateProfile } from '../profile/profileApi';
 import { useProfile } from '../profile/ProfileProvider';
 import { EXPERIENCE_LEVELS, type ProfileUpdate } from '../profile/types';
+import { errorText } from '../lib/errors';
 
 /**
  * Bottom sheet: congratulations, your training earned you a higher experience level.
@@ -49,7 +50,7 @@ export default function LevelUpSheet() {
       await refresh();
       router.back();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Opslaan mislukt. Probeer het opnieuw.');
+      setError(errorText(e, 'Opslaan mislukt. Probeer het opnieuw.'));
       setSaving(null);
     }
   }
@@ -75,7 +76,7 @@ export default function LevelUpSheet() {
         </Text>
         <Text style={styles.body}>
           Je trainde {params.weeks} van de laatste 52 weken, gemiddeld {params.perWeek?.replace('.0', '').replace('.', ',')} keer per
-          week. Daarom hebben we je ervaring bijgewerkt van {from.label} naar {to.label}.
+          week. Wil je je ervaring bijwerken van {from.label} naar {to.label}?
         </Text>
       </View>
 

@@ -7,7 +7,7 @@ export const FEELINGS = [
   { key: 'tired', label: 'Moe, maar toch gekomen' },
   { key: 'sick', label: 'Beetje ziek of verkouden' },
   { key: 'stressed', label: 'Gestrest of hoofd vol' },
-  { key: 'sore', label: 'Spierpijn van een vorige training' },
+  { key: 'sore', label: 'Spierpijn van een vorige workout' },
   { key: 'pain', label: 'Pijntje of ongemak' },
 ] as const;
 
@@ -22,7 +22,7 @@ export const RESULTS = [
 export const OPEN_QUESTIONS = [
   { key: 'went_well', label: 'Wat ging goed?' },
   { key: 'was_hard', label: 'Wat was zwaar of lastig?' },
-  { key: 'pain', label: 'Pijn of ongemak tijdens of na de training? Waar?' },
+  { key: 'pain', label: 'Pijn of ongemak tijdens of na de workout? Waar?' },
   { key: 'for_trainer', label: 'Vragen of opmerkingen voor je trainer' },
 ] as const;
 

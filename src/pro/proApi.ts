@@ -1,10 +1,11 @@
 import type { PostgrestError } from '@supabase/supabase-js';
 
 import { fetchClientForms } from '../forms/formsApi';
-import { DATABASE_BEHIND, isDatabaseBehind, supabase } from '../lib/supabase';
+import { isDatabaseBehind, supabase } from '../lib/supabase';
 import { exerciseRows, toPlanExercise } from '../plans/plansApi';
 import type { PlanInput } from '../plans/types';
 import type { Client, ClientDetails, LinkCode, ProAccount, Trainer } from './types';
+import { NOT_NOW } from '../lib/errors';
 
 /** Postgres: the row already exists. */
 const UNIQUE_VIOLATION = '23505';
@@ -18,7 +19,7 @@ const RAISED_ERRORS: Record<string, string> = {
 };
 
 function readable(error: PostgrestError, fallback: string) {
-  if (isDatabaseBehind(error)) return new Error(DATABASE_BEHIND);
+  if (isDatabaseBehind(error)) return new Error(NOT_NOW);
   return new Error(RAISED_ERRORS[error.message] ?? fallback);
 }
 

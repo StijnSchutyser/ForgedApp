@@ -13,7 +13,10 @@ type Spot = { x: number; y: number; rx: number; ry: number; color: string; opaci
 
 /** Vertical base colours plus the spots on top, dark at the top so light text and the status bar stay readable. */
 const TONES: Record<Tone, { base: [offset: number, color: string, opacity?: number][]; spots: Spot[] }> = {
-  /** Behind the top of a main screen: greeting or number on the dark part, panel on the bright part. */
+  /**
+   * Behind the top of a main screen: greeting or number on the dark part, panel on the bright part.
+   * It stays copper at the bottom, so the amber button on the panel is the brightest thing there.
+   */
   hero: {
     base: [
       [0, carbon],
@@ -23,9 +26,8 @@ const TONES: Record<Tone, { base: [offset: number, color: string, opacity?: numb
     ],
     spots: [
       { x: 100, y: 50, rx: 75, ry: 42, color: copper, opacity: 0.75 },
-      { x: 0, y: 84, rx: 80, ry: 38, color: hot, opacity: 0.9 },
-      { x: 88, y: 104, rx: 80, ry: 40, color: amber, opacity: 0.95 },
-      { x: 38, y: 112, rx: 60, ry: 26, color: gold, opacity: 0.75 },
+      { x: 0, y: 92, rx: 75, ry: 36, color: hot, opacity: 0.7 },
+      { x: 92, y: 108, rx: 75, ry: 34, color: hot, opacity: 0.55 },
       { x: 0, y: 26, rx: 60, ry: 34, color: carbon, opacity: 0.7 },
     ],
   },

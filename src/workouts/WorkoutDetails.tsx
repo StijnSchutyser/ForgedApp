@@ -9,13 +9,12 @@ import { colors, space, typography } from '../design-system/theme';
 import { amountUnit } from '../exercises/amount';
 import { blockName } from '../plans/blocks';
 import type { UnitSystem } from '../profile/types';
-import { dateText, durationText, setText, timeText, volumeText } from './format';
-import { setCount, volumeKg } from './stats';
+import { dateText, setText, timeText } from './format';
 import type { Workout } from './types';
+import WorkoutStats from './WorkoutStats';
 
 /** A saved workout, to read: when it was, how much, and every set. */
 export default function WorkoutDetails({ workout, units }: { workout: Workout; units: UnitSystem }) {
-  const volume = volumeKg(workout);
   return (
     <>
       <Scene>
@@ -23,10 +22,8 @@ export default function WorkoutDetails({ workout, units }: { workout: Workout; u
           <Text style={styles.when}>
             {dateText(new Date(workout.started_at))}, {timeText(new Date(workout.started_at))}
           </Text>
-          <FloatingPanel style={styles.stats}>
-            <Stat label="Duur" value={durationText(workout.started_at, workout.finished_at)} />
-            <Stat label="Sets" value={String(setCount(workout))} />
-            {volume > 0 && <Stat wide label="Volume" value={volumeText(volume, units)} />}
+          <FloatingPanel>
+            <WorkoutStats workout={workout} units={units} />
           </FloatingPanel>
         </View>
       </Scene>
@@ -60,26 +57,10 @@ export default function WorkoutDetails({ workout, units }: { workout: Workout; u
   );
 }
 
-function Stat({ label, value, wide = false }: { label: string; value: string; wide?: boolean }) {
-  return (
-    <View style={[styles.stat, wide && styles.statWide]} accessible accessibilityLabel={`${label}: ${value}`}>
-      <Text style={styles.statLabel}>{label}</Text>
-      <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.3}>
-        {value}
-      </Text>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   section: { gap: space[3] },
   summary: { alignSelf: 'stretch', flexGrow: 1, justifyContent: 'space-between', gap: space[12], padding: space[4] },
   when: { ...typography.title, color: colors.textPrimary, padding: space[1] },
-  stats: { flexDirection: 'row' },
-  stat: { flex: 1, gap: space[1] },
-  statWide: { flex: 1.5 },
-  statLabel: { ...typography.eyebrow, color: colors.textMuted },
-  statValue: { ...typography.title, fontVariant: ['tabular-nums'], color: colors.textPrimary },
   detail: { ...typography.label, color: colors.textMuted },
   private: { ...typography.label, color: colors.textMuted, textAlign: 'center' },
   note: { ...typography.body, color: colors.textSecondary },

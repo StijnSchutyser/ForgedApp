@@ -51,6 +51,9 @@ export default function ClientScreen() {
   const last = client.workouts[0];
   const days = trainedDaysThisWeek(client.workouts).filter(Boolean).length;
 
+  const goal = profile.weekly_goal;
+  const weekText = `${goal ? `${days} van ${goal}` : days} ${(goal ?? days) === 1 ? 'dag' : 'dagen'}`;
+
   function confirmUnlink(trainerId: string) {
     openActionSheet({
       icon: Link2Off,
@@ -95,6 +98,10 @@ export default function ClientScreen() {
           label="Schema sturen"
           onPress={() => router.push({ pathname: '/client/[id]/send', params: { id } })}
         />
+
+        <ListSection title="Deze week">
+          <ListRow label="Getraind" value={weekText} />
+        </ListSection>
 
         <ListSection title="Opvolgen">
           <ListRow
@@ -147,8 +154,7 @@ export default function ClientScreen() {
           )}
         </ListSection>
 
-        <ListSection title="Training">
-          <ListRow label="Deze week" value={`${days} ${days === 1 ? 'dag' : 'dagen'} getraind`} />
+        <ListSection title="Over je klant">
           <ListRow label="Weekdoel" value={profile.weekly_goal ? timesPerWeek(profile.weekly_goal) : 'Niet opgegeven'} />
           <ListRow label="Ervaring" value={experienceText(profile)} />
         </ListSection>

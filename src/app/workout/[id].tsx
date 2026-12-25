@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { openActionSheet } from '../../components/ActionSheet';
+import HeaderTextButton from '../../components/HeaderTextButton';
 import PrimaryButton from '../../components/PrimaryButton';
 import { FieldMessage } from '../../components/TextField';
 import { colors, layout, space, typography } from '../../design-system/theme';
@@ -13,7 +14,7 @@ import WorkoutDetails from '../../workouts/WorkoutDetails';
 import { useWorkouts } from '../../workouts/WorkoutsProvider';
 import { deleteWorkout } from '../../workouts/workoutsApi';
 
-/** A saved workout: when it was, how much, and every set. Also shown right after saving. */
+/** A saved workout: when it was, how much, and every set. It can be corrected or deleted. */
 export default function WorkoutScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { workouts, remove } = useWorkouts();
@@ -54,7 +55,20 @@ export default function WorkoutScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['bottom']}>
-      <Stack.Screen options={{ title: workout?.name ?? 'Workout' }} />
+      <Stack.Screen
+        options={{
+          title: workout?.name ?? 'Workout',
+          headerRight: () =>
+            workout && (
+              <HeaderTextButton
+                label="Bewerken"
+                accessibilityLabel="Workout bewerken"
+                onPress={() => router.push({ pathname: '/workout/edit/[id]', params: { id } })}
+                disabled={deleting}
+              />
+            ),
+        }}
+      />
       {!workout ? (
         <Text style={styles.missing}>Deze workout is niet gevonden.</Text>
       ) : (

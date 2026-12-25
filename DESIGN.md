@@ -38,7 +38,7 @@ De stijl is afgeleid van calendly.com (voorbeeld van Stijn, 2026-12-23), vertaal
 5. **Iconen:** Lucide (`lucide-react-native`), altijd `strokeWidth={2}` met `absoluteStrokeWidth`. Groottes 24 / 20 / 16. Uitzondering: de tabbalk gebruikt systeemiconen (SF Symbols op iOS, Material Symbols op Android), net als andere elementen die het systeem tekent (terugpijl).
 6. **Tikdoel:** minstens 44 × 44pt (iOS) en 48 × 48dp (Android); gebruik `hitSlop` als het element kleiner is.
 7. **Status nooit alleen met kleur:** `success`, `warning`, `info`, `danger` altijd met icoon of tekst.
-8. **Taal:** Nederlands en Engels, volgens het toestel. Getallen en datums volgen de taal (82,5 / 82.5).
+8. **Taal:** voorlopig alleen Nederlands, ook in foutmeldingen (`src/lib/errors.ts` vertaalt ze). Getallen en datums op zijn Nederlands (82,5). Een workout heet overal "workout", niet "training".
 9. **Eenheden:** kg standaard, lb instelbaar. Sla gewicht altijd op in kg.
 10. **Thema:** voorlopig alleen donker.
 11. **Nooit twee sheets over elkaar.** Een scherm dat zelf een sheet kan openen, is een gewone pagina met een terugpijl. Een sheet is er alleen voor een korte keuze, zoals de filters.
@@ -46,6 +46,8 @@ De stijl is afgeleid van calendly.com (voorbeeld van Stijn, 2026-12-23), vertaal
 13. **Tekst op de gloed** staat alleen op de donkere bovenkant, in `textPrimary`. Al de rest staat op een paneel.
 14. **Vlakken** komen uit `surfaces.card` en `surfaces.panel`; bouw ze niet na in een scherm.
 15. **Bevestigen en kiezen** gaat met `openActionSheet` (`src/components/ActionSheet.tsx`), nooit met `Alert.alert`. De knop zegt wat er gebeurt ("Schema verwijderen", niet "OK") en de onderste knop verandert niets ("Bewaren"). `danger`, de volle rode knop, staat alleen hier. Open hem nooit vanuit een scherm dat zelf een sheet is (regel 11).
+16. **Terugzetten in plaats van vragen.** Een oefening of set verwijderen gebeurt meteen, met een balk "Zet terug" (`useUndo` in `src/components/UndoBar.tsx`). Een bevestiging is er alleen voor wat echt weg is, zoals een schema of een workout.
+17. **Velden** hebben altijd een zichtbare rand (`borderControl`), en een fout kleurt de rand rood met de uitleg eronder.
 
 ## iOS en Android in het kort
 
@@ -81,7 +83,17 @@ Beide kanten van de app gebruiken dezelfde tabbalk (`src/app/(tabs)/_layout.tsx`
 | --- | --- | --- |
 | Klanten | `person.2` / `person.2.fill` | `group` |
 
-De rusttimer (`src/rest/`) start na elke afgevinkte set, en bij een superset of circuit na de ronde. Hij opent groot (`src/app/workout/rest.tsx`, naar het voorbeeld van Stijn in Figma) en kan klein (`RestBar`, boven "Workout afronden"); de volgende keer opent hij zoals de gebruiker hem het laatst had. De knoppen doen 30 seconden, zoals in het voorbeeld, en niet 15 zoals in het design system. De ring is amber en wordt groen, met vinkje en tekst, als de rust voorbij is. Als de rust voorbij is, zeggen de timer, de melding en het Dynamic Island dat het tijd is om aan de slag te gaan, telkens met "+30 s" en "Sluiten" (in de grote timer heet dat "Verder"). Op een iPhone met iOS 26 of hoger gaat dan het grote alarm van iOS af, zoals bij de Klok-app (keuze van Stijn); op een oudere iOS of zonder toestemming voor alarmen komt er een gewone melding. Bij de eerste rust vraagt een paneel om dat aan te zetten. Buiten de app: `RestActivity.tsx` (Dynamic Island) en `modules/rest-timer` (alarm op iPhone, melding op Android).
+De rusttimer (`src/rest/`) start na elke afgevinkte set, en bij een superset of circuit na de ronde. Hij opent groot (`src/app/workout/rest.tsx`, naar het voorbeeld van Stijn in Figma) en kan klein (`RestBar`, onderaan de workout); de volgende keer opent hij zoals de gebruiker hem het laatst had. De knoppen doen 30 seconden, zoals in het voorbeeld, en niet 15 zoals in het design system. De ring is amber en wordt groen, met vinkje en tekst, als de rust voorbij is. Als de rust voorbij is, zeggen de timer, de melding en het Dynamic Island dat het tijd is om aan de slag te gaan, telkens met "+30 s" en "Sluiten" (in de grote timer heet dat "Verder"). Op een iPhone met iOS 26 of hoger gaat dan het grote alarm van iOS af, zoals bij de Klok-app (keuze van Stijn); op een oudere iOS of zonder toestemming voor alarmen komt er een gewone melding. Bij de eerste rust vraagt een paneel om dat aan te zetten. Buiten de app: `RestActivity.tsx` (Dynamic Island) en `modules/rest-timer` (alarm op iPhone, melding op Android).
+
+Home (`NextWorkoutCard`) toont de volgende workout: het schema dat nog nooit of het langst geleden gedaan is (`src/plans/nextPlan.ts`). Beloof er niets wat de app niet weet, zoals een planning per dag.
+
+In een lopende workout is één set aan de beurt (`CurrentSet`): grote velden en de amberen knop "Set 3 klaar". Andere oefeningen zijn ingeklapt tot één regel. "Afronden" staat bovenaan als tekst en wordt pas de amberen knop als alle sets klaar zijn. Daarna komt het eindscherm (`src/app/workout/done.tsx`) met records en het weekdoel. Op de andere tabs staat boven de tabbalk een smalle balk om terug te gaan (`WithWorkoutBar`); op Home niet, want daar staat de workout al bovenaan.
+
+Een schema openen toont een rustige leespagina (`PlanDetails`) met "Start" onderaan; bewerken is een eigen pagina. Van volgorde wisselen kan met slepen én met pijltjes (`PartOrder`): iets wat enkel met een gebaar kan, bestaat niet.
+
+Een oefening in de tijd (`ExerciseProgress`) is één amberen lijn van 2px met een punt op het einde, zonder gloed. De lijst eronder zegt dezelfde getallen.
+
+De klantenlijst begint met wie een week of langer geen workout deed ("Vraagt aandacht", icoon en tekst in `warning`).
 
 QR-codes komen uit `src/pro/QrCode.tsx`: carbon op chalk, afgeronde blokjes, het logo in het midden. Draai de kleuren niet om en maak de blokjes niet losser of het logo groter, want dan lezen sommige scanners de code niet meer.
 

@@ -11,6 +11,7 @@ import { clearFormDraft, readFormDraft, saveFormDraft } from './formDraft';
 import { useForms } from './FormsProvider';
 import QuestionField from './QuestionField';
 import { openQuestions, tidyAnswers, type Answer, type Answers, type Form } from './questions';
+import { errorText } from '../lib/errors';
 
 type Props = {
   form: Form;
@@ -69,7 +70,7 @@ export default function FormFill({ form, userId, initial, trainer, onSent }: Pro
       clearFormDraft(userId, form.key);
       onSent();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Versturen is niet gelukt. Probeer het opnieuw.');
+      setError(errorText(e, 'Versturen is niet gelukt. Probeer het opnieuw.'));
       setSending(false);
     }
   }

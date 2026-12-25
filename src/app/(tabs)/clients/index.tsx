@@ -1,32 +1,46 @@
-import { router, Stack, useFocusEffect } from 'expo-router';
-import { Bell, CloudOff, Plus, Users } from 'lucide-react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { Bell, CircleAlert, CloudOff, Plus, Users } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import Avatar from '../../../components/Avatar';
 import EmptyState from '../../../components/EmptyState';
-import HeaderIconButton from '../../../components/HeaderIconButton';
+import GlassIconButton from '../../../components/GlassIconButton';
 import { ListRow, ListSection } from '../../../components/List';
+import ScreenScroll from '../../../components/ScreenScroll';
 import SearchField from '../../../components/SearchField';
-import { colors, layout, space, typography } from '../../../design-system/theme';
+import { Icon } from '../../../design-system/Icon';
+import { colors, icon, layout, space, typography } from '../../../design-system/theme';
 import { matches } from '../../../lib/text';
+import { dayNumber } from '../../../lib/weeks';
 import { useNotifications } from '../../../notifications/NotificationsProvider';
 import { useClients } from '../../../pro/ClientsProvider';
-import { CLIENT_GYM, type Client } from '../../../pro/types';
+import type { Client } from '../../../pro/types';
 import { displayName } from '../../../profile/format';
+import { dayText } from '../../../workouts/format';
 import { trainedDaysThisWeek } from '../../../workouts/stats';
 
 const addClient = () => router.push('/scan-client');
 
-/** "2 van 3 dagen" this week, as on Home; without a goal only the days. */
-function weekText({ recent_workouts, weekly_goal }: Client) {
+/** After this many days without a workout a client asks for attention. */
+const QUIET_DAYS = 7;
+
+const plural = (days: number) => (days === 1 ? 'dag' : 'dagen');
+
+/** This week, short and in full: "2 van 3", or only the days ("1 dag") without a goal. */
+function week({ recent_workouts, weekly_goal }: Client) {
   const days = trainedDaysThisWeek(recent_workouts.map((started_at) => ({ started_at }))).filter(Boolean).length;
-  return `${weekly_goal ? `${days} van ${weekly_goal}` : days} ${(weekly_goal ?? days) === 1 ? 'dag' : 'dagen'}`;
+  const text = weekly_goal ? `${days} van ${weekly_goal}` : `${days} ${plural(days)}`;
+  return { text, spoken: `deze week ${text}${weekly_goal ? ` ${plural(weekly_goal)}` : ''}` };
 }
+
+/** How many days ago the last workout was; null when there is none yet. */
+const quietDays = ({ last_workout_at }: Client, now: Date) =>
+  last_workout_at ? Math.max(0, dayNumber(now) - dayNumber(new Date(last_workout_at))) : null;
 
 const nameOf = (client: Client) => displayName(client, 'Klant zonder naam');
 
-/** Klanten tab: everyone the trainer is linked to, to search by name, and how their week is going. */
+/** Klanten tab: everyone the trainer is linked to, to search by name, and how their week is going. Who hasn't trained for a week is on top. */
 export default function ClientsScreen() {
   const { clients, failed, refresh } = useClients();
   const { unreadCount } = useNotifications();
@@ -43,6 +57,7 @@ export default function ClientsScreen() {
   if (!clients) {
     return failed ? (
       <EmptyState
+        safeTop
         icon={CloudOff}
         title="Je klanten konden niet geladen worden"
         body="Controleer je internetverbinding en probeer het opnieuw."
@@ -58,6 +73,7 @@ export default function ClientsScreen() {
   if (clients.length === 0) {
     return (
       <EmptyState
+        safeTop
         icon={Users}
         title="Nog geen klanten"
         body="Scan de QR-code van je klant. Die staat in de app van je klant bij Profiel, onder Koppelen met je trainer."
@@ -72,63 +88,86 @@ export default function ClientsScreen() {
     setRefreshing(false);
   }
 
+  const now = new Date();
   const found = clients.filter((client) => matches(nameOf(client), query));
+  const days = new Map(found.map((client) => [client, quietDays(client, now)]));
+  const needsAttention = (client: Client) => (days.get(client) ?? QUIET_DAYS) >= QUIET_DAYS;
+  // The one who has been away longest comes first; whoever never trained comes last.
+  const attention = found.filter(needsAttention).sort((a, b) => (days.get(b) ?? 0) - (days.get(a) ?? 0));
+  const onTrack = found.filter((client) => !needsAttention(client));
+
+  function row(client: Client) {
+    const { text, spoken } = week(client);
+    const away = days.get(client);
+    return (
+      <ListRow
+        key={client.client_id}
+        label={nameOf(client)}
+        oneLine
+        detail={
+          needsAttention(client) ? (
+            <Warning text={away ? `${away} dagen geen workout` : 'Nog geen workout'} />
+          ) : (
+            `Laatste workout ${dayText(new Date(client.last_workout_at!), now)}`
+          )
+        }
+        value={text}
+        spokenValue={spoken}
+        leading={<Avatar uri={client.avatar_url} name={nameOf(client)} size={40} />}
+        accessibilityHint="Opent het profiel van je klant"
+        onPress={() => router.push({ pathname: '/client/[id]', params: { id: client.client_id } })}
+      />
+    );
+  }
 
   return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.container}
-      contentInsetAdjustmentBehavior="automatic"
-      keyboardShouldPersistTaps="handled"
-      keyboardDismissMode="on-drag"
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={pullToRefresh} tintColor={colors.textMuted} />}
-    >
-      {/* Not on the empty screen: its own button does the same. */}
-      <Stack.Screen
-        options={{
-          headerRight: () => (
-            <View style={styles.buttons}>
-              <HeaderIconButton
-                icon={Bell}
-                accessibilityLabel="Meldingen"
-                badge={unreadCount > 0}
-                onPress={() => router.push('/notifications')}
-              />
-              <HeaderIconButton icon={Plus} accessibilityLabel="Klant toevoegen" onPress={addClient} />
-            </View>
-          ),
-        }}
-      />
-      <Text style={styles.title} accessibilityRole="header">
-        Klanten
-      </Text>
-      <SearchField value={query} onChangeText={setQuery} placeholder="Zoek een klant" />
-      {found.length === 0 ? (
-        <Text style={styles.nobody}>Geen klant gevonden. Probeer een andere naam.</Text>
-      ) : (
-        <ListSection>
-          {found.map((client) => (
-            <ListRow
-              key={client.client_id}
-              label={nameOf(client)}
-              detail={CLIENT_GYM}
-              value={weekText(client)}
-              leading={<Avatar uri={client.avatar_url} name={nameOf(client)} size={40} />}
-              accessibilityHint="Opent het profiel van je klant"
-              onPress={() => router.push({ pathname: '/client/[id]', params: { id: client.client_id } })}
-            />
-          ))}
+    <ScreenScroll gap={layout.sectionGap} onRefresh={pullToRefresh} refreshing={refreshing}>
+      <View style={styles.head}>
+        <View style={styles.top}>
+          <Text style={styles.title} accessibilityRole="header">
+            Klanten
+          </Text>
+          <GlassIconButton
+            icon={Bell}
+            accessibilityLabel="Meldingen"
+            badge={unreadCount > 0}
+            onPress={() => router.push('/notifications')}
+          />
+          <GlassIconButton icon={Plus} accessibilityLabel="Klant toevoegen" onPress={addClient} />
+        </View>
+        <SearchField value={query} onChangeText={setQuery} placeholder="Zoek een klant" />
+      </View>
+      {found.length === 0 && <Text style={styles.nobody}>Geen klant gevonden. Probeer een andere naam.</Text>}
+      {attention.length > 0 && (
+        <ListSection title="Vraagt aandacht" large>
+          {attention.map(row)}
         </ListSection>
       )}
-    </ScrollView>
+      {onTrack.length > 0 && (
+        <ListSection title="Op weg" large>
+          {onTrack.map(row)}
+        </ListSection>
+      )}
+    </ScreenScroll>
+  );
+}
+
+/** A quiet warning under a name: icon and colour, so never colour alone. */
+function Warning({ text }: { text: string }) {
+  return (
+    <View style={styles.warning}>
+      <Icon icon={CircleAlert} size={icon.sizeSmall} color={colors.warning} />
+      <Text style={styles.warningText}>{text}</Text>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { backgroundColor: colors.surfaceCanvas },
-  container: { padding: layout.screenMargin, gap: layout.sectionGap },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceCanvas },
-  buttons: { flexDirection: 'row', gap: space[6] },
-  title: { ...typography.display, color: colors.textPrimary },
+  head: { gap: space[4] },
+  top: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  title: { ...typography.display, flex: 1, color: colors.textPrimary },
+  warning: { flexDirection: 'row', alignItems: 'center', gap: space[1] },
+  warningText: { ...typography.caption, flexShrink: 1, color: colors.warning },
   nobody: { ...typography.body, color: colors.textSecondary, textAlign: 'center', paddingVertical: space[8] },
 });

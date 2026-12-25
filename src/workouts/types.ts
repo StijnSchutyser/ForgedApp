@@ -47,6 +47,8 @@ export type DraftSet = {
   /** Reps, seconds or minutes; see DraftExercise.unit. */
   amount: string;
   done: boolean;
+  /** The set as it was saved, when a saved workout is being changed. */
+  saved?: LoggedSet;
 };
 
 export type DraftExercise = {
@@ -92,6 +94,8 @@ export type Draft = {
   /** When the last set was done; answering the questions isn't training time. */
   finishedAt?: string;
   exercises: DraftExercise[];
+  /** The exercise the user is doing; missing at the start. */
+  at?: { exerciseId: string; exercise: number };
   /** The rest timer; null or missing when the user isn't resting. */
   rest?: Rest | null;
   /** The user made the timer small, so the next ones start small too. */

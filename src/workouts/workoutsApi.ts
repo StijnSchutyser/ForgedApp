@@ -1,5 +1,6 @@
-import { DATABASE_BEHIND, isDatabaseBehind, supabase } from '../lib/supabase';
+import { isDatabaseBehind, supabase } from '../lib/supabase';
 import type { Workout, WorkoutInput } from './types';
+import { NOT_NOW } from '../lib/errors';
 
 /** Every column, so workouts also load while the newest SQL hasn't run yet. */
 const COLUMNS = '*';
@@ -25,7 +26,14 @@ export async function saveWorkout(input: WorkoutInput): Promise<Workout> {
     .single();
   // The plan was deleted during the workout: keep the workout, without the link.
   if (error?.code === FOREIGN_KEY_VIOLATION && input.plan_id) return saveWorkout({ ...input, plan_id: null });
-  if (isDatabaseBehind(error)) throw new Error(DATABASE_BEHIND);
+  if (isDatabaseBehind(error)) throw new Error(NOT_NOW);
+  if (error) throw error;
+  return data;
+}
+
+/** Changes a saved workout. Everything else about it stays: when it was, the answers, whether it is shared. */
+export async function updateWorkout(id: string, change: Pick<Workout, 'name' | 'exercises'>): Promise<Workout> {
+  const { data, error } = await supabase.from('workouts').update(change).eq('id', id).select(COLUMNS).single();
   if (error) throw error;
   return data;
 }

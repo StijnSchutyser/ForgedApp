@@ -1,4 +1,4 @@
-import { groupBlocks } from '../plans/blocks';
+import { groupBlocks, type Placed } from '../plans/blocks';
 import { fullTarget } from '../workouts/draft';
 import type { Draft, DraftExercise, DraftSet, Rest } from '../workouts/types';
 
@@ -9,7 +9,17 @@ export const REST_STEP = 30;
 /** How long "Tijd voor je volgende set" stays before the timer goes away by itself. */
 export const REST_DONE_MS = 4000;
 
-export type NextSet = { name: string; number: number; count: number };
+export type NextSet = {
+  name: string;
+  number: number;
+  count: number;
+  /** Where it is: the place of the exercise in the workout, and of the set in the exercise. */
+  exercise: number;
+  set: number;
+};
+
+/** An exercise with its place in the workout. */
+export type Place = Pick<Rest, 'exerciseId' | 'exercise'>;
 
 const sameNumbers = (a: DraftSet, b: DraftSet) => a.weight === b.weight && a.amount === b.amount;
 
@@ -19,17 +29,23 @@ function groupOf(exercises: DraftExercise[], index: number) {
 }
 
 /** The first set that isn't done yet. In a block that goes round by round. */
-function openSet(group: { item: DraftExercise }[]): NextSet | null {
+function openSet(group: Placed<DraftExercise>[]): NextSet | null {
   const rounds = Math.max(0, ...group.map(({ item }) => item.sets.length));
   for (let round = 0; round < rounds; round++) {
     const placed = group.find(({ item }) => item.sets[round] && !item.sets[round].done);
-    if (placed) return { name: placed.item.name, number: round + 1, count: placed.item.sets.length };
+    if (placed) {
+      const { item, index } = placed;
+      return { name: item.name, number: round + 1, count: item.sets.length, exercise: index, set: round };
+    }
   }
   return null;
 }
 
+/** The set to do now: goes on where the user is, or was the last time. null = all done. */
+export const currentSet = (draft: Draft) => nextSet(draft.exercises, draft.at ?? { exerciseId: '', exercise: 0 });
+
 /** The set that comes after the rest: in the same exercise or block, else in what follows. null = all done. */
-export function nextSet(exercises: DraftExercise[], rest: Pick<Rest, 'exerciseId' | 'exercise'>): NextSet | null {
+export function nextSet(exercises: DraftExercise[], rest: Place): NextSet | null {
   const groups = groupBlocks(exercises);
   // Exercises can be added or removed while resting, so the place alone isn't enough.
   const place =
@@ -59,7 +75,10 @@ function restAfter(exercises: DraftExercise[], exercise: number, set: number, no
 export function changeExercise(draft: Draft, index: number, next: DraftExercise, now = Date.now()): Draft {
   const before = draft.exercises[index]?.sets ?? [];
   const exercises = draft.exercises.map((e, i) => (i === index ? next : e));
-  const changed = { ...draft, exercises };
+  // Ticking a set off, or adding one, shows which exercise the user is doing.
+  const works = next.sets.length > before.length || next.sets.some((set, i) => set.done && !before[i]?.done);
+  const at = works ? { exerciseId: next.exerciseId, exercise: index } : draft.at;
+  const changed = { ...draft, exercises, at };
   const { rest } = draft;
   const isFrom = (set: number) =>
     !!rest && rest.exerciseId === next.exerciseId && rest.exercise === index && rest.set === set;

@@ -1,5 +1,6 @@
-import { DATABASE_BEHIND, isDatabaseBehind, supabase } from '../lib/supabase';
+import { isDatabaseBehind, supabase } from '../lib/supabase';
 import type { Answers, FormKey } from './questions';
+import { NOT_NOW } from '../lib/errors';
 
 /** A form as it was sent: a row of public.client_forms. */
 export type SubmittedForm = { form: FormKey; answers: Answers; submitted_at: string };
@@ -26,7 +27,7 @@ export async function submitForm(form: FormKey, answers: Answers) {
   if (error) {
     throw new Error(
       isDatabaseBehind(error)
-        ? DATABASE_BEHIND
+        ? NOT_NOW
         : 'Versturen is niet gelukt. Je antwoorden zijn bewaard op dit toestel. Probeer het opnieuw.',
     );
   }

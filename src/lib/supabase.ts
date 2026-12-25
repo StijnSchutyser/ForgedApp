@@ -39,8 +39,9 @@ AppState.addEventListener('change', (state) => {
  */
 export function isDatabaseBehind(error: unknown) {
   const code = (error as { code?: string } | null)?.code;
-  return !!code && ['PGRST202', 'PGRST204', 'PGRST205', '42P01', '42703', '42883'].includes(code);
+  const behind = !!code && ['PGRST202', 'PGRST204', 'PGRST205', '42P01', '42703', '42883'].includes(code);
+  // The user only reads that it doesn't work now. Whoever runs the app from a computer reads why here.
+  if (behind) console.warn('De database mist een update. Voer supabase/check.sql uit om te zien welke.', error);
+  return behind;
 }
 
-/** Trying again doesn't help then, so say what does. */
-export const DATABASE_BEHIND = 'De database mist nog een update. Voer in Supabase het bestand supabase/check.sql uit om te zien welke.';

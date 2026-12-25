@@ -3,7 +3,8 @@ import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
 
-import { supabase } from '../lib/supabase';
+import { NOT_NOW } from '../lib/errors';
+import { isDatabaseBehind, supabase } from '../lib/supabase';
 import { deleteAvatarFiles } from '../profile/profileApi';
 import { NAME_MAX, rememberAppleName } from './loginName';
 
@@ -72,7 +73,9 @@ export async function createSessionFromUrl(url: string) {
   new URLSearchParams(hash).forEach((value, key) => params.set(key, value));
 
   const errorDescription = params.get('error_description') ?? params.get('error');
-  if (errorDescription) throw new Error(errorDescription);
+  // Someone who presses Cancel at Google comes back with this.
+  if (params.get('error') === 'access_denied' && !params.get('error_code')) throw new AuthCancelled();
+  if (errorDescription) throw new Error('Inloggen is niet gelukt. Probeer het opnieuw.');
 
   const code = params.get('code');
   if (code) {
@@ -83,7 +86,7 @@ export async function createSessionFromUrl(url: string) {
 
   const access_token = params.get('access_token');
   const refresh_token = params.get('refresh_token');
-  if (!access_token || !refresh_token) throw new Error('Geen inloggegevens ontvangen.');
+  if (!access_token || !refresh_token) throw new Error('Inloggen is niet gelukt. Probeer het opnieuw.');
 
   const { error } = await supabase.auth.setSession({ access_token, refresh_token });
   if (error) throw error;
@@ -120,7 +123,7 @@ export async function signInWithApple() {
     throw e;
   }
 
-  if (!credential.identityToken) throw new Error('Apple gaf geen identiteitstoken terug.');
+  if (!credential.identityToken) throw new Error('Inloggen met Apple is niet gelukt. Probeer het opnieuw.');
 
   // Apple only shares the name on the very first login. Remember it before signing in, so the
   // onboarding has it right away, and save it afterwards.
@@ -164,8 +167,8 @@ export async function deleteAccount(userId: string) {
   // 2. The account itself; the profile row is removed with it.
   const { error } = await supabase.rpc('delete_own_account');
   if (error) {
-    if (error.code === 'PGRST202') {
-      throw new Error('Account verwijderen is nog niet ingesteld in Supabase. Je account is niet verwijderd.');
+    if (isDatabaseBehind(error)) {
+      throw new Error(`${NOT_NOW} Je account is niet verwijderd.`);
     }
     throw error;
   }

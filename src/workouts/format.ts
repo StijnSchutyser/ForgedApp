@@ -1,5 +1,6 @@
 import { timeAmountText, type AmountUnit } from '../exercises/amount';
 import { roundTo } from '../onboarding/units';
+import { dayNumber } from '../lib/weeks';
 import type { UnitSystem } from '../profile/types';
 import type { LoggedSet } from './types';
 
@@ -7,6 +8,7 @@ import type { LoggedSet } from './types';
 
 const LB_PER_KG = 2.20462;
 const DAYS = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
+const LONG_DAYS = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'];
 const MONTHS = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
 
 const LONG_MONTHS = [
@@ -53,6 +55,25 @@ export function dateText(date: Date) {
 /** "22 dec" */
 export function shortDate(date: Date) {
   return `${date.getDate()} ${MONTHS[date.getMonth()]}`;
+}
+
+/** "maandag 21 december" */
+export function longDate(date: Date) {
+  return `${LONG_DAYS[date.getDay()]} ${date.getDate()} ${LONG_MONTHS[date.getMonth()]}`;
+}
+
+/** "vandaag", "gisteren" or "op maandag 21 dec": after "Laatst gedaan". */
+export function sinceText(date: Date, now = new Date()) {
+  const days = dayNumber(now) - dayNumber(date);
+  if (days <= 0) return 'vandaag';
+  return days === 1 ? 'gisteren' : `op ${LONG_DAYS[date.getDay()]} ${shortDate(date)}`;
+}
+
+/** "vandaag", "gisteren" or "maandag": for a day of the past week. */
+export function dayText(date: Date, now = new Date()) {
+  const days = dayNumber(now) - dayNumber(date);
+  if (days <= 0) return 'vandaag';
+  return days === 1 ? 'gisteren' : LONG_DAYS[date.getDay()];
 }
 
 /** "december 2026" */
