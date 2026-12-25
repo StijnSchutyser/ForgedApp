@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 
 import { useAuth } from '../auth/AuthProvider';
 import { openActionSheet } from '../components/ActionSheet';
+import { keepSaved, readSaved } from '../lib/saved';
 import { useProfile } from '../profile/ProfileProvider';
 import { createProAccount, fetchProAccount } from './proApi';
 import type { Mode, ProAccount } from './types';
@@ -41,6 +42,12 @@ export const savedMode = (userId: string): Mode => (localStorage.getItem(modeKey
 
 type Loaded = { userId: string; account: ProAccount | null; mode: Mode };
 
+/** What is kept on this device; null when that is nothing. */
+function savedAccount(userId: string | null): Loaded | null {
+  const saved = readSaved<{ account: ProAccount | null }>('pro', userId);
+  return userId && saved ? { userId, account: saved.account, mode: saved.account ? savedMode(userId) : 'personal' } : null;
+}
+
 /**
  * The user's professional account, and which side of the app is open. Both sides belong to one login,
  * so switching never asks for a password.
@@ -51,9 +58,13 @@ export function ProProvider({ children }: { children: ReactNode }) {
   const userId = session?.user.id ?? null;
   const onboarded = !!profile?.onboarding_completed_at && profile.id === userId;
   // Remembers whose account this is, so another user never sees it.
-  const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [loaded, setLoaded] = useState(() => savedAccount(userId));
   const [wantsPro, setWants] = useState(() => localStorage.getItem(WANTS_KEY) === 'yes');
   const starting = useRef(false);
+
+  // Another account signed in: go on with what is known about it.
+  const kept = (loaded?.userId ?? null) !== userId && savedAccount(userId);
+  if (kept) setLoaded(kept);
 
   const setWantsPro = useCallback((wants: boolean) => {
     if (wants) localStorage.setItem(WANTS_KEY, 'yes');
@@ -65,9 +76,10 @@ export function ProProvider({ children }: { children: ReactNode }) {
     if (!userId) return setLoaded(null);
     try {
       const account = await fetchProAccount();
+      keepSaved('pro', userId, { account });
       setLoaded({ userId, account, mode: account ? savedMode(userId) : 'personal' });
     } catch {
-      // Never keeps anyone from their own workouts: without an answer, open the personal side.
+      // Never keeps anyone from their own workouts: when nothing is known, open the personal side.
       setLoaded((now) => (now?.userId === userId ? now : { userId, account: null, mode: 'personal' }));
     }
   }, [userId]);
@@ -79,6 +91,7 @@ export function ProProvider({ children }: { children: ReactNode }) {
   const start = useCallback(async () => {
     if (!userId) return;
     const account = await createProAccount();
+    keepSaved('pro', userId, { account });
     setLoaded({ userId, account, mode: savedMode(userId) });
   }, [userId]);
 

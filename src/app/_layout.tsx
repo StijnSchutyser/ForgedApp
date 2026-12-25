@@ -17,6 +17,7 @@ import { isSupabaseConfigured } from '../lib/supabase';
 import FormNotifier from '../notifications/FormNotifier';
 import NotificationTapHandler from '../notifications/NotificationTapHandler';
 import ReportNotifier from '../notifications/ReportNotifier';
+import SignalNotifier from '../notifications/SignalNotifier';
 import TrainerPlanNotifier from '../notifications/TrainerPlanNotifier';
 import WeeklyGoalReminder from '../notifications/WeeklyGoalReminder';
 import { NotificationsProvider } from '../notifications/NotificationsProvider';
@@ -30,6 +31,7 @@ import RestTimerSync from '../rest/RestTimerSync';
 import SetupNeededScreen from '../screens/SetupNeededScreen';
 import { AppLockProvider, useAppLock } from '../security/AppLockProvider';
 import LockScreen from '../security/LockScreen';
+import { keepApp } from '../web/keepApp';
 import WebExtras from '../web/WebExtras';
 import { fonts } from '../design-system/fonts';
 import { navigationTheme, stackScreenOptions } from '../design-system/navigation';
@@ -54,17 +56,18 @@ type Part = 'login' | 'onboarding' | '(tabs)';
  * Expo Router moves to the right screen by itself when these conditions change.
  */
 function RootNavigator() {
-  const { session, loading: authLoading } = useAuth();
+  const { session } = useAuth();
   const { profile, loading: profileLoading, error, refresh } = useProfile();
   const { mode, loading: proLoading } = usePro();
   const { locked } = useAppLock();
 
   const signedIn = !!session;
   const onboarded = !!profile?.onboarding_completed_at;
-  const busy = authLoading || (signedIn && ((profileLoading && !profile) || proLoading));
+  const failed = signedIn && !profile && !!error;
+  const busy = signedIn && !failed && (profileLoading || proLoading);
 
   // Without a profile it isn't known yet whether the user still has to do the onboarding.
-  const known = !busy && !(signedIn && !profile && error);
+  const known = !busy && !failed;
   const part: Part = !signedIn ? 'login' : !onboarded ? 'onboarding' : '(tabs)';
 
   // The part that is open only changes once the new one is known, so a screen the user doesn't need
@@ -182,6 +185,8 @@ function RootNavigator() {
       {signedIn && onboarded && !busy && <ReportNotifier />}
       {/* Tells a client which forms are left to fill in, and a trainer which ones came in. */}
       {signedIn && onboarded && !busy && <FormNotifier />}
+      {/* Tells a trainer when a client passed something on after a workout. */}
+      {signedIn && onboarded && !busy && <SignalNotifier />}
       {/* Keeps the rest timer going outside the app, and signals when it is over. */}
       {signedIn && onboarded && !busy && <RestTimerSync />}
       {/* Only does something in the web version: a sound after the rest, and the screen stays on. */}
@@ -190,7 +195,7 @@ function RootNavigator() {
       {signedIn && onboarded && !busy && !locked && <ExperienceUpgradePrompt />}
 
       {/* Overlays: drawn on top of the navigator so it stays mounted. */}
-      {signedIn && error && !busy && (
+      {failed && (
         <View style={[styles.overlay, styles.padded]}>
           <Text style={styles.errorTitle}>Je profiel kon niet geladen worden</Text>
           <Text style={styles.errorBody}>{error}</Text>
@@ -217,7 +222,9 @@ export default function RootLayout() {
   const ready = fontsLoaded || !!fontError;
 
   useEffect(() => {
-    if (ready) SplashScreen.hideAsync();
+    if (!ready) return;
+    SplashScreen.hideAsync();
+    keepApp();
   }, [ready]);
 
   if (!ready) return null;

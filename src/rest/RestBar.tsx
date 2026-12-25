@@ -11,16 +11,16 @@ import { useRest, useSecondsLeft } from './useRest';
 
 /** The rest timer made small, below the workout, so the sets stay in view. A tap opens the big one. */
 export default function RestBar() {
-  const { rest, next, add, skip } = useRest();
-  return rest && <Bar rest={rest} next={next} add={add} skip={skip} />;
+  const { rest, next, numbers, add, skip } = useRest();
+  return rest && <Bar rest={rest} next={next} numbers={numbers} add={add} skip={skip} />;
 }
 
-type Props = { rest: Rest; next: NextSet | null; add: (seconds: number) => void; skip: () => void };
+type Props = { rest: Rest; next: NextSet | null; numbers: string; add: (seconds: number) => void; skip: () => void };
 
-function Bar({ rest, next, add, skip }: Props) {
+function Bar({ rest, next, numbers, add, skip }: Props) {
   const seconds = useSecondsLeft(rest);
   const done = seconds === 0;
-  const after = next && `${next.name} · ${setNumberText(next)}`;
+  const after = next && `${numbers || setNumberText(next)} · ${next.name}`;
 
   return (
     <View style={styles.bar}>

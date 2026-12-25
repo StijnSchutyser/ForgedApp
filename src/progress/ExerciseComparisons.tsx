@@ -42,7 +42,7 @@ export default function ExerciseComparisons({ exercises, units, onOpen }: Props)
                 )}
                 <Text style={[styles.differenceText, up && styles.up]}>{difference}</Text>
               </View>
-              {ios && onOpen && <Icon icon={ChevronRight} size={icon.sizeSmall} color={colors.textMuted} />}
+              {onOpen && <Icon icon={ChevronRight} size={icon.sizeSmall} color={colors.textMuted} />}
             </View>
             <View style={styles.bars}>
               <Bar label="Toen" length={thenLength} value={thenText} />

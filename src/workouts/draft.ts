@@ -4,7 +4,8 @@ import type { Exercise, LogType } from '../exercises/types';
 import { tidyBlocks } from '../plans/blocks';
 import { amountText, NO_TARGET, repsMode, tidyTarget, type ExerciseTarget } from '../plans/targets';
 import type { UnitSystem } from '../profile/types';
-import { parseWeight, weightNumber } from './format';
+import { roundTo } from '../onboarding/units';
+import { parseWeight, unitLabel, weightNumber } from './format';
 import type { Draft, DraftExercise, DraftSet, LoggedExercise, LoggedSet, WorkoutInput } from './types';
 
 // The rules for the workout that is going on. No screens and no storage in here.
@@ -54,6 +55,31 @@ export function suggestion(
     weight: previous?.weight_kg == null ? '' : weightNumber(previous.weight_kg, units),
     amount: planned || last,
   };
+}
+
+/** What the − and + next to a number take off or add: two of the smallest usual plates, a rep, a bit of time. */
+export const weightStep = (units: UnitSystem) => (units === 'imperial' ? 5 : 2.5);
+export const AMOUNT_STEP: Record<AmountUnit, number> = { reps: 1, seconds: 5, minutes: 1 };
+
+/** The number in a field after − (a step below zero) or +. null = it can't go further that way. */
+export function stepNumber(text: string, step: number, min: number, max: number): string | null {
+  const now = Number(text.trim().replace(',', '.')) || 0;
+  const next = Math.min(max, Math.max(min, roundTo(now + step, 2)));
+  return next === now || (step < 0 && next > now) ? null : String(next).replace('.', ',');
+}
+
+/** The numbers of a set that still has to be done, "75 kg × 8": what was typed, or else what is suggested. */
+export function plannedText(exercise: DraftExercise, setIndex: number, previous: LoggedSet | undefined, units: UnitSystem) {
+  const unit = unitOf(exercise);
+  const set = exercise.sets[setIndex] ?? EMPTY_SET;
+  const target = fullTarget(exercise.target);
+  const hint = suggestion(previous, units, target, setIndex, unit);
+  // Without a number of last time, a rep range is all there is to say: "8-12".
+  const amount = set.amount || hint.amount || amountText(target, setIndex, unit);
+  const weight = exercise.logType === 'weight_reps' ? set.weight || hint.weight : '';
+  if (unit !== 'reps') return amount && `${amount} ${unit === 'minutes' ? 'min' : 's'}`;
+  if (!weight || weight === '0') return amount && `${amount} reps`;
+  return `${weight} ${unitLabel(units)}${amount && ` × ${amount}`}`;
 }
 
 /** Ticks a set off, taking over the suggested numbers for fields left empty. null = no reps yet. */

@@ -1,5 +1,5 @@
 import 'expo-sqlite/localStorage/install';
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type Session } from '@supabase/supabase-js';
 import { AppState } from 'react-native';
 
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
@@ -9,17 +9,48 @@ const supabasePublishableKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY 
 // screen instead of crashing.
 export const isSupabaseConfigured = supabaseUrl.length > 0 && supabasePublishableKey.length > 0;
 
+// createClient throws on an empty URL, so use a harmless placeholder until configured.
+const url = isSupabaseConfigured ? supabaseUrl : 'https://not-configured.supabase.co';
+const publishableKey = isSupabaseConfigured ? supabasePublishableKey : 'not-configured';
+
+/** Where the session is kept. The default name of Supabase: another name would sign everyone out. */
+const SESSION_KEY = `sb-${new URL(url).hostname.split('.')[0]}-auth-token`;
+
+/**
+ * The session as it was kept on this device, also when it has to be renewed first. Without a connection
+ * Supabase can't renew it and says there is none, while the user never signed out.
+ */
+export function savedSession(): Session | null {
+  try {
+    const session = JSON.parse(localStorage.getItem(SESSION_KEY) ?? 'null') as Session | null;
+    return session?.refresh_token && session.user?.id ? session : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * While a session can't be renewed, Supabase asks for data as if nobody is signed in, and gets an empty
+ * answer: no profile, no plans. That would look like a new account, so it counts as a failed request.
+ */
+const fetchSignedIn: typeof fetch = async (input, init) => {
+  const anonymous = new Headers(init?.headers).get('Authorization') === `Bearer ${publishableKey}`;
+  if (anonymous && String(input).includes('/rest/v1/') && savedSession()) throw new TypeError('Network request failed');
+  return fetch(input, init);
+};
+
 export const supabase = createClient(
-  // createClient throws on an empty URL, so use a harmless placeholder until configured.
-  isSupabaseConfigured ? supabaseUrl : 'https://not-configured.supabase.co',
-  isSupabaseConfigured ? supabasePublishableKey : 'not-configured',
+  url,
+  publishableKey,
   {
     auth: {
       storage: localStorage,
+      storageKey: SESSION_KEY,
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: false,
     },
+    global: { fetch: fetchSignedIn },
   },
 );
 

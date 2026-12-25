@@ -1,4 +1,4 @@
-import type { CheckIn, CheckInDraft, Review, ReviewDraft } from './types';
+import { PAIN_NO, PAIN_YES, type CheckIn, type CheckInDraft, type Review, type ReviewDraft } from './types';
 
 // From what was typed to the answers that are saved. No screens in here.
 
@@ -9,6 +9,7 @@ export const EMPTY_REVIEW: ReviewDraft = {
   energy: null,
   went_well: '',
   was_hard: '',
+  hadPain: null,
   pain: '',
   for_trainer: '',
 };
@@ -35,6 +36,11 @@ export function toCheckIn(draft: CheckInDraft): CheckIn | null {
   };
 }
 
+function painAnswer({ hadPain, pain }: ReviewDraft) {
+  if (hadPain === false) return PAIN_NO;
+  return pain.trim() || (hadPain ? PAIN_YES : null);
+}
+
 export function toReview(draft: ReviewDraft): Review | null {
   const review: Review = {
     result: draft.result,
@@ -42,7 +48,7 @@ export function toReview(draft: ReviewDraft): Review | null {
     energy: draft.energy,
     went_well: draft.went_well.trim() || null,
     was_hard: draft.was_hard.trim() || null,
-    pain: draft.pain.trim() || null,
+    pain: painAnswer(draft),
     for_trainer: draft.for_trainer.trim() || null,
   };
   return Object.values(review).some((answer) => answer !== null) ? review : null;

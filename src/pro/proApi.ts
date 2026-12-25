@@ -5,6 +5,7 @@ import { isDatabaseBehind, supabase } from '../lib/supabase';
 import { exerciseRows, toPlanExercise } from '../plans/plansApi';
 import type { PlanInput } from '../plans/types';
 import { fetchSentReports } from '../reports/reportsApi';
+import type { ClientSignals } from './signals';
 import type { Client, ClientDetails, LinkCode, ProAccount, Trainer } from './types';
 import { NOT_NOW } from '../lib/errors';
 
@@ -79,6 +80,13 @@ export async function fetchClients(): Promise<Client[]> {
   const { data, error } = await supabase.rpc('my_clients');
   if (error) throw error;
   return data;
+}
+
+/** What clients reported lately, for the list and the notifications. Null as long as the SQL hasn't run. */
+export async function fetchSignals(): Promise<ClientSignals[] | null> {
+  const { data, error } = await supabase.rpc('client_signals');
+  if (error && !isDatabaseBehind(error)) throw error;
+  return data ?? null;
 }
 
 /** Null when this isn't (or no longer) a client of the user. */

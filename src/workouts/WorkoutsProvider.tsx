@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { useAuth } from '../auth/AuthProvider';
+import { keepSaved, readSaved, useRetry } from '../lib/saved';
 import { newestFirst } from './stats';
 import type { Workout } from './types';
 import { fetchWorkouts } from './workoutsApi';
@@ -24,22 +25,32 @@ const WorkoutsContext = createContext<WorkoutsState>({
   remove: () => {},
 });
 
+type Loaded = { userId: string | null; workouts: Workout[] | null };
+
+/** What is kept on this device, until Supabase answers. */
+const start = (userId: string | null): Loaded => ({ userId, workouts: readSaved<Workout[]>('workouts', userId) ?? null });
+
 /** The signed-in user's saved workouts, shared by Home, Voortgang and the level suggestion. */
 export function WorkoutsProvider({ children }: { children: ReactNode }) {
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
   // Remembers whose workouts these are, so another account never sees them.
-  const [loaded, setLoaded] = useState<{ userId: string; workouts: Workout[] } | null>(null);
+  const [loaded, setLoaded] = useState(() => start(userId));
   const [failed, setFailed] = useState(false);
   const latest = useRef(0);
+
+  // Another account signed in: switch before anything is drawn.
+  if (loaded.userId !== userId) setLoaded(start(userId));
 
   const refresh = useCallback(async () => {
     const request = ++latest.current;
     setFailed(false);
-    if (!userId) return setLoaded(null);
+    if (!userId) return;
     try {
       const workouts = await fetchWorkouts();
-      if (request === latest.current) setLoaded({ userId, workouts });
+      if (request !== latest.current) return;
+      keepSaved('workouts', userId, workouts);
+      setLoaded({ userId, workouts });
     } catch {
       if (request === latest.current) setFailed(true);
     }
@@ -48,14 +59,19 @@ export function WorkoutsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     refresh();
   }, [refresh]);
+  useRetry(failed, refresh);
 
-  const workouts = loaded && loaded.userId === userId ? loaded.workouts : null;
+  const workouts = loaded.userId === userId ? loaded.workouts : null;
 
   /** Changes the list on screen. When nothing was loaded yet, load it all instead. */
   function change(update: (workouts: Workout[]) => Workout[]) {
-    if (!workouts) return void refresh();
+    if (!workouts || !userId) return void refresh();
     latest.current++; // A load that is still running doesn't know about this change.
-    setLoaded((now) => now && { ...now, workouts: newestFirst(update(now.workouts)) });
+    setLoaded((now) => {
+      const changed = newestFirst(update(now.workouts ?? []));
+      keepSaved('workouts', userId, changed);
+      return { userId, workouts: changed };
+    });
   }
 
   const add = (workout: Workout) => change((all) => [workout, ...all.filter((w) => w.id !== workout.id)]);

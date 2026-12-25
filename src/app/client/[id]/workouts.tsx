@@ -4,6 +4,7 @@ import { Dumbbell } from 'lucide-react-native';
 import EmptyState from '../../../components/EmptyState';
 import ClientMissing from '../../../pro/ClientMissing';
 import { useClient } from '../../../pro/ClientsProvider';
+import { painOf } from '../../../progress/feel';
 import WorkoutList from '../../../workouts/WorkoutList';
 
 /** Every workout of a client, month by month. */
@@ -26,7 +27,11 @@ export default function ClientWorkoutsScreen() {
   return (
     <WorkoutList
       workouts={client.workouts}
-      note={(workout) => workout.review?.for_trainer && 'Opmerking voor jou'}
+      note={(workout) =>
+        [painOf([workout]).length > 0 && 'Pijn gemeld', workout.review?.for_trainer && 'Opmerking voor jou']
+          .filter(Boolean)
+          .join(' · ')
+      }
       onOpen={(workout) =>
         router.push({ pathname: '/client/[id]/workout/[workoutId]', params: { id, workoutId: workout.id } })
       }
