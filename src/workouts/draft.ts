@@ -1,4 +1,5 @@
 import { amountUnit, parseAmount, timeNumber, type AmountUnit } from '../exercises/amount';
+import { toCheckIn, toReview } from '../checkIns/answers';
 import type { Exercise } from '../exercises/types';
 import { tidyBlocks } from '../plans/blocks';
 import { amountText, NO_TARGET, repsMode, tidyTarget, type ExerciseTarget } from '../plans/targets';
@@ -98,8 +99,8 @@ export function countSets(draft: Draft) {
   };
 }
 
-/** The workout to save: only the sets that are ticked off. */
-export function toWorkout(draft: Draft, now = new Date()): WorkoutInput {
+/** The workout to save: only the sets that are ticked off, and the answers for the trainer. */
+export function toWorkout(draft: Draft, now = draft.finishedAt ? new Date(draft.finishedAt) : new Date()): WorkoutInput {
   // A phone clock that was set back may never make a workout end before it started.
   const finished = Math.max(now.getTime(), Date.parse(draft.startedAt));
   return {
@@ -130,5 +131,10 @@ export function toWorkout(draft: Draft, now = new Date()): WorkoutInput {
         })
         .filter((e) => e.sets.length > 0),
     ),
+    ...(draft.phase === 'review' && {
+      check_in: draft.checkIn ? toCheckIn(draft.checkIn) : null,
+      review: draft.review ? toReview(draft.review) : null,
+      shared_with_trainer: draft.shared ?? true,
+    }),
   };
 }

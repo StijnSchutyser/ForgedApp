@@ -22,12 +22,17 @@ type Props = {
  * It sits on the glow of the Home screen.
  */
 export default function NextWorkoutCard({ onNewWorkout, onQuickStart, active, onContinue }: Props) {
-  if (active) {
+  // Nothing is going on yet during the check-in.
+  if (active && active.phase !== 'checkIn') {
     return (
       <FloatingPanel icon={Dumbbell}>
         <Heading
-          title={`${active.name} is bezig`}
-          body={`Gestart om ${timeText(new Date(active.startedAt))} · ${setsText(countSets(active).done)} klaar`}
+          title={active.phase === 'review' ? `${active.name} is bijna bewaard` : `${active.name} is bezig`}
+          body={
+            active.phase === 'review'
+              ? 'Vertel nog hoe het ging, of sla de vragen over.'
+              : `Gestart om ${timeText(new Date(active.startedAt))} · ${setsText(countSets(active).done)} klaar`
+          }
         />
         <PrimaryButton label="Verder gaan" onPress={onContinue} />
       </FloatingPanel>

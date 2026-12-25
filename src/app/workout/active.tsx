@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Keyboard, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import CheckInForm from '../../checkIns/CheckInForm';
+import ReviewForm from '../../checkIns/ReviewForm';
 import { openActionSheet } from '../../components/ActionSheet';
 import Linked from '../../components/Linked';
 import PrimaryButton from '../../components/PrimaryButton';
@@ -12,10 +14,12 @@ import { FieldMessage } from '../../components/TextField';
 import { colors, layout, space, surfaces, typography } from '../../design-system/theme';
 import { useExercisePicker } from '../../exercises/ExercisePickerProvider';
 import { findExercise } from '../../exercises/library';
+import { DATABASE_BEHIND } from '../../lib/supabase';
 import BlockFrame from '../../plans/BlockFrame';
 import { groupBlocks, linkToBlock, tidyBlocks, unlinkBlock } from '../../plans/blocks';
 import type { Partner } from '../../plans/ExerciseOptions';
 import { restText } from '../../plans/targets';
+import { useTrainers } from '../../pro/TrainersProvider';
 import { changeExercise } from '../../rest/rest';
 import RestBar from '../../rest/RestBar';
 import { countSets, fullTarget, newExercise, toWorkout, withChosen } from '../../workouts/draft';
@@ -38,11 +42,12 @@ const blockText = (rest: number) =>
 
 /**
  * The workout that is going on: exercises with their sets. Closing this screen keeps the workout;
- * Home then shows "Verder gaan".
+ * Home then shows "Verder gaan". For clients of a trainer, questions come before and after it (Draft.phase).
  */
 export default function ActiveWorkoutScreen() {
   const { draft, setDraft } = useDraft();
   const { workouts, add } = useWorkouts();
+  const { trainers } = useTrainers();
   const pickExercises = useExercisePicker();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -88,15 +93,27 @@ export default function ActiveWorkoutScreen() {
       });
       return;
     }
-    if (open === 0) return save(current);
+    if (open === 0) return wrapUp(current);
     openActionSheet({
       icon: Flag,
       title: 'Workout afronden?',
       body: `${setsText(open)} ${open === 1 ? 'is' : 'zijn'} ingevuld maar niet afgevinkt. Die ${open === 1 ? 'wordt' : 'worden'} niet bewaard.`,
-      actions: [{ label: 'Workout afronden', onPress: () => save(current) }],
+      actions: [{ label: 'Workout afronden', onPress: () => wrapUp(current) }],
       cancel: 'Verder trainen',
     });
   }
+
+  /** The sets are done: first the questions for who has a trainer, otherwise save right away. */
+  function wrapUp(current: Draft) {
+    if (!trainers.length) return save(current);
+    Keyboard.dismiss();
+    setError(null);
+    setDraft((now) => now && { ...now, phase: 'review', finishedAt: new Date().toISOString(), rest: null });
+  }
+
+  /** The clock starts after the questions. */
+  const startTraining = (change?: Partial<Draft>) =>
+    setDraft((now) => now && { ...now, ...change, phase: 'training', startedAt: new Date().toISOString() });
 
   async function save(current: Draft) {
     setSaving(true);
@@ -106,8 +123,13 @@ export default function ActiveWorkoutScreen() {
       add(workout);
       router.replace({ pathname: '/workout/[id]', params: { id: workout.id } });
       setDraft(null);
-    } catch {
-      setError('Je workout kon niet opgeslagen worden. Hij blijft op je toestel staan. Probeer het opnieuw.');
+    } catch (e) {
+      const behind = e instanceof Error && e.message === DATABASE_BEHIND;
+      setError(
+        behind
+          ? DATABASE_BEHIND
+          : 'Je workout kon niet opgeslagen worden. Hij blijft op je toestel staan. Probeer het opnieuw.',
+      );
       setSaving(false);
     }
   }
@@ -161,7 +183,34 @@ export default function ActiveWorkoutScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['bottom']}>
       <Stack.Screen options={{ title: draft?.name ?? 'Workout' }} />
-      {draft && (
+      {draft?.phase === 'checkIn' && (
+        <CheckInForm
+          value={draft.checkIn}
+          onChange={(checkIn) => setDraft((now) => now && { ...now, checkIn })}
+          trainers={trainers}
+          onStart={() => startTraining()}
+          onSkip={() => startTraining({ checkIn: undefined })}
+        />
+      )}
+      {draft?.phase === 'review' && (
+        <ReviewForm
+          value={draft.review}
+          onChange={(review) => setDraft((now) => now && { ...now, review })}
+          trainers={trainers}
+          shared={draft.shared ?? true}
+          onShare={(shared) => setDraft((now) => now && { ...now, shared })}
+          onSave={() => save(draft)}
+          // The choice to share still counts: that is not one of the questions.
+          onSkip={() => save({ ...draft, review: undefined })}
+          onBack={() => {
+            setError(null);
+            setDraft((now) => now && { ...now, phase: 'training', finishedAt: undefined });
+          }}
+          saving={saving}
+          error={error}
+        />
+      )}
+      {draft && draft.phase !== 'checkIn' && draft.phase !== 'review' && (
         <>
           <ScrollView
             contentContainerStyle={styles.content}

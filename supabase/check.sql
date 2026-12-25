@@ -27,7 +27,16 @@ with files (file, done) as (
       to_regprocedure('public.save_client_plan(uuid, uuid, text, text, text[], jsonb)') is not null
       and exists (
         select 1 from information_schema.columns
-        where table_schema = 'public' and table_name = 'workout_plans' and column_name = 'trainer_id'))
+        where table_schema = 'public' and table_name = 'workout_plans' and column_name = 'trainer_id')),
+    -- Also looks inside the functions: running an older file again puts the old ones back.
+    ('20261225180000_workout_check_ins.sql', (
+      select count(*) = 3 from information_schema.columns
+      where table_schema = 'public' and table_name = 'workouts'
+        and column_name in ('check_in', 'review', 'shared_with_trainer'))
+      and (
+        select count(*) = 2 from pg_proc
+        where oid in (to_regprocedure('public.my_clients()'), to_regprocedure('public.client_details(uuid)'))
+          and prosrc like '%shared_with_trainer%'))
 )
 select file as bestand, case when done then 'in orde' else 'NOG UITVOEREN' end as status
 from files

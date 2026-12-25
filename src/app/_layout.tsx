@@ -20,6 +20,7 @@ import { NotificationsProvider } from '../notifications/NotificationsProvider';
 import { PlansProvider } from '../plans/PlansProvider';
 import { ClientsProvider } from '../pro/ClientsProvider';
 import { ProProvider, usePro } from '../pro/ProProvider';
+import { TrainersProvider } from '../pro/TrainersProvider';
 import { ProfileProvider, useProfile } from '../profile/ProfileProvider';
 import RestTimerSync from '../rest/RestTimerSync';
 import SetupNeededScreen from '../screens/SetupNeededScreen';
@@ -210,11 +211,13 @@ export default function RootLayout() {
                     <ClientsProvider>
                       <PlansProvider>
                         <WorkoutsProvider>
-                          <DraftProvider>
-                            <ExercisePickerProvider>
-                              <RootNavigator />
-                            </ExercisePickerProvider>
-                          </DraftProvider>
+                          <TrainersProvider>
+                            <DraftProvider>
+                              <ExercisePickerProvider>
+                                <RootNavigator />
+                              </ExercisePickerProvider>
+                            </DraftProvider>
+                          </TrainersProvider>
                         </WorkoutsProvider>
                       </PlansProvider>
                     </ClientsProvider>

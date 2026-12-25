@@ -1,3 +1,4 @@
+import type { CheckIn, CheckInDraft, Review, ReviewDraft } from '../checkIns/types';
 import type { AmountUnit } from '../exercises/amount';
 import type { LogType } from '../exercises/types';
 import type { ExerciseTarget } from '../plans/targets';
@@ -31,6 +32,11 @@ export type Workout = {
   started_at: string;
   finished_at: string;
   exercises: LoggedExercise[];
+  /** The answers around the workout; null when skipped. Only asked to who has a trainer. */
+  check_in?: CheckIn | null;
+  review?: Review | null;
+  /** False = no trainer sees this workout. */
+  shared_with_trainer?: boolean;
 };
 
 export type WorkoutInput = Omit<Workout, 'id'>;
@@ -74,6 +80,17 @@ export type Draft = {
   name: string;
   startedAt: string;
   units: UnitSystem;
+  /**
+   * Who has a trainer first gets a check-in, and questions once the sets are done. Missing means training,
+   * the only part for everyone else.
+   */
+  phase?: 'checkIn' | 'training' | 'review';
+  checkIn?: CheckInDraft;
+  review?: ReviewDraft;
+  /** Whether the trainer may see it. Only there once the questions after the workout are open. */
+  shared?: boolean;
+  /** When the last set was done; answering the questions isn't training time. */
+  finishedAt?: string;
   exercises: DraftExercise[];
   /** The rest timer; null or missing when the user isn't resting. */
   rest?: Rest | null;

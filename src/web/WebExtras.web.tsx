@@ -38,7 +38,7 @@ function playRestOver() {
 export default function WebExtras() {
   const { draft } = useDraft();
   const { rest } = useRest();
-  const training = !!draft;
+  const training = !!draft && draft.phase !== 'checkIn';
   const endsAt = rest?.endsAt;
 
   useEffect(() => {

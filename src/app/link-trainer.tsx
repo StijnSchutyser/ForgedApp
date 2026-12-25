@@ -18,6 +18,7 @@ import { colors, layout, space, typography } from '../design-system/theme';
 import { qrText, readableCode } from '../pro/linkCode';
 import { createLinkCode, fetchTrainers, unlink } from '../pro/proApi';
 import QrCode from '../pro/QrCode';
+import { useTrainers } from '../pro/TrainersProvider';
 import type { LinkCode, Trainer } from '../pro/types';
 import { shortDate } from '../workouts/format';
 
@@ -35,7 +36,7 @@ const SHARED = [
   ['Over jou', 'Naam, foto, geslacht, leeftijd, lengte en gewicht'],
   ['Je training', 'Ervaring, doelen en weekdoel'],
   ['Je schema’s', 'Met oefeningen en notities'],
-  ['Je workouts', 'Allemaal, met sets, gewichten en notities'],
+  ['Je workouts', 'Met sets, gewichten, notities en je check-ins. Per workout kies je of je hem deelt'],
 ] as const;
 
 /** Everything save_client_plan() lets a trainer change. */
@@ -49,6 +50,7 @@ const nameOf = (trainer: Trainer) => trainer.name ?? 'Je trainer';
 /** Linking with a personal trainer: what they will see, then the QR code they scan. */
 export default function LinkTrainerScreen() {
   const { session } = useAuth();
+  const { refresh: refreshTrainers } = useTrainers();
   const [trainers, setTrainers] = useState<Trainer[] | null>(null);
   const [code, setCode] = useState<LinkCode | null>(null);
   const [linked, setLinked] = useState<Trainer | null>(null);
@@ -79,13 +81,14 @@ export default function LinkTrainerScreen() {
       if (!active || !now || !added) return;
       setTrainers(now);
       setLinked(added);
+      refreshTrainers();
       if (Platform.OS === 'ios') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     }, CHECK_MS);
     return () => {
       active = false;
       clearInterval(timer);
     };
-  }, [code, trainers, linked]);
+  }, [code, trainers, linked, refreshTrainers]);
 
   async function showCode() {
     setBusy(true);
@@ -114,6 +117,7 @@ export default function LinkTrainerScreen() {
             try {
               await unlink(trainer.trainer_id, userId);
               setTrainers((now) => now && now.filter((t) => t.trainer_id !== trainer.trainer_id));
+              refreshTrainers();
             } catch {
               setError('De koppeling kon niet gestopt worden. Probeer het opnieuw.');
             }
