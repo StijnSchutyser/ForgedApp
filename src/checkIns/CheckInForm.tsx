@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import Chip, { ChipGroup } from '../components/Chip';
 import NumberField from '../components/NumberField';
+import SegmentedControl from '../components/SegmentedControl';
 import TextField, { FieldMessage } from '../components/TextField';
 import { colors, space, typography } from '../design-system/theme';
 import type { Trainer } from '../pro/types';
@@ -83,10 +84,15 @@ export default function CheckInForm({ value = EMPTY_CHECK_IN, onChange, trainers
       </Question>
 
       <Question label="Heb je in de laatste 2 à 3 uur gegeten?">
-        <ChipGroup>
-          <Chip label="Ja" selected={value.ate === true} onPress={() => set({ ate: value.ate === true ? null : true })} />
-          <Chip label="Nee" selected={value.ate === false} onPress={() => set({ ate: value.ate === false ? null : false })} />
-        </ChipGroup>
+        <SegmentedControl<'yes' | 'no' | ''>
+          options={[
+            { value: 'yes', label: 'Ja' },
+            { value: 'no', label: 'Nee' },
+          ]}
+          value={value.ate === null ? '' : value.ate ? 'yes' : 'no'}
+          onChange={(choice) => set({ ate: choice === 'yes' })}
+          accent
+        />
       </Question>
     </QuestionPage>
   );

@@ -1,4 +1,4 @@
-import { Bell, CalendarDays, Dumbbell, Flame, Sparkles, type LucideIcon } from 'lucide-react-native';
+import { Bell, CalendarDays, ClipboardList, Dumbbell, Flame, Sparkles, type LucideIcon } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import IconTile from '../components/IconTile';
@@ -12,6 +12,7 @@ const ICONS: Record<NotificationKind, LucideIcon> = {
   workout: Dumbbell,
   reminder: Bell,
   streak: Flame,
+  form: ClipboardList,
 };
 
 type Props = { notification: AppNotification; onPress: () => void };

@@ -11,6 +11,8 @@ import PrimaryButton from '../../../components/PrimaryButton';
 import ProfileHeader from '../../../components/ProfileHeader';
 import { FieldMessage } from '../../../components/TextField';
 import { colors, layout } from '../../../design-system/theme';
+import { parqYesCount, yesText } from '../../../forms/parqAdvice';
+import { FORM_KEYS, FORMS } from '../../../forms/questions';
 import { exercisesText } from '../../../plans/types';
 import ClientMissing from '../../../pro/ClientMissing';
 import { useClient } from '../../../pro/ClientsProvider';
@@ -26,7 +28,7 @@ import {
   weightText,
 } from '../../../profile/format';
 import { useProfile } from '../../../profile/ProfileProvider';
-import { dateText } from '../../../workouts/format';
+import { dateText, shortDate } from '../../../workouts/format';
 import { trainedDaysThisWeek } from '../../../workouts/stats';
 
 /** A client, as their trainer sees them: to send and change plans, and to follow their training. */
@@ -107,6 +109,26 @@ export default function ClientScreen() {
             onPress={() => router.push({ pathname: '/client/[id]/workouts', params: { id } })}
           />
         </ListSection>
+
+        {client.forms && (
+          <ListSection title="Formulieren">
+            {FORM_KEYS.map((key) => {
+              const sent = client.forms?.find((f) => f.form === key);
+              if (!sent) return <ListRow key={key} label={FORMS[key].title} value="Nog niet ingevuld" />;
+              const yes = key === 'parq' ? parqYesCount(sent.answers) : 0;
+              return (
+                <ListRow
+                  key={key}
+                  label={FORMS[key].title}
+                  detail={yes > 0 ? `Let op: ${yesText(yes)}` : undefined}
+                  value={shortDate(new Date(sent.submitted_at))}
+                  accessibilityHint="Opent de antwoorden"
+                  onPress={() => router.push({ pathname: '/client/[id]/form/[form]', params: { id, form: key } })}
+                />
+              );
+            })}
+          </ListSection>
+        )}
 
         <ListSection title="Schema’s">
           {client.plans.length === 0 ? (

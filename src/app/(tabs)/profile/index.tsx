@@ -5,6 +5,8 @@ import { useAuth } from '../../../auth/AuthProvider';
 import { ListRow, ListSection } from '../../../components/List';
 import ProfileHeader from '../../../components/ProfileHeader';
 import { FieldMessage } from '../../../components/TextField';
+import { useForms } from '../../../forms/FormsProvider';
+import { FORM_KEYS, FORMS } from '../../../forms/questions';
 import AccountSwitch from '../../../pro/AccountSwitch';
 import ProAccountContent from '../../../pro/ProAccountContent';
 import { usePro } from '../../../pro/ProProvider';
@@ -34,6 +36,7 @@ function PersonalProfile() {
   const { session } = useAuth();
   const { profile } = useProfile();
   const { account } = usePro();
+  const { trainers, forms } = useForms();
   const photo = useProfilePhoto();
   const email = session?.user.email ?? '';
   const name = displayName(profile, email);
@@ -84,6 +87,14 @@ function PersonalProfile() {
 
       <ListSection title="Personal trainer">
         <ListRow label="Koppelen met je trainer" onPress={() => router.push('/link-trainer')} />
+        {FORM_KEYS.filter((key) => trainers?.length || forms?.some((f) => f.form === key)).map((key) => (
+          <ListRow
+            key={key}
+            label={FORMS[key].title}
+            value={forms?.some((f) => f.form === key) ? 'Ingevuld' : 'Nog invullen'}
+            onPress={() => router.push({ pathname: '/form/[form]', params: { form: key } })}
+          />
+        ))}
       </ListSection>
 
       <ListSection title="Voor professionals">

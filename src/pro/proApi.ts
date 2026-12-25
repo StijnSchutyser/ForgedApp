@@ -1,5 +1,6 @@
 import type { PostgrestError } from '@supabase/supabase-js';
 
+import { fetchClientForms } from '../forms/formsApi';
 import { DATABASE_BEHIND, isDatabaseBehind, supabase } from '../lib/supabase';
 import { exerciseRows, toPlanExercise } from '../plans/plansApi';
 import type { PlanInput } from '../plans/types';
@@ -80,12 +81,16 @@ export async function fetchClients(): Promise<Client[]> {
 
 /** Null when this isn't (or no longer) a client of the user. */
 export async function fetchClient(clientId: string): Promise<ClientDetails | null> {
-  const { data, error } = await supabase.rpc('client_details', { p_client_id: clientId });
+  const [{ data, error }, forms] = await Promise.all([
+    supabase.rpc('client_details', { p_client_id: clientId }),
+    fetchClientForms(clientId),
+  ]);
   if (error) throw error;
   const details = data as ClientDetails | null;
   if (!details?.profile) return null;
   return {
     ...details,
+    forms: forms ?? undefined,
     plans: details.plans.map((plan) => ({ ...plan, exercises: plan.exercises.map(toPlanExercise) })),
   };
 }

@@ -1,5 +1,6 @@
 import { router, Stack, type Href } from 'expo-router';
 import { Bell, Settings } from 'lucide-react-native';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import HeaderIconButton from '../components/HeaderIconButton';
@@ -9,18 +10,31 @@ import { colors, layout, space, typography } from '../design-system/theme';
 import NotificationRow from '../notifications/NotificationRow';
 import { useNotifications } from '../notifications/NotificationsProvider';
 import type { AppNotification } from '../notifications/types';
+import { usePro } from '../pro/ProProvider';
 
 /** In-app notifications: new ones first, then the ones already read. */
 export default function NotificationsScreen() {
   const { items, unreadCount, markRead, markAllRead } = useNotifications();
+  const { account, mode, switchTo } = usePro();
+  const [opening, setOpening] = useState<AppNotification | null>(null);
   const unread = items.filter((n) => !n.read);
   const read = items.filter((n) => n.read);
 
   function open(notification: AppNotification) {
     markRead(notification.id);
     // Already here: only mark it as read.
-    if (notification.href && notification.href !== '/notifications') router.push(notification.href as Href);
+    if (notification.href && notification.href !== '/notifications') setOpening(notification);
   }
+
+  // One list for both sides of the app: first open the side the screen is on, then the screen itself.
+  useEffect(() => {
+    if (!opening) return;
+    const side = opening.side ?? 'personal';
+    if (side === 'pro' && !account) return setOpening(null);
+    if (mode !== side) return switchTo(side);
+    setOpening(null);
+    router.push(opening.href as Href);
+  }, [opening, account, mode, switchTo]);
 
   return (
     <>
@@ -39,7 +53,7 @@ export default function NotificationsScreen() {
         <EmptyState
           icon={Bell}
           title="Nog geen meldingen"
-          body="Hier verschijnen herinneringen voor je workouts en nieuws over je voortgang."
+          body="Hier verschijnen herinneringen, nieuws over je voortgang en berichten over je trainer of klanten."
         />
       ) : (
         <ScrollView contentContainerStyle={styles.container} contentInsetAdjustmentBehavior="automatic">

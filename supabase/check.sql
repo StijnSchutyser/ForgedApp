@@ -28,6 +28,8 @@ with files (file, done) as (
       and exists (
         select 1 from information_schema.columns
         where table_schema = 'public' and table_name = 'workout_plans' and column_name = 'trainer_id')),
+    ('20261225000000_client_forms.sql',
+      to_regprocedure('public.submitted_client_forms()') is not null),
     -- Also looks inside the functions: running an older file again puts the old ones back.
     ('20261225180000_workout_check_ins.sql', (
       select count(*) = 3 from information_schema.columns

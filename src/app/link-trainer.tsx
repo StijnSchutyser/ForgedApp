@@ -15,6 +15,8 @@ import Scene from '../components/Scene';
 import StatusHero from '../components/StatusHero';
 import { FieldMessage } from '../components/TextField';
 import { colors, layout, space, typography } from '../design-system/theme';
+import { FORMS } from '../forms/questions';
+import { useForms } from '../forms/FormsProvider';
 import { qrText, readableCode } from '../pro/linkCode';
 import { createLinkCode, fetchTrainers, unlink } from '../pro/proApi';
 import QrCode from '../pro/QrCode';
@@ -31,12 +33,13 @@ const STEPS = [
   'Je ziet het hier meteen als de koppeling gelukt is.',
 ];
 
-/** Everything client_details() in Supabase shares. Keep both lists complete: they are what the user agrees to. */
+/** Everything client_details() and client_forms_of() in Supabase share. Keep both lists complete: they are what the user agrees to. */
 const SHARED = [
   ['Over jou', 'Naam, foto, geslacht, leeftijd, lengte en gewicht'],
   ['Je training', 'Ervaring, doelen en weekdoel'],
   ['Je schema’s', 'Met oefeningen en notities'],
   ['Je workouts', 'Met sets, gewichten, notities en je check-ins. Per workout kies je of je hem deelt'],
+  ['Je formulieren', 'De PAR-Q en het intakeformulier, met je medische antwoorden'],
 ] as const;
 
 /** Everything save_client_plan() lets a trainer change. */
@@ -51,6 +54,7 @@ const nameOf = (trainer: Trainer) => trainer.name ?? 'Je trainer';
 export default function LinkTrainerScreen() {
   const { session } = useAuth();
   const { refresh: refreshTrainers } = useTrainers();
+  const { todos, refresh: refreshForms } = useForms();
   const [trainers, setTrainers] = useState<Trainer[] | null>(null);
   const [code, setCode] = useState<LinkCode | null>(null);
   const [linked, setLinked] = useState<Trainer | null>(null);
@@ -82,13 +86,15 @@ export default function LinkTrainerScreen() {
       setTrainers(now);
       setLinked(added);
       refreshTrainers();
+      // The trainer's to-dos are on Home right away.
+      refreshForms();
       if (Platform.OS === 'ios') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     }, CHECK_MS);
     return () => {
       active = false;
       clearInterval(timer);
     };
-  }, [code, trainers, linked, refreshTrainers]);
+  }, [code, trainers, linked, refreshForms, refreshTrainers]);
 
   async function showCode() {
     setBusy(true);
@@ -118,6 +124,7 @@ export default function LinkTrainerScreen() {
               await unlink(trainer.trainer_id, userId);
               setTrainers((now) => now && now.filter((t) => t.trainer_id !== trainer.trainer_id));
               refreshTrainers();
+              refreshForms();
             } catch {
               setError('De koppeling kon niet gestopt worden. Probeer het opnieuw.');
             }
@@ -138,10 +145,21 @@ export default function LinkTrainerScreen() {
             icon={UserCheck}
             title="Gekoppeld!"
             body={`${nameOf(linked)} kan je training nu volgen en je schema’s sturen. Je kan de koppeling altijd stoppen in je profiel.`}
+            hint={todos?.length ? 'Je trainer wil je graag wat beter leren kennen. Je to-do’s staan ook op Home.' : undefined}
           />
         </ScrollView>
         <View style={styles.footer}>
-          <PrimaryButton label="Klaar" onPress={() => router.back()} />
+          {todos?.length ? (
+            <>
+              <PrimaryButton
+                label={`Vul ${FORMS[todos[0]].inText} in`}
+                onPress={() => router.replace({ pathname: '/form/[form]', params: { form: todos[0] } })}
+              />
+              <PrimaryButton label="Later" variant="plain" onPress={() => router.back()} />
+            </>
+          ) : (
+            <PrimaryButton label="Klaar" onPress={() => router.back()} />
+          )}
         </View>
       </SafeAreaView>
     );
