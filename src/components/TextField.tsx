@@ -10,6 +10,8 @@ const ios = Platform.OS === 'ios';
 type Props = Omit<TextInputProps, 'style'> & {
   /** Name of the field; screen readers read it as the field's name. */
   label: string;
+  /** When the screen already shows the label above the field. */
+  hideLabel?: boolean;
   /** What the user should do, e.g. "Vul een geldig e-mailadres in." Shown with an icon. */
   error?: string | null;
   /** Element at the right edge of the field, e.g. a show-password button. */
@@ -24,6 +26,7 @@ type Props = Omit<TextInputProps, 'style'> & {
  */
 export default function TextField({
   label,
+  hideLabel = false,
   error,
   trailing,
   value,
@@ -40,9 +43,11 @@ export default function TextField({
 
   return (
     <View style={styles.wrapper}>
-      <Text style={styles.label} importantForAccessibility="no">
-        {label}
-      </Text>
+      {!hideLabel && (
+        <Text style={styles.label} importantForAccessibility="no">
+          {label}
+        </Text>
+      )}
       <View style={[styles.field, { borderColor }]}>
         <TextInput
           style={[styles.input, rest.multiline && styles.multiline]}

@@ -26,7 +26,7 @@ const MAX_ITEMS = 100;
 const ENABLED_KEY = 'forged.notifications.enabled';
 const WEEKLY_ID = 'weekly-kickoff';
 
-type NewNotification = { kind: NotificationKind; title: string; body: string; href?: string };
+type NewNotification = { kind: NotificationKind; title: string; body: string; href?: string; side?: 'pro' };
 
 type Value = {
   items: AppNotification[];
@@ -147,15 +147,15 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       openSystemSettings: () => Linking.openSettings(),
       markRead: (id) => save((current) => current.map((n) => (n.id === id ? { ...n, read: true } : n))),
       markAllRead: () => save((current) => current.map((n) => ({ ...n, read: true }))),
-      notify: async ({ kind, title, body, href }) => {
+      notify: async ({ kind, title, body, href, side }) => {
         if (!enabled) {
-          save((current) => [newItem({ kind, title, body, href }), ...current]);
+          save((current) => [newItem({ kind, title, body, href, side }), ...current]);
           return;
         }
         // Shown by the system; the "received" listener then adds it to the list.
         await ensureAndroidChannel();
         await Notifications.scheduleNotificationAsync({
-          content: { title, body, data: { kind, href, userId } },
+          content: { title, body, data: { kind, href, side, userId } },
           trigger: null,
         });
       },
@@ -205,7 +205,7 @@ async function scheduleWeeklyKickoff() {
   });
 }
 
-const KINDS: NotificationKind[] = ['welcome', 'plan', 'workout', 'reminder', 'streak'];
+const KINDS: NotificationKind[] = ['welcome', 'plan', 'workout', 'reminder', 'streak', 'form'];
 
 /** False when it was sent to another account on this phone. Reminders name no account. */
 function isFor(notification: Notifications.Notification, userId?: string) {
@@ -215,7 +215,7 @@ function isFor(notification: Notifications.Notification, userId?: string) {
 
 function fromSystem(notification: Notifications.Notification): AppNotification {
   const { content, identifier } = notification.request;
-  const data = (content.data ?? {}) as { kind?: string; href?: string };
+  const data = (content.data ?? {}) as { kind?: string; href?: string; side?: string };
   return {
     // A repeating reminder keeps its identifier, so the date makes each delivery unique.
     id: `${identifier}:${notification.date}`,
@@ -225,12 +225,13 @@ function fromSystem(notification: Notifications.Notification): AppNotification {
     createdAt: new Date(notification.date).toISOString(),
     read: false,
     href: typeof data.href === 'string' ? data.href : undefined,
+    side: data.side === 'pro' ? 'pro' : undefined,
   };
 }
 
-function newItem({ kind, title, body, href }: NewNotification): AppNotification {
+function newItem({ kind, title, body, href, side }: NewNotification): AppNotification {
   const createdAt = new Date().toISOString();
-  return { id: `app:${createdAt}:${Math.random().toString(36).slice(2, 8)}`, kind, title, body, createdAt, read: false, href };
+  return { id: `app:${createdAt}:${Math.random().toString(36).slice(2, 8)}`, kind, title, body, createdAt, read: false, href, side };
 }
 
 /** First notifications for a new account. */

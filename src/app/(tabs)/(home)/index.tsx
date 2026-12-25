@@ -8,9 +8,11 @@ import GlassIconButton from '../../../components/GlassIconButton';
 import ScreenScroll from '../../../components/ScreenScroll';
 import { FieldMessage } from '../../../components/TextField';
 import { colors, space, typography } from '../../../design-system/theme';
+import { useForms } from '../../../forms/FormsProvider';
 import { greetingFor, randomLine } from '../../../home/greeting';
 import NextWorkoutCard from '../../../home/NextWorkoutCard';
 import NotificationNudge from '../../../home/NotificationNudge';
+import TodoCard from '../../../home/TodoCard';
 import { useNotifications } from '../../../notifications/NotificationsProvider';
 import WeekCard, { type PlannedWorkout } from '../../../home/WeekCard';
 import { useProfile } from '../../../profile/ProfileProvider';
@@ -35,6 +37,7 @@ export default function HomeScreen() {
   const [line, setLine] = useState(() => randomLine());
 
   const { workouts, failed, refresh: refreshWorkouts } = useWorkouts();
+  const { refresh: refreshForms } = useForms();
   const { draft } = useDraft();
   const startWorkout = useStartWorkout();
 
@@ -44,6 +47,7 @@ export default function HomeScreen() {
 
   function refresh() {
     refreshWorkouts();
+    refreshForms();
     setNow(new Date());
     setLine((previous) => randomLine(previous));
   }
@@ -78,6 +82,7 @@ export default function HomeScreen() {
       }
     >
       {failed && <FieldMessage text="Je workouts konden niet geladen worden. Trek omlaag om het opnieuw te proberen." />}
+      {session && <TodoCard userId={session.user.id} />}
       <WeekCard
         trainedDays={trainedDays}
         goal={goal}

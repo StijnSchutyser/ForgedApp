@@ -27,7 +27,9 @@ with files (file, done) as (
       to_regprocedure('public.save_client_plan(uuid, uuid, text, text, text[], jsonb)') is not null
       and exists (
         select 1 from information_schema.columns
-        where table_schema = 'public' and table_name = 'workout_plans' and column_name = 'trainer_id'))
+        where table_schema = 'public' and table_name = 'workout_plans' and column_name = 'trainer_id')),
+    ('20261225000000_client_forms.sql',
+      to_regprocedure('public.submitted_client_forms()') is not null)
 )
 select file as bestand, case when done then 'in orde' else 'NOG UITVOEREN' end as status
 from files
