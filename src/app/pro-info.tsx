@@ -10,6 +10,7 @@ import PrimaryButton from '../components/PrimaryButton';
 import { FieldMessage } from '../components/TextField';
 import { colors, layout, space, typography } from '../design-system/theme';
 import { usePro } from '../pro/ProProvider';
+import { errorText } from '../lib/errors';
 
 const FEATURES: { icon: LucideIcon; title: string; body: string }[] = [
   {
@@ -30,7 +31,7 @@ const FEATURES: { icon: LucideIcon; title: string; body: string }[] = [
   {
     icon: ShieldCheck,
     title: 'Je eigen workouts blijven apart',
-    body: 'Wissel in je profiel tussen je klanten en je eigen training.',
+    body: 'Wissel in je profiel tussen je klanten en je eigen workouts.',
   },
 ];
 
@@ -57,7 +58,7 @@ export default function ProInfoSheet() {
     try {
       await start();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Er ging iets mis. Probeer het opnieuw.');
+      setError(errorText(e, 'Er ging iets mis. Probeer het opnieuw.'));
       setStarting(false);
       return;
     }

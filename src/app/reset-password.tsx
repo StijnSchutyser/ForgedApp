@@ -1,4 +1,4 @@
-import { Check, Clock, Eye, EyeOff } from 'lucide-react-native';
+import { Check, Clock } from 'lucide-react-native';
 import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -6,7 +6,6 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -18,9 +17,10 @@ import { useAuth } from '../auth/AuthProvider';
 import { createSessionFromUrl, hasAuthResult, updatePassword } from '../auth/authActions';
 import PrimaryButton from '../components/PrimaryButton';
 import StatusHero from '../components/StatusHero';
-import TextField, { FieldMessage } from '../components/TextField';
-import { Icon } from '../design-system/Icon';
-import { colors, icon, layout, space, typography } from '../design-system/theme';
+import PasswordField from '../components/PasswordField';
+import { FieldMessage } from '../components/TextField';
+import { colors, layout, space, typography } from '../design-system/theme';
+import { errorText } from '../lib/errors';
 
 const MIN_LENGTH = 6;
 
@@ -37,7 +37,6 @@ export default function ResetPasswordScreen() {
   const [status, setStatus] = useState<Status>('checking');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -73,7 +72,7 @@ export default function ResetPasswordScreen() {
       await updatePassword(password);
       setStatus('done');
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Opslaan mislukt. Probeer het opnieuw.');
+      setError(errorText(e, 'Opslaan mislukt. Probeer het opnieuw.'));
     } finally {
       setSaving(false);
     }
@@ -126,29 +125,17 @@ export default function ResetPasswordScreen() {
             {session?.user.email ? `Voor ${session.user.email}. ` : ''}Minstens {MIN_LENGTH} tekens.
           </Text>
 
-          <TextField
+          <PasswordField
             label="Nieuw wachtwoord"
-            secureTextEntry={!showPassword}
             autoComplete="new-password"
             textContentType="newPassword"
             value={password}
             onChangeText={setPassword}
             autoFocus
             editable={!saving}
-            trailing={
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={showPassword ? 'Wachtwoord verbergen' : 'Wachtwoord tonen'}
-                onPress={() => setShowPassword((v) => !v)}
-                hitSlop={space[3]}
-              >
-                <Icon icon={showPassword ? EyeOff : Eye} size={icon.sizeInline} color={colors.textMuted} />
-              </Pressable>
-            }
           />
-          <TextField
+          <PasswordField
             label="Herhaal nieuw wachtwoord"
-            secureTextEntry={!showPassword}
             autoComplete="new-password"
             textContentType="newPassword"
             value={confirm}

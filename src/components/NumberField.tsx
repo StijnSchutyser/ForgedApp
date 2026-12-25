@@ -1,5 +1,5 @@
 import { useState, type Ref } from 'react';
-import { Platform, StyleSheet, TextInput, type TextInputInstance } from 'react-native';
+import { Platform, StyleSheet, Text, TextInput, View, type TextInputInstance } from 'react-native';
 
 import { colors, radius, space, touch, typography } from '../design-system/theme';
 
@@ -14,20 +14,43 @@ type Props = {
   decimal?: boolean;
   /** Default: 999,75 kg and 9999 reps are more than enough. */
   maxLength?: number;
+  /**
+   * quiet: a number in a row that is done or still has to come; the edge shows while typing.
+   * large: the numbers of the set the user is doing now.
+   * hero: the one number a screen is about.
+   */
+  size?: 'normal' | 'quiet' | 'large' | 'hero';
+  /** Shown in a large field, after the number: "kg". The label says it to screen readers. */
+  unit?: string;
   onChangeText: (text: string) => void;
+  onFocus?: () => void;
+  onBlur?: () => void;
 };
 
 /** A small field for a number in a row of fields: weight, reps, sets. The width comes from style. */
-export default function NumberField({ ref, style, label, value, placeholder, decimal = false, maxLength, onChangeText }: Props) {
+export default function NumberField({
+  ref,
+  style,
+  label,
+  value,
+  placeholder,
+  decimal = false,
+  maxLength,
+  size = 'normal',
+  unit,
+  onChangeText,
+  onFocus,
+  onBlur,
+}: Props) {
   const [focused, setFocused] = useState(false);
-  return (
+  const field = (
     <TextInput
       ref={ref}
-      style={[styles.field, style, focused && styles.fieldFocused]}
+      style={[styles.field, size !== 'normal' && styles[size], unit ? styles.withUnit : style, focused && styles.fieldFocused]}
       value={value}
       onChangeText={(text) => onChangeText(text.replace(decimal ? /[^\d.,]/g : /\D/g, ''))}
       placeholder={placeholder || '–'}
-      placeholderTextColor={colors.textMuted}
+      placeholderTextColor={size === 'large' ? colors.textSecondary : colors.textMuted}
       accessibilityLabel={label}
       keyboardType={decimal ? 'decimal-pad' : 'number-pad'}
       keyboardAppearance="dark"
@@ -36,11 +59,31 @@ export default function NumberField({ ref, style, label, value, placeholder, dec
       selectTextOnFocus
       maxLength={maxLength ?? (decimal ? 6 : 4)}
       maxFontSizeMultiplier={1.3}
-      onFocus={() => setFocused(true)}
-      onBlur={() => setFocused(false)}
+      onFocus={() => {
+        setFocused(true);
+        onFocus?.();
+      }}
+      onBlur={() => {
+        setFocused(false);
+        onBlur?.();
+      }}
     />
   );
+  if (!unit) return field;
+  return (
+    <View style={style}>
+      {field}
+      <View style={styles.unit} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Text style={styles.unitText} maxFontSizeMultiplier={1.3}>
+          {unit}
+        </Text>
+      </View>
+    </View>
+  );
 }
+
+/** Room for the unit at the right of a large field; the same at the left keeps the number centred. */
+const UNIT = space[12];
 
 const styles = StyleSheet.create({
   field: {
@@ -55,8 +98,19 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     backgroundColor: colors.surfaceRaised,
     borderRadius: radius.sm,
-    borderWidth: 2,
-    borderColor: colors.surfaceRaised,
+    borderWidth: 1,
+    borderColor: colors.borderControl,
   },
-  fieldFocused: { borderColor: ios ? colors.brandFocus : colors.brandPrimary },
+  quiet: { backgroundColor: 'transparent', borderColor: 'transparent' },
+  large: {
+    ...typography.title,
+    lineHeight: undefined,
+    height: space[12] + space[2],
+    backgroundColor: colors.surfaceCard,
+  },
+  hero: { ...typography.metric, lineHeight: undefined, height: space[12] + space[8], borderRadius: radius.md },
+  withUnit: { paddingHorizontal: UNIT },
+  unit: { position: 'absolute', right: 0, top: 0, bottom: 0, width: UNIT, justifyContent: 'center' },
+  unitText: { ...typography.body, color: colors.textSecondary },
+  fieldFocused: { borderWidth: 2, borderColor: ios ? colors.brandFocus : colors.brandPrimary },
 });

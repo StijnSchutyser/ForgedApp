@@ -16,15 +16,17 @@ type Props = {
   icon?: LucideIcon;
   /** Leave out for a chip that is an action, e.g. "Eigen tag". */
   selected?: boolean;
+  /** True for a chip of which only one in the group can be chosen. */
+  single?: boolean;
   onPress: () => void;
 };
 
 /** A small choice that can be switched on and off. Selected: amber edge plus a check, never colour alone. */
-export default function Chip({ label, accessibilityLabel = label, icon: glyph, selected, onPress }: Props) {
+export default function Chip({ label, accessibilityLabel = label, icon: glyph, selected, single = false, onPress }: Props) {
   const shown = selected ? Check : glyph;
   return (
     <Pressable
-      accessibilityRole={selected === undefined ? 'button' : 'checkbox'}
+      accessibilityRole={selected === undefined ? 'button' : single ? 'radio' : 'checkbox'}
       accessibilityLabel={accessibilityLabel}
       accessibilityState={selected === undefined ? undefined : { checked: selected }}
       onPress={() => {
@@ -42,8 +44,13 @@ export default function Chip({ label, accessibilityLabel = label, icon: glyph, s
 }
 
 /** Chips next to each other, wrapping to new lines. */
-export function ChipGroup({ children }: { children: ReactNode }) {
-  return <View style={styles.group}>{children}</View>;
+/** `label` makes it a question with one answer, for screen readers. */
+export function ChipGroup({ children, label }: { children: ReactNode; label?: string }) {
+  return (
+    <View style={styles.group} accessibilityRole={label ? 'radiogroup' : undefined} accessibilityLabel={label}>
+      {children}
+    </View>
+  );
 }
 
 const HEIGHT = space[8] + space[1];

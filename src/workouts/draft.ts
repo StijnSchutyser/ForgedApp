@@ -1,11 +1,11 @@
 import { amountUnit, parseAmount, timeNumber, type AmountUnit } from '../exercises/amount';
 import { toCheckIn, toReview } from '../checkIns/answers';
-import type { Exercise } from '../exercises/types';
+import type { Exercise, LogType } from '../exercises/types';
 import { tidyBlocks } from '../plans/blocks';
 import { amountText, NO_TARGET, repsMode, tidyTarget, type ExerciseTarget } from '../plans/targets';
 import type { UnitSystem } from '../profile/types';
 import { parseWeight, weightNumber } from './format';
-import type { Draft, DraftExercise, DraftSet, LoggedSet, WorkoutInput } from './types';
+import type { Draft, DraftExercise, DraftSet, LoggedExercise, LoggedSet, WorkoutInput } from './types';
 
 // The rules for the workout that is going on. No screens and no storage in here.
 
@@ -93,10 +93,70 @@ export function withChosen(current: DraftExercise[], ids: string[], create: (id:
 export function countSets(draft: Draft) {
   const sets = draft.exercises.flatMap((e) => e.sets);
   return {
+    all: sets.length,
     done: sets.filter((s) => s.done).length,
     /** Filled in but not ticked off: these would get lost. */
     open: sets.filter((s) => !s.done && (s.weight || s.amount)).length,
   };
+}
+
+/** What the user typed, as it is saved. */
+function toLogged(set: DraftSet, logType: LogType, units: UnitSystem, unit: AmountUnit): LoggedSet {
+  return {
+    weight_kg: logType === 'weight_reps' ? parseWeight(set.weight, units) : null,
+    reps: logType === 'time' ? null : parseAmount(set.amount, 'reps'),
+    seconds: logType === 'time' ? parseAmount(set.amount, unit) : null,
+  };
+}
+
+/** A saved set as text for the fields. */
+function toFields(set: LoggedSet, units: UnitSystem, unit: AmountUnit) {
+  return {
+    weight: set.weight_kg === null ? '' : weightNumber(set.weight_kg, units),
+    amount: set.seconds !== null ? timeNumber(set.seconds, unit) : String(set.reps ?? ''),
+  };
+}
+
+/** The exercises of a saved workout, to change them. */
+export function toEditable(exercises: LoggedExercise[], units: UnitSystem): DraftExercise[] {
+  return exercises.map(({ exercise_id, name, log_type, tempo, note, block, sets }) => {
+    const unit = amountUnit(exercise_id, log_type);
+    return {
+      exerciseId: exercise_id,
+      name,
+      logType: log_type,
+      unit,
+      target: { tempo: tempo ?? null, note: note ?? null },
+      block: block ?? null,
+      sets: sets.map((set) => ({ ...toFields(set, units, unit), done: true, saved: set })),
+    };
+  });
+}
+
+/**
+ * The changed exercises, ready to save. null when a set misses its reps or time. A set that wasn't
+ * touched stays exactly the same: showing it in pounds or minutes rounds it.
+ */
+export function fromEditable(exercises: DraftExercise[], units: UnitSystem): LoggedExercise[] | null {
+  if (exercises.some((e) => e.sets.some((set) => !isValid(set, units, unitOf(e))))) return null;
+  return tidyBlocks(
+    exercises
+      .filter((e) => e.sets.length > 0)
+      .map((e) => ({
+        exercise_id: e.exerciseId,
+        name: e.name,
+        log_type: e.logType,
+        tempo: e.target?.tempo ?? null,
+        note: e.target?.note ?? null,
+        block: e.block ?? null,
+        sets: e.sets.map((set) => {
+          const before = set.saved && toFields(set.saved, units, unitOf(e));
+          return before?.weight === set.weight && before.amount === set.amount
+            ? set.saved!
+            : toLogged(set, e.logType, units, unitOf(e));
+        }),
+      })),
+  );
 }
 
 /** The workout to save: only the sets that are ticked off, and the answers for the trainer. */
@@ -122,11 +182,7 @@ export function toWorkout(draft: Draft, now = draft.finishedAt ? new Date(draft.
             block: block ?? null,
             sets: sets
               .filter((s) => s.done)
-              .map((s) => ({
-                weight_kg: logType === 'weight_reps' ? parseWeight(s.weight, draft.units) : null,
-                reps: logType === 'time' ? null : parseAmount(s.amount, 'reps'),
-                seconds: logType === 'time' ? parseAmount(s.amount, unitOf(exercise)) : null,
-              })),
+              .map((s) => toLogged(s, logType, draft.units, unitOf(exercise))),
           };
         })
         .filter((e) => e.sets.length > 0),

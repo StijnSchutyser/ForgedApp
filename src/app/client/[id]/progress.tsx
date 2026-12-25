@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { ChartLine } from 'lucide-react-native';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -48,7 +48,13 @@ export default function ClientProgressScreen() {
             </View>
           </Scene>
         )}
-        <RecordsSection workouts={client.workouts} units={units} />
+        <RecordsSection
+          workouts={client.workouts}
+          units={units}
+          onOpen={(exerciseId) =>
+            router.push({ pathname: '/client/[id]/exercise/[exerciseId]', params: { id, exerciseId } })
+          }
+        />
       </ScrollView>
     </SafeAreaView>
   );

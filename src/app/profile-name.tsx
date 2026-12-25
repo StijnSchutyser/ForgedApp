@@ -8,6 +8,7 @@ import TextField, { FieldMessage } from '../components/TextField';
 import { updateProfile } from '../profile/profileApi';
 import { useProfile } from '../profile/ProfileProvider';
 import { colors, layout, space } from '../design-system/theme';
+import { errorText } from '../lib/errors';
 
 /** First and last name, opened from Profiel. */
 export default function NameScreen() {
@@ -30,7 +31,7 @@ export default function NameScreen() {
       await refresh();
       router.back();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Opslaan mislukt.');
+      setError(errorText(e, 'Opslaan mislukt.'));
       setSaving(false);
     }
   }

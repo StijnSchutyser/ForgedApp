@@ -48,7 +48,7 @@ function joinedDuringWeekOf(now: Date, startedAt: Date) {
   return weekOf(dayNumber(startedAt)) === weekOf(dayNumber(now)) && startedAt.getDay() !== 1;
 }
 
-const times = (n: number) => `${n} ${n === 1 ? 'training' : 'trainingen'}`;
+const times = (n: number) => `${n} ${n === 1 ? 'workout' : 'workouts'}`;
 
 /** One line for the week card. */
 export function weekLine({ kind, left, daysLeft, trainedToday }: WeekStatus): string {
@@ -56,14 +56,14 @@ export function weekLine({ kind, left, daysLeft, trainedToday }: WeekStatus): st
     case 'reached':
       return 'Weekdoel gehaald. Sterk gedaan!';
     case 'onTrack':
-      return `Je ligt op schema. Nog ${times(left)} deze week.`;
+      return `Nog ${times(left)} tot je weekdoel`;
     case 'atRisk':
       if (daysLeft === 1) return `${trainedToday ? 'Morgen' : 'Vandaag'} is je laatste kans om je weekdoel te halen.`;
       return `Het wordt krap: nog ${times(left)} in ${daysLeft} dagen.`;
     case 'starting':
       return 'Je eerste volle week begint maandag. Alles wat je nu al traint, is winst.';
     case 'missed':
-      return 'Je weekdoel lukt deze week niet meer, maar elke training telt.';
+      return 'Je weekdoel lukt deze week niet meer, maar elke workout telt.';
   }
 }
 

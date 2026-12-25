@@ -240,7 +240,7 @@ function starterNotifications(): AppNotification[] {
     newItem({
       kind: 'plan',
       title: 'Klaar voor je eerste schema?',
-      body: 'Kies of maak een schema, dan verschijnen je workouts in je week.',
+      body: 'Maak er een, dan staat het klaar op Home om te starten.',
       href: '/plans',
     }),
     newItem({

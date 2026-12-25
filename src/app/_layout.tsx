@@ -99,6 +99,7 @@ function RootNavigator() {
             <Stack.Screen name="client/[id]/workouts" options={{ headerShown: true, title: 'Voorbije workouts' }} />
             <Stack.Screen name="client/[id]/form/[form]" options={{ headerShown: true, title: '' }} />
             <Stack.Screen name="client/[id]/plan/[planId]" options={{ headerShown: true, title: '' }} />
+            <Stack.Screen name="client/[id]/exercise/[exerciseId]" options={{ headerShown: true, title: '' }} />
             <Stack.Screen name="client/[id]/workout/[workoutId]" options={{ headerShown: true, title: '' }} />
           </Stack.Protected>
           <Stack.Protected guard={openPart === '(tabs)' && mode === 'personal'} redirectTo={home}>
@@ -117,10 +118,15 @@ function RootNavigator() {
             />
             {/* Pages, not sheets: these open a sheet or each other, and sheets never stack (DESIGN.md). */}
             <Stack.Screen name="plan/[id]" options={{ headerShown: true, title: '' }} />
+            <Stack.Screen name="plan/edit/[id]" options={{ headerShown: true, title: 'Schema bewerken' }} />
             <Stack.Screen name="workout/active" options={{ headerShown: true, title: '' }} />
             {/* Comes up from the bottom like a modal, but stays below the lock screen. */}
             <Stack.Screen name="workout/rest" options={{ animation: 'slide_from_bottom', gestureDirection: 'vertical' }} />
+            <Stack.Screen name="workout/done" />
             <Stack.Screen name="workout/[id]" options={{ headerShown: true, title: '' }} />
+            <Stack.Screen name="workout/all" options={{ headerShown: true, title: 'Alle workouts' }} />
+            <Stack.Screen name="workout/edit/[id]" options={{ headerShown: true, title: 'Workout bewerken' }} />
+            <Stack.Screen name="exercise/[id]" options={{ headerShown: true, title: '' }} />
             <Stack.Screen name="profile-name" options={{ headerShown: true, title: 'Naam' }} />
             <Stack.Screen name="profile-edit/[field]" options={{ presentation: 'modal' }} />
           </Stack.Protected>

@@ -11,6 +11,7 @@ import TextField, { FieldMessage } from '../components/TextField';
 import { colors, layout, radius, space, surfaces, typography } from '../design-system/theme';
 import { CODE_LENGTH, codeFromQr, parseCode } from '../pro/linkCode';
 import { redeemLinkCode } from '../pro/proApi';
+import { errorText } from '../lib/errors';
 
 /** For the trainer: scan the QR code of a client, or type the code below it. */
 export default function ScanClientScreen() {
@@ -30,7 +31,7 @@ export default function ScanClientScreen() {
       if (Platform.OS === 'ios') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       router.replace({ pathname: '/client/[id]', params: { id } });
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Koppelen is niet gelukt. Probeer het opnieuw.');
+      setError(errorText(e, 'Koppelen is niet gelukt. Probeer het opnieuw.'));
       setBusy(false);
     }
   }

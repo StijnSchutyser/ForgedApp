@@ -58,6 +58,8 @@ const styles = StyleSheet.create({
     height: ios ? touch.ios : touch.android,
     paddingHorizontal: space[3],
     borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: colors.borderControl,
     backgroundColor: colors.surfaceRaised,
   },
   input: {

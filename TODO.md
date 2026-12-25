@@ -79,7 +79,7 @@ Run. Je ziet dan per bestand of het in orde is.
 - [ ] **Abonnement voor professionals.** Nu is een professioneel account gratis en meteen actief. Bepaal
       prijs en voorwaarden, en koppel de betaling aan `pro_accounts.plan` en `has_pro_access()` in Supabase.
       De plek voor betaalmethode en facturen staat al klaar in het beheer.
-- [ ] **Gym van een klant.** Nu staat overal "Victory Gym" (`CLIENT_GYM` in `src/pro/types.ts`). Bepaal waar
+- [ ] **Gym van een klant.** De voorlopige "Victory Gym" is weggehaald. Bepaal waar
       de gym vandaan komt: van de klant, de trainer of de gym zelf.
 - [ ] **Meldingen als de app dicht is.** Een klant krijgt nu een melding van een nieuw schema of een to-do, en
       een trainer van een ingevuld formulier, zodra Forged open is of opnieuw geopend wordt. Echte pushmeldingen vragen een Apple Developer-account, een
@@ -93,7 +93,7 @@ Run. Je ziet dan per bestand of het in orde is.
       Google-knop.
 - [ ] **Opstartscherm controleren** in een development build (Expo Go toont zijn eigen
       opstartscherm).
-- [ ] **Vertalingen** toevoegen. De taalkeuze wordt al bewaard, maar de app is enkel Nederlands.
+- [ ] **Vertalingen** toevoegen. De app is enkel Nederlands; de taalkeuze is weggehaald tot er een vertaling is.
 - [x] **Rusttimer** tussen sets, volgens het design system.
 - [ ] **Rusttimer buiten de app testen** in een eigen versie van Forged: `npx expo run:ios` voor het Dynamic
       Island en het vergrendelscherm, `npx expo run:android` voor de aftellende melding. In Expo Go werkt de

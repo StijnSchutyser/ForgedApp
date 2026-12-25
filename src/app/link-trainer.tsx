@@ -23,6 +23,7 @@ import QrCode from '../pro/QrCode';
 import { useTrainers } from '../pro/TrainersProvider';
 import type { LinkCode, Trainer } from '../pro/types';
 import { shortDate } from '../workouts/format';
+import { errorText } from '../lib/errors';
 
 /** How often to check whether the trainer has scanned the code. */
 const CHECK_MS = 3000;
@@ -36,7 +37,7 @@ const STEPS = [
 /** Everything client_details() and client_forms_of() in Supabase share. Keep both lists complete: they are what the user agrees to. */
 const SHARED = [
   ['Over jou', 'Naam, foto, geslacht, leeftijd, lengte en gewicht'],
-  ['Je training', 'Ervaring, doelen en weekdoel'],
+  ['Je doelen', 'Ervaring, doelen en weekdoel'],
   ['Je schema’s', 'Met oefeningen en notities'],
   ['Je workouts', 'Met sets, gewichten, notities en je check-ins. Per workout kies je of je hem deelt'],
   ['Je formulieren', 'De PAR-Q en het intakeformulier, met je medische antwoorden'],
@@ -65,7 +66,7 @@ export default function LinkTrainerScreen() {
     try {
       setTrainers(await fetchTrainers());
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Je koppelingen konden niet geladen worden.');
+      setError(errorText(e, 'Je koppelingen konden niet geladen worden.'));
     }
   }, []);
 
@@ -104,7 +105,7 @@ export default function LinkTrainerScreen() {
       if (!trainers) setTrainers(await fetchTrainers());
       setCode(await createLinkCode());
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Je QR-code kon niet gemaakt worden. Probeer het opnieuw.');
+      setError(errorText(e, 'Je QR-code kon niet gemaakt worden. Probeer het opnieuw.'));
     }
     setBusy(false);
   }
@@ -144,7 +145,7 @@ export default function LinkTrainerScreen() {
           <StatusHero
             icon={UserCheck}
             title="Gekoppeld!"
-            body={`${nameOf(linked)} kan je training nu volgen en je schema’s sturen. Je kan de koppeling altijd stoppen in je profiel.`}
+            body={`${nameOf(linked)} kan je workouts nu volgen en je schema’s sturen. Je kan de koppeling altijd stoppen in je profiel.`}
             hint={todos?.length ? 'Je trainer wil je graag wat beter leren kennen. Je to-do’s staan ook op Home.' : undefined}
           />
         </ScrollView>
@@ -191,7 +192,7 @@ export default function LinkTrainerScreen() {
           <Text style={styles.title} accessibilityRole="header">
             Train samen met je personal trainer
           </Text>
-          <Text style={styles.body}>Je trainer scant je QR-code en kan daarna je training volgen en je schema’s sturen.</Text>
+          <Text style={styles.body}>Je trainer scant je QR-code en kan daarna je workouts volgen en je schema’s sturen.</Text>
         </View>
 
         {!!trainers?.length && (

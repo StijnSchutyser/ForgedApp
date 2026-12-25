@@ -15,7 +15,7 @@ import type { WeekVolume } from './stats';
 export default function VolumeHero({ weeks, units }: { weeks: WeekVolume[]; units: UnitSystem }) {
   const [selected, setSelected] = useState(weeks.length - 1);
   const highest = Math.max(...weeks.map((w) => w.kg), 1);
-  const when = (i: number) => (i === weeks.length - 1 ? 'Deze week' : `Week van ${shortDate(weeks[i].monday)}`);
+  const when = (i: number) => (i === weeks.length - 1 ? 'Deze week tot nu toe' : `Week van ${shortDate(weeks[i].monday)}`);
 
   return (
     <>

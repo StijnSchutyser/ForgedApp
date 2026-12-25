@@ -43,14 +43,14 @@ export default function ReviewForm({
   return (
     <QuestionPage
       title="Hoe ging het?"
-      intro="Je sets zijn binnen. Vertel nog even hoe de training verliep."
+      intro="Je sets zijn binnen. Vertel nog even hoe de workout verliep."
       action="Workout bewaren"
       onAction={onSave}
       onSkip={onSkip}
       saving={saving}
       error={error}
     >
-      <Question label="Hoe verliep de training?">
+      <Question label="Hoe verliep de workout?">
         <View style={styles.options} accessibilityRole="radiogroup">
           {RESULTS.map(({ key, label }) => (
             <OptionCard

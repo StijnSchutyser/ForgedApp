@@ -44,3 +44,19 @@ export function linkToBlock<T extends InBlock>(items: T[], to: number, from: num
 export function unlinkBlock<T extends InBlock>(items: T[], block: number): T[] {
   return items.map((item) => (item.block === block ? { ...item, block: null } : item));
 }
+
+/**
+ * Puts the item that was removed at `index` back in its place, and in its superset or circuit when
+ * that is still there. The rest of `now` stays: it may have changed since.
+ */
+export function putBack<T extends InBlock>(before: T[], index: number, now: T[], isSame: (a: T, b: T) => boolean): T[] {
+  const removed = before[index];
+  const place = Math.min(index, now.length);
+  const { block } = removed;
+  const partners = before.filter((item, i) => !!block && i !== index && item.block === block);
+  // With one left it was no longer a block, so that one gets its number back too.
+  const rejoined = now.map((item) =>
+    !item.block && partners.some((partner) => isSame(partner, item)) ? { ...item, block } : item,
+  );
+  return tidyBlocks([...rejoined.slice(0, place), removed, ...rejoined.slice(place)]);
+}

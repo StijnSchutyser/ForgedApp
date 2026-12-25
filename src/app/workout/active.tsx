@@ -1,33 +1,35 @@
 import { router, Stack } from 'expo-router';
 import { CircleCheck, Dumbbell, Flag, Trash2 } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
-import { Keyboard, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Keyboard, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import CheckInForm from '../../checkIns/CheckInForm';
 import ReviewForm from '../../checkIns/ReviewForm';
 import { openActionSheet } from '../../components/ActionSheet';
+import HeaderTextButton from '../../components/HeaderTextButton';
 import Linked from '../../components/Linked';
 import PrimaryButton from '../../components/PrimaryButton';
 import Scene from '../../components/Scene';
 import { FieldMessage } from '../../components/TextField';
-import { colors, layout, space, surfaces, typography } from '../../design-system/theme';
+import { useUndo } from '../../components/UndoBar';
+import { colors, layout, radius, space, surfaces, typography } from '../../design-system/theme';
 import { useExercisePicker } from '../../exercises/ExercisePickerProvider';
 import { findExercise } from '../../exercises/library';
-import { DATABASE_BEHIND } from '../../lib/supabase';
+import { NOT_NOW } from '../../lib/errors';
 import BlockFrame from '../../plans/BlockFrame';
-import { groupBlocks, linkToBlock, tidyBlocks, unlinkBlock } from '../../plans/blocks';
+import { blockName, groupBlocks, linkToBlock, putBack, tidyBlocks, unlinkBlock } from '../../plans/blocks';
 import type { Partner } from '../../plans/ExerciseOptions';
 import { restText } from '../../plans/targets';
 import { useTrainers } from '../../pro/TrainersProvider';
-import { changeExercise } from '../../rest/rest';
+import { changeExercise, currentSet } from '../../rest/rest';
 import RestBar from '../../rest/RestBar';
 import { countSets, fullTarget, newExercise, toWorkout, withChosen } from '../../workouts/draft';
 import { useDraft } from '../../workouts/DraftProvider';
-import ExerciseCard from '../../workouts/ExerciseCard';
+import ExerciseCard, { FoldedExercise } from '../../workouts/ExerciseCard';
 import { setsText, timeText } from '../../workouts/format';
 import { previousSets } from '../../workouts/stats';
-import type { Draft, DraftExercise } from '../../workouts/types';
+import type { Draft, DraftExercise, DraftSet } from '../../workouts/types';
 import { useWorkouts } from '../../workouts/WorkoutsProvider';
 import { saveWorkout } from '../../workouts/workoutsApi';
 
@@ -36,6 +38,15 @@ const sameRest = (first: DraftExercise, added: DraftExercise): DraftExercise => 
   ...added,
   target: { ...added.target, rest_seconds: fullTarget(first.target).rest_seconds },
 });
+
+const isSame = (a: DraftExercise, b: DraftExercise) => a.exerciseId === b.exerciseId;
+
+/** The rounds of a superset or circuit, or the sets of an exercise on its own. */
+function progressOf(group: DraftExercise[]) {
+  const total = Math.max(...group.map((e) => e.sets.length));
+  const isDone = (round: number) => group.every((e) => !e.sets[round] || e.sets[round].done);
+  return { total, done: Array.from({ length: total }, (_, round) => round).filter(isDone).length };
+}
 
 const blockText = (rest: number) =>
   rest === 0 ? 'Na elkaar, zonder rust' : `Na elkaar, dan ${restText(rest)} rust`;
@@ -51,6 +62,16 @@ export default function ActiveWorkoutScreen() {
   const pickExercises = useExercisePicker();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { offer, bar: undoBar } = useUndo();
+  /** A finished exercise the user opened to look at or to correct. */
+  const [shown, setShown] = useState<string | null>(null);
+
+  // Goes to the exercise that is on: the one the user opened, or the next one after the last set.
+  const scroll = useRef<ScrollViewInstance>(null);
+  const current = draft ? currentSet(draft) : null;
+  const groups = groupBlocks(draft?.exercises ?? []);
+  const currentGroup = groups.findIndex((group) => group.some(({ index }) => index === current?.exercise));
+  const scrolledTo = useRef(0);
 
   // A new rest opens the big timer, unless the user made the last one small.
   const rest = draft?.rest;
@@ -121,13 +142,13 @@ export default function ActiveWorkoutScreen() {
     try {
       const workout = await saveWorkout(toWorkout(current));
       add(workout);
-      router.replace({ pathname: '/workout/[id]', params: { id: workout.id } });
+      router.replace({ pathname: '/workout/done', params: { id: workout.id } });
       setDraft(null);
     } catch (e) {
-      const behind = e instanceof Error && e.message === DATABASE_BEHIND;
+      const behind = e instanceof Error && e.message === NOT_NOW;
       setError(
         behind
-          ? DATABASE_BEHIND
+          ? NOT_NOW
           : 'Je workout kon niet opgeslagen worden. Hij blijft op je toestel staan. Probeer het opnieuw.',
       );
       setSaving(false);
@@ -166,23 +187,63 @@ export default function ActiveWorkoutScreen() {
     );
   }
 
-  function exerciseCard(current: Draft, exercise: DraftExercise, index: number) {
+  function removeExercise({ exercises }: Draft, index: number) {
+    const { name, sets } = exercises[index];
+    const done = sets.filter((set) => set.done).length;
+    changeExercises((all) => tidyBlocks(all.filter((_, i) => i !== index)));
+    offer(`${name}${done ? ` en ${setsText(done)}` : ''} verwijderd`, () =>
+      changeExercises((all) => putBack(exercises, index, all, isSame)),
+    );
+  }
+
+  function removeSet({ exercises }: Draft, index: number, set: number) {
+    const { exerciseId, name, sets } = exercises[index];
+    const change = (update: (sets: DraftSet[]) => DraftSet[]) =>
+      changeExercises((all) =>
+        all.map((e, i) => (i === index && e.exerciseId === exerciseId ? { ...e, sets: update(e.sets) } : e)),
+      );
+    change((all) => all.filter((_, i) => i !== set));
+    offer(`Set ${set + 1} van ${name} verwijderd`, () =>
+      change((all) => [...all.slice(0, set), sets[set], ...all.slice(set)]),
+    );
+  }
+
+  function exerciseCard(now: Draft, exercise: DraftExercise, index: number, onClose?: () => void) {
     return (
       <ExerciseCard
         key={`${exercise.exerciseId}-${index}`}
         exercise={exercise}
         previous={previousFor(exercise.exerciseId)}
-        units={current.units}
-        onChange={(next) => setDraft((now) => now && changeExercise(now, index, next))}
-        onRemove={() => changeExercises((all) => tidyBlocks(all.filter((_, j) => j !== index)))}
-        partners={exercise.block ? [] : partnersOf(current.exercises, index)}
+        units={now.units}
+        current={current?.exercise === index ? current.set : null}
+        onChange={(next) => setDraft((latest) => latest && changeExercise(latest, index, next))}
+        onRemove={() => removeExercise(now, index)}
+        onRemoveSet={(set) => removeSet(now, index, set)}
+        partners={partnersOf(now.exercises, index)}
+        onClose={onClose}
       />
     );
   }
 
+  const isTraining = !!draft && draft.phase !== 'checkIn' && draft.phase !== 'review';
+  const counted = draft ? countSets(draft) : { all: 0, done: 0 };
+
   return (
     <SafeAreaView style={styles.safe} edges={['bottom']}>
-      <Stack.Screen options={{ title: draft?.name ?? 'Workout' }} />
+      <Stack.Screen
+        options={{
+          title: draft?.name ?? 'Workout',
+          headerRight: () =>
+            draft && isTraining && (
+              <HeaderTextButton
+                label="Afronden"
+                accessibilityLabel="Workout afronden"
+                onPress={() => finish(draft)}
+                disabled={saving}
+              />
+            ),
+        }}
+      />
       {draft?.phase === 'checkIn' && (
         <CheckInForm
           value={draft.checkIn}
@@ -210,9 +271,25 @@ export default function ActiveWorkoutScreen() {
           error={error}
         />
       )}
-      {draft && draft.phase !== 'checkIn' && draft.phase !== 'review' && (
+      {draft && isTraining && (
         <>
+          <View
+            style={styles.progress}
+            accessible
+            accessibilityLabel={`${counted.done} van ${setsText(counted.all)} klaar. Gestart om ${timeText(new Date(draft.startedAt))}`}
+          >
+            <View style={styles.progressTexts}>
+              <Text style={styles.progressText}>
+                {counted.all ? `${counted.done} van ${setsText(counted.all)} klaar` : 'Nog geen oefeningen'}
+              </Text>
+              <Text style={styles.progressText}>Gestart om {timeText(new Date(draft.startedAt))}</Text>
+            </View>
+            <View style={styles.track}>
+              <View style={[styles.trackDone, { width: `${counted.all ? (counted.done / counted.all) * 100 : 0}%` }]} />
+            </View>
+          </View>
           <ScrollView
+            ref={scroll}
             contentContainerStyle={styles.content}
             automaticallyAdjustKeyboardInsets
             keyboardShouldPersistTaps="handled"
@@ -220,10 +297,6 @@ export default function ActiveWorkoutScreen() {
             // What changes while saving would get lost.
             pointerEvents={saving ? 'none' : 'auto'}
           >
-            <Text style={styles.started}>
-              Gestart om {timeText(new Date(draft.startedAt))} · {setsText(countSets(draft).done)} klaar
-            </Text>
-
             {draft.exercises.length === 0 && (
               <View style={styles.empty}>
                 <Scene icon={Dumbbell} />
@@ -232,22 +305,52 @@ export default function ActiveWorkoutScreen() {
             )}
 
             <Linked>
-              {groupBlocks(draft.exercises).map((group) => {
-                const { block, target } = group[0].item;
-                const cards = group.map(({ item, index }) => exerciseCard(draft, item, index));
+              {groups.map((group, place) => {
+                const [first, ...others] = group.map(({ item }) => item);
+                const { block, target } = first;
+                const key = `${first.exerciseId}-${group[0].index}`;
+                const isCurrent = place === currentGroup;
+                const { done, total } = progressOf(group.map(({ item }) => item));
+                const close = !isCurrent && shown === key ? () => setShown(null) : undefined;
+                const cards = () => group.map(({ item, index }, i) => exerciseCard(draft, item, index, i === 0 ? close : undefined));
                 return (
-                  <View key={`${group[0].item.exerciseId}-${group[0].index}`} style={styles.card}>
-                    {block ? (
+                  <View
+                    key={key}
+                    style={styles.card}
+                    onLayout={({ nativeEvent: { layout: at } }) => {
+                      if (!isCurrent || scrolledTo.current === currentGroup) return;
+                      scrolledTo.current = currentGroup;
+                      scroll.current?.scrollTo({ y: at.y, animated: true });
+                    }}
+                  >
+                    {!isCurrent && !close ? (
+                      <FoldedExercise
+                        name={first.name}
+                        detail={
+                          block ? `${blockName(group.length)} met ${others.map((e) => e.name).join(' en ')}` : undefined
+                        }
+                        done={done}
+                        total={total}
+                        onOpen={() => {
+                          Keyboard.dismiss();
+                          // Something left to do: then this is what they are doing now.
+                          if (done < total) {
+                            const at = { exerciseId: first.exerciseId, exercise: group[0].index };
+                            setDraft((now) => now && { ...now, at });
+                          } else setShown(key);
+                        }}
+                      />
+                    ) : block ? (
                       <BlockFrame
                         size={group.length}
-                        partners={partnersOf(draft.exercises, group[0].index)}
+                        partners={[]}
                         detail={blockText(fullTarget(target).rest_seconds)}
                         onUnlink={() => changeExercises((all) => unlinkBlock(all, block))}
                       >
-                        {cards}
+                        {cards()}
                       </BlockFrame>
                     ) : (
-                      cards
+                      cards()
                     )}
                   </View>
                 );
@@ -270,8 +373,12 @@ export default function ActiveWorkoutScreen() {
 
           <View style={styles.footer}>
             {error && <FieldMessage text={error} />}
+            {undoBar}
             <RestBar />
-            <PrimaryButton label="Workout afronden" onPress={() => finish(draft)} loading={saving} />
+            {/* As long as there is a set to do, that has the amber button; then Afronden is in the top bar. */}
+            {(!current || saving) && counted.all > 0 && (
+              <PrimaryButton label="Workout afronden" onPress={() => finish(draft)} loading={saving} />
+            )}
           </View>
         </>
       )}
@@ -281,9 +388,13 @@ export default function ActiveWorkoutScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
-  content: { padding: layout.screenMargin, gap: layout.cardGap },
+  content: { padding: layout.screenMargin, paddingTop: 0, gap: layout.cardGap },
   card: { ...surfaces.card, overflow: 'hidden' },
-  started: { ...typography.label, fontVariant: ['tabular-nums'], color: colors.textMuted },
+  progress: { gap: space[2], paddingHorizontal: layout.screenMargin, paddingTop: space[1], paddingBottom: space[3] },
+  progressTexts: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: space[3] },
+  progressText: { ...typography.body, fontVariant: ['tabular-nums'], color: colors.textSecondary },
+  track: { height: space[1], borderRadius: radius.pill, backgroundColor: colors.borderDivider, overflow: 'hidden' },
+  trackDone: { height: '100%', borderRadius: radius.pill, backgroundColor: colors.brandPrimary },
   empty: { alignItems: 'center', gap: space[4], paddingBottom: space[2] },
   emptyText: { ...typography.body, color: colors.textSecondary, textAlign: 'center' },
   footer: { paddingHorizontal: layout.screenMargin, paddingTop: space[3], paddingBottom: space[2], gap: space[2] },

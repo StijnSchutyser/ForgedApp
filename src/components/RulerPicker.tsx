@@ -51,28 +51,32 @@ export default function RulerPicker({
   const lastIndex = useRef(indexOf(value));
 
   // Jump to the start value once the ruler knows how wide it is.
+  const index = indexOf(value);
   useEffect(() => {
-    if (width > 0) {
-      scrollRef.current?.scrollTo({ x: indexOf(value) * TICK_WIDTH, animated: false });
-    }
-    // Only on first layout; afterwards the user's scrolling drives the value.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (width > 0) scrollRef.current?.scrollTo({ x: lastIndex.current * TICK_WIDTH, animated: false });
   }, [width]);
 
+  // Follow a value that was typed. Scrolling changes lastIndex itself, so then there is nothing to do.
+  useEffect(() => {
+    if (index === lastIndex.current) return;
+    lastIndex.current = index;
+    scrollRef.current?.scrollTo({ x: index * TICK_WIDTH, animated: false });
+  }, [index]);
+
   function onScroll(e: NativeSyntheticEvent<NativeScrollEvent>) {
-    const index = indexOf(min + (e.nativeEvent.contentOffset.x / TICK_WIDTH) * step);
-    if (index !== lastIndex.current) {
-      lastIndex.current = index;
+    const next = indexOf(min + (e.nativeEvent.contentOffset.x / TICK_WIDTH) * step);
+    if (next !== lastIndex.current) {
+      lastIndex.current = next;
       Haptics.selectionAsync();
-      onChange(valueAt(index));
+      onChange(valueAt(next));
     }
   }
 
   function adjust(delta: number) {
-    const index = Math.min(tickCount - 1, Math.max(0, lastIndex.current + delta));
-    lastIndex.current = index;
-    scrollRef.current?.scrollTo({ x: index * TICK_WIDTH, animated: true });
-    onChange(valueAt(index));
+    const next = Math.min(tickCount - 1, Math.max(0, lastIndex.current + delta));
+    lastIndex.current = next;
+    scrollRef.current?.scrollTo({ x: next * TICK_WIDTH, animated: true });
+    onChange(valueAt(next));
   }
 
   const sidePadding = Math.max(0, width / 2 - TICK_WIDTH / 2);

@@ -1,5 +1,4 @@
 import Constants from 'expo-constants';
-import { router } from 'expo-router';
 import { BellOff, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, Platform, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
@@ -11,12 +10,12 @@ import { Badge, ListRow, ListSection } from '../../components/List';
 import SegmentedControl from '../../components/SegmentedControl';
 import { FieldMessage } from '../../components/TextField';
 import { useNotifications } from '../../notifications/NotificationsProvider';
-import { languageText } from '../../profile/format';
 import { updateProfile } from '../../profile/profileApi';
 import { useProfile } from '../../profile/ProfileProvider';
 import type { UnitSystem } from '../../profile/types';
 import { useAppLock } from '../../security/AppLockProvider';
 import { colors, layout, space, typography } from '../../design-system/theme';
+import { errorText } from '../../lib/errors';
 
 export default function SettingsScreen() {
   const { session } = useAuth();
@@ -34,7 +33,7 @@ export default function SettingsScreen() {
     try {
       await action();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Er ging iets mis.');
+      setError(errorText(e, 'Er ging iets mis.'));
     }
   }
 
@@ -81,6 +80,7 @@ export default function SettingsScreen() {
   }
 
   const biometry = appLock.biometryLabel;
+  const lockLabel = biometry ? `Vergrendelen met ${biometry}` : 'App vergrendelen';
 
   return (
     <ScrollView contentContainerStyle={styles.container} contentInsetAdjustmentBehavior="automatic">
@@ -94,11 +94,13 @@ export default function SettingsScreen() {
             footer={
               biometry
                 ? `Vraagt ${biometry} wanneer je de app opent of na een minuut terugkeert. Je blijft ingelogd.`
-                : 'Stel eerst Face ID, Touch ID of een vingerafdruk in op je toestel om dit te gebruiken.'
+                : Platform.OS === 'ios'
+                  ? 'Stel eerst Face ID of Touch ID in op je iPhone om dit te gebruiken.'
+                  : 'Stel eerst een vingerafdruk of gezichtsherkenning in op je telefoon om dit te gebruiken.'
             }
           >
             <ListRow
-              label={`Vergrendelen met ${biometry ?? 'Face ID'}`}
+              label={lockLabel}
               trailing={
                 <Switch
                   value={appLock.enabled}
@@ -107,7 +109,7 @@ export default function SettingsScreen() {
                   trackColor={{ true: colors.brandPrimary, false: colors.surfaceRaised }}
                   thumbColor={Platform.OS === 'android' ? colors.textPrimary : undefined}
                   ios_backgroundColor={colors.surfaceRaised}
-                  accessibilityLabel={`Vergrendelen met ${biometry ?? 'Face ID'}`}
+                  accessibilityLabel={lockLabel}
                 />
               }
             />
@@ -143,12 +145,7 @@ export default function SettingsScreen() {
         </>
       )}
 
-      <ListSection title="Voorkeuren" footer="Vertalingen naar andere talen volgen later.">
-        <ListRow
-          label="Taal"
-          value={languageText(profile)}
-          onPress={() => router.push('/settings/language')}
-        />
+      <ListSection title="Voorkeuren">
         <View style={styles.unitsRow}>
           <Text style={styles.unitsLabel}>Eenheden</Text>
           <SegmentedControl
@@ -172,7 +169,7 @@ export default function SettingsScreen() {
       </ListSection>
 
       <ListSection>
-        <ListRow label="Uitloggen" destructive onPress={deleting ? undefined : () => run(signOut)} />
+        <ListRow label="Uitloggen" onPress={deleting ? undefined : () => run(signOut)} />
       </ListSection>
 
       {/* No footer here: the confirmation alert already says it can't be undone. */}

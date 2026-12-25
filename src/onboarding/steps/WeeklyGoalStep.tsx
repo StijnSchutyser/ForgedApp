@@ -51,7 +51,7 @@ export default function WeeklyGoalStep({ value, onChange }: Props) {
 
 function hintFor(days: number | null) {
   if (!days) return 'Je kan dit later altijd aanpassen in je profiel.';
-  if (days <= 2) return 'Een goed begin. Elke training telt.';
+  if (days <= 2) return 'Een goed begin. Elke workout telt.';
   if (days <= 4) return 'Een stevig ritme, met ruimte voor rustdagen.';
   if (days <= 6) return 'Ambitieus. Wissel zware en lichte dagen af.';
   return 'Elke dag, zonder rustdag. Met een dag minder hou je wat speling.';

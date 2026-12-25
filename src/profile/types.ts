@@ -12,12 +12,8 @@ import {
 
 export type Gender = 'female' | 'male';
 export type UnitSystem = 'metric' | 'imperial';
+/** English can be stored, but there is no choice on screen until the app is translated. */
 export type Language = 'nl' | 'en';
-
-export const LANGUAGES: { value: Language; label: string }[] = [
-  { value: 'nl', label: 'Nederlands' },
-  { value: 'en', label: 'English' },
-];
 
 export type GoalKey =
   | 'lose_weight'

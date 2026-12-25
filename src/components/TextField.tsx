@@ -14,6 +14,10 @@ type Props = Omit<TextInputProps, 'style'> & {
   hideLabel?: boolean;
   /** What the user should do, e.g. "Vul een geldig e-mailadres in." Shown with an icon. */
   error?: string | null;
+  /** Red edge without a text of its own, when one message covers several fields. */
+  invalid?: boolean;
+  /** What a good answer looks like, under the field: "Minstens 6 tekens". Makes way for an error. */
+  hint?: string;
   /** Element at the right edge of the field, e.g. a show-password button. */
   trailing?: ReactNode;
   ref?: Ref<TextInputInstance>;
@@ -28,6 +32,8 @@ export default function TextField({
   label,
   hideLabel = false,
   error,
+  invalid = false,
+  hint,
   trailing,
   value,
   onChangeText,
@@ -39,7 +45,9 @@ export default function TextField({
   const [focused, setFocused] = useState(false);
   const showClear = ios && !trailing && editable && focused && !!value;
 
-  const borderColor = error ? colors.danger : focused ? colors.brandFocus : colors.surfaceRaised;
+  const borderColor = error || invalid ? colors.danger : focused ? colors.brandFocus : colors.borderControl;
+  // Thicker while typing or wrong; the text stays in place because the padding gives way.
+  const borderWidth = error || invalid || focused ? BORDER : BORDER / 2;
 
   return (
     <View style={styles.wrapper}>
@@ -48,14 +56,14 @@ export default function TextField({
           {label}
         </Text>
       )}
-      <View style={[styles.field, { borderColor }]}>
+      <View style={[styles.field, { borderColor, borderWidth, paddingHorizontal: space[4] + BORDER - borderWidth }]}>
         <TextInput
           style={[styles.input, rest.multiline && styles.multiline]}
           value={value}
           onChangeText={onChangeText}
           editable={editable}
           accessibilityLabel={label}
-          accessibilityHint={error ?? undefined}
+          accessibilityHint={error ?? hint}
           placeholderTextColor={colors.textMuted}
           selectionColor={colors.brandPrimary}
           cursorColor={colors.brandPrimary}
@@ -82,7 +90,7 @@ export default function TextField({
         )}
         {trailing}
       </View>
-      {error && <FieldMessage text={error} />}
+      {error ? <FieldMessage text={error} /> : hint && <Text style={styles.hint}>{hint}</Text>}
     </View>
   );
 }
@@ -109,8 +117,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space[2],
     minHeight: HEIGHT,
-    paddingHorizontal: space[4],
-    borderWidth: BORDER,
     borderRadius: radius.sm,
     backgroundColor: colors.surfaceRaised,
   },
@@ -118,12 +124,15 @@ const styles = StyleSheet.create({
     ...typography.headline,
     fontFamily: typography.body.fontFamily,
     flex: 1,
+    // A browser otherwise keeps a field at least some twenty letters wide.
+    minWidth: 0,
     minHeight: HEIGHT - BORDER * 2,
     paddingVertical: 0,
     color: colors.textPrimary,
   },
   // Text that wraps starts at the top; this centres the first line in the field.
   multiline: { paddingTop: space[3], paddingBottom: space[2], textAlignVertical: 'top' },
+  hint: { ...typography.caption, color: colors.textMuted },
   message: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   messageText: { ...typography.label, flex: 1, color: colors.danger },
 });

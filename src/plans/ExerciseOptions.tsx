@@ -9,7 +9,7 @@ import { NOTE_MAX, REST_MAX_DIGITS, repsMode, restText, withRepsMode, type Exerc
 
 const REPS_MODES: { mode: RepsMode; label: string }[] = [
   { mode: 'fixed', label: 'Vast aantal' },
-  { mode: 'range', label: 'Rep range' },
+  { mode: 'range', label: 'Van tot' },
   { mode: 'pyramid', label: 'Piramide' },
 ];
 const RESTS = [0, 30, 60, 90, 120, 180];
@@ -38,10 +38,11 @@ export default function ExerciseOptions({ name, timed, target, onChange, inBlock
     <View style={styles.options}>
       {!timed && (
         <Option title="Herhalingen">
-          <ChipGroup>
+          <ChipGroup label={`${name}, herhalingen`}>
             {REPS_MODES.map(({ mode, label }) => (
               <Chip
                 key={mode}
+                single
                 label={label}
                 selected={repsMode(target) === mode}
                 onPress={() => {
@@ -67,7 +68,7 @@ export default function ExerciseOptions({ name, timed, target, onChange, inBlock
         </Option>
       )}
       {partners.length > 0 && (
-        <Option title="Superset met">
+        <Option title={inBlock ? 'Nog een oefening erbij' : 'Superset met'}>
           <ChipGroup>
             {partners.map((partner) => (
               <Chip key={partner.key} label={partner.name} onPress={partner.onLink} />
@@ -92,10 +93,11 @@ export default function ExerciseOptions({ name, timed, target, onChange, inBlock
 /** Usual rest times to tap, and a field for any other number of seconds. */
 export function RestPicker({ name, value, onChange }: { name: string; value: number; onChange: (value: number) => void }) {
   return (
-    <ChipGroup>
+    <ChipGroup label={`${name}, rust`}>
       {RESTS.map((rest) => (
         <Chip
           key={rest}
+          single
           label={rest === 0 ? 'Geen' : restText(rest)}
           selected={value === rest}
           onPress={() => onChange(rest)}

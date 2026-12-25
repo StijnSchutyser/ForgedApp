@@ -11,18 +11,33 @@ import { ListRow, ListSection } from '../components/List';
 import PrimaryButton from '../components/PrimaryButton';
 import SectionHeading from '../components/SectionHeading';
 import TextField, { FieldMessage } from '../components/TextField';
+import TextLink from '../components/TextLink';
+import { useUndo } from '../components/UndoBar';
 import { Icon } from '../design-system/Icon';
 import { colors, icon, layout, space, typography } from '../design-system/theme';
 import { useExercisePicker } from '../exercises/ExercisePickerProvider';
 import { exerciseName, findExercise } from '../exercises/library';
+import { errorText } from '../lib/errors';
 import BlockFrame from './BlockFrame';
-import { blockName, groupBlocks, linkToBlock, tidyBlocks, unlinkBlock } from './blocks';
+import { blockName, groupBlocks, linkToBlock, putBack, tidyBlocks, unlinkBlock } from './blocks';
 import { RestPicker, type Partner } from './ExerciseOptions';
+import PartOrder from './PartOrder';
 import PlanExerciseRow, { SetsField } from './PlanExerciseRow';
 import TagPicker from './TagPicker';
 import { suggestTags } from './tags';
 import { tidyTarget, withSets } from './targets';
-import { DESCRIPTION_MAX, exercisesInPart, NAME_MAX, PLAN_PARTS, withPart, type Plan, type PlanExercise, type PlanInput } from './types';
+import {
+  DESCRIPTION_MAX,
+  exercisesInPart,
+  moveInPart,
+  NAME_MAX,
+  PLAN_PARTS,
+  withPart,
+  type PartKey,
+  type Plan,
+  type PlanExercise,
+  type PlanInput,
+} from './types';
 
 /** An exercise is in a part only once. */
 const isSame = (a: PlanExercise, b: PlanExercise) => a.part === b.part && a.exercise_id === b.exercise_id;
@@ -52,7 +67,7 @@ type Props = {
   /** Without it, the plan can't be deleted here. */
   onDelete?: () => Promise<void>;
   /** After saving or deleting: leave the screen. */
-  onDone: () => void;
+  onDone: (kind: 'save' | 'delete') => void;
 };
 
 /** The page to make or change a plan, for the user's own plans and those of a trainer's client. */
@@ -66,6 +81,10 @@ export default function PlanEditor({ plan: initial, ownTags, saveLabel, onSave, 
   const [busy, setBusy] = useState<'save' | 'delete' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const { offer, bar: undoBar } = useUndo();
+  /** The part whose order is being changed. */
+  const [ordering, setOrdering] = useState<PartKey | null>(null);
+  const [dragging, setDragging] = useState(false);
 
   const changed =
     name !== (plan?.name ?? '') ||
@@ -99,13 +118,13 @@ export default function PlanEditor({ plan: initial, ownTags, saveLabel, onSave, 
     try {
       await action();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Er ging iets mis. Probeer het opnieuw.');
+      setError(errorText(e, 'Er ging iets mis. Probeer het opnieuw.'));
       setBusy(null);
       return;
     }
     setDone(true);
     allowLeaving();
-    onDone();
+    onDone(kind);
   }
 
   function save() {
@@ -141,13 +160,25 @@ export default function PlanEditor({ plan: initial, ownTags, saveLabel, onSave, 
       }));
   }
 
+  function removeExercise(exercise: PlanExercise) {
+    const before = exercises;
+    const index = before.findIndex((e) => isSame(e, exercise));
+    setExercises((current) => tidyBlocks(current.filter((e) => !isSame(e, exercise))));
+    offer(`${exerciseName(exercise.exercise_id)} verwijderd`, () =>
+      setExercises((current) =>
+        // Chosen again in the meantime: then it is already back.
+        current.some((e) => isSame(e, exercise)) ? current : putBack(before, index, current, isSame),
+      ),
+    );
+  }
+
   function exerciseRow(exercise: PlanExercise) {
     return (
       <PlanExerciseRow
         key={exercise.exercise_id}
         exercise={exercise}
         onChange={(next) => setExercises((current) => current.map((e) => (isSame(e, exercise) ? next : e)))}
-        onRemove={() => setExercises((current) => tidyBlocks(current.filter((e) => !isSame(e, exercise))))}
+        onRemove={() => removeExercise(exercise)}
         partners={exercise.block ? [] : partnersOf(exercise)}
       />
     );
@@ -160,6 +191,7 @@ export default function PlanEditor({ plan: initial, ownTags, saveLabel, onSave, 
         automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
+        scrollEnabled={!dragging}
       >
         <View style={styles.fields}>
           <TextField
@@ -187,6 +219,8 @@ export default function PlanEditor({ plan: initial, ownTags, saveLabel, onSave, 
           <Linked>
             {PLAN_PARTS.map((part) => {
               const chosen = exercisesInPart(exercises, part.key);
+              const groups = groupBlocks(chosen);
+              const isOrdering = ordering === part.key && groups.length > 1;
               return (
                 <ListSection key={part.key}>
                   <ListRow
@@ -202,7 +236,27 @@ export default function PlanEditor({ plan: initial, ownTags, saveLabel, onSave, 
                       })
                     }
                   />
-                  {groupBlocks(chosen).map((group) => {
+                  {groups.length > 1 && (
+                    <View style={styles.order}>
+                      <TextLink
+                        label={isOrdering ? 'Klaar met verplaatsen' : 'Volgorde wijzigen'}
+                        accessibilityLabel={`Volgorde van ${part.label} ${isOrdering ? 'klaar' : 'wijzigen'}`}
+                        expanded={isOrdering}
+                        onPress={() => setOrdering(isOrdering ? null : part.key)}
+                      />
+                    </View>
+                  )}
+                  {isOrdering && (
+                    <PartOrder
+                      rows={groups.map((group) => ({
+                        key: group[0].item.exercise_id,
+                        name: group.map(({ item }) => exerciseName(item.exercise_id)).join(' + '),
+                      }))}
+                      onMove={(from, to) => setExercises((current) => moveInPart(current, part.key, from, to))}
+                      onDragging={setDragging}
+                    />
+                  )}
+                  {!isOrdering && groups.map((group) => {
                     const { block, sets, rest_seconds, exercise_id } = group[0].item;
                     const rows = group.map(({ item }) => exerciseRow(item));
                     if (!block) return rows[0];
@@ -267,6 +321,7 @@ export default function PlanEditor({ plan: initial, ownTags, saveLabel, onSave, 
 
       <View style={styles.footer}>
         {error && <FieldMessage text={error} />}
+        {undoBar}
         <PrimaryButton
           label={saveLabel}
           onPress={save}
@@ -283,6 +338,7 @@ const styles = StyleSheet.create({
   content: { padding: layout.screenMargin, gap: layout.sectionGap },
   fields: { gap: space[4] },
   section: { gap: space[3] },
+  order: { alignItems: 'flex-end', paddingHorizontal: space[4], paddingVertical: space[3] },
   block: { gap: space[2], paddingHorizontal: space[4], paddingBottom: space[2] },
   caption: { ...typography.label, color: colors.textSecondary },
   footnote: { ...typography.caption, color: colors.textMuted, paddingHorizontal: space[4] },

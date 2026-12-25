@@ -1,12 +1,15 @@
 import { Stack } from 'expo-router';
 
-import { stackScreenOptions } from '../../../design-system/navigation';
+import { mainScreenOptions, stackScreenOptions } from '../../../design-system/navigation';
+import WithWorkoutBar from '../../../workouts/WithWorkoutBar';
 
-/** The Klanten tab: like Profiel no title in the bar, only the button at the top right (set by the screen). */
+/** The Klanten tab: native tabs have no header of their own, so this tab gets a native Stack. */
 export default function ClientsLayout() {
   return (
-    <Stack screenOptions={stackScreenOptions}>
-      <Stack.Screen name="index" options={{ title: 'Klanten', headerTitle: '' }} />
-    </Stack>
+    <WithWorkoutBar>
+      <Stack screenOptions={stackScreenOptions}>
+        <Stack.Screen name="index" options={{ title: 'Klanten', ...mainScreenOptions }} />
+      </Stack>
+    </WithWorkoutBar>
   );
 }

@@ -5,7 +5,8 @@ import { colors, radius, space, touch, typography } from '../design-system/theme
 
 type Props<T extends string> = {
   options: { value: T; label: string }[];
-  value: T;
+  /** undefined = nothing chosen yet. */
+  value: T | undefined;
   onChange: (value: T) => void;
   /** Amber for the chosen option: for an answer in a form, where it must stand out from an unanswered question. */
   accent?: boolean;

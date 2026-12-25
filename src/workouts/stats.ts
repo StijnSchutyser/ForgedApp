@@ -67,7 +67,13 @@ function isBetter(set: LoggedSet, than: LoggedSet) {
   ) > 0;
 }
 
-export type PersonalRecord = { exerciseId: string; name: string; best: LoggedSet };
+export type PersonalRecord = {
+  exerciseId: string;
+  name: string;
+  best: LoggedSet;
+  /** When it was set; the first time, when it was equalled later. */
+  date: string;
+};
 
 /** The best set of every exercise, the most recently trained exercise first. */
 export function personalRecords(workouts: Workout[]): PersonalRecord[] {
@@ -76,12 +82,39 @@ export function personalRecords(workouts: Workout[]): PersonalRecord[] {
     for (const { exercise_id, name, sets } of workout.exercises) {
       for (const set of sets) {
         const record = records.get(exercise_id);
-        if (!record) records.set(exercise_id, { exerciseId: exercise_id, name, best: set });
-        else if (isBetter(set, record.best)) record.best = set;
+        const date = workout.started_at;
+        if (!record) records.set(exercise_id, { exerciseId: exercise_id, name, best: set, date });
+        // Going back in time: an equal set was done earlier.
+        else if (!isBetter(record.best, set)) Object.assign(record, { best: set, date });
       }
     }
   }
   return [...records.values()];
+}
+
+export type NewRecord = { exerciseId: string; name: string; best: LoggedSet; previous: LoggedSet };
+
+const bestOf = (sets: LoggedSet[]) =>
+  sets.reduce<LoggedSet | null>((best, set) => (!best || isBetter(set, best) ? set : best), null);
+
+/** The exercises that went better than ever in this workout. The first time an exercise is done is no record. */
+export function newRecords(workout: Workout, workouts: Workout[]): NewRecord[] {
+  const earlier = personalRecords(workouts.filter((w) => Date.parse(w.started_at) < Date.parse(workout.started_at)));
+  return personalRecords([workout]).flatMap(({ exerciseId, name, best }) => {
+    const previous = earlier.find((record) => record.exerciseId === exerciseId)?.best;
+    return previous && isBetter(best, previous) ? [{ exerciseId, name, best, previous }] : [];
+  });
+}
+
+/** One time the user did an exercise, with the best set of that workout. */
+export type ExerciseSession = { workoutId: string; date: string; best: LoggedSet };
+
+/** Every time the user did this exercise, newest first. */
+export function exerciseSessions(workouts: Workout[], exerciseId: string): ExerciseSession[] {
+  return newestFirst(workouts).flatMap((workout) => {
+    const best = bestOf(workout.exercises.filter((e) => e.exercise_id === exerciseId).flatMap((e) => e.sets));
+    return best ? [{ workoutId: workout.id, date: workout.started_at, best }] : [];
+  });
 }
 
 /** The sets of the last time the user did this exercise. */

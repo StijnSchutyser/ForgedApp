@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 import { useAuth } from '../auth/AuthProvider';
 // Importing supabase installs the global localStorage (backed by expo-sqlite).
@@ -22,7 +22,7 @@ type AppLockState = {
   /** Lock setting for this device. */
   enabled: boolean;
   locked: boolean;
-  /** "Face ID", "Touch ID", "vingerafdruk" or null when the device has no biometrics set up. */
+  /** "Face ID" or "Touch ID" on iOS, "je vingerafdruk" or "gezichtsherkenning" on Android, null when the device has no biometrics set up. */
   biometryLabel: string | null;
   setEnabled: (enabled: boolean) => Promise<boolean>;
   unlock: () => Promise<void>;
@@ -36,6 +36,9 @@ const AppLockContext = createContext<AppLockState>({
   unlock: async () => {},
 });
 
+const ios = Platform.OS === 'ios';
+
+/** Android phones often have both; apps can always use the fingerprint, so that is the one to name. */
 async function detectBiometry(): Promise<string | null> {
   const [hasHardware, isEnrolled] = await Promise.all([
     LocalAuthentication.hasHardwareAsync(),
@@ -43,9 +46,9 @@ async function detectBiometry(): Promise<string | null> {
   ]);
   if (!hasHardware || !isEnrolled) return null;
   const types = await LocalAuthentication.supportedAuthenticationTypesAsync();
-  if (types.includes(LocalAuthentication.AuthenticationType.FACIAL_RECOGNITION)) return 'Face ID';
-  if (types.includes(LocalAuthentication.AuthenticationType.FINGERPRINT)) return 'Touch ID';
-  return 'biometrie';
+  const { FACIAL_RECOGNITION, FINGERPRINT } = LocalAuthentication.AuthenticationType;
+  if (!ios) return types.includes(FINGERPRINT) ? 'je vingerafdruk' : 'gezichtsherkenning';
+  return types.includes(FACIAL_RECOGNITION) ? 'Face ID' : 'Touch ID';
 }
 
 /**

@@ -9,6 +9,7 @@ import PrimaryButton from '../components/PrimaryButton';
 import StatusHero from '../components/StatusHero';
 import TextField from '../components/TextField';
 import { colors, layout, space, typography } from '../design-system/theme';
+import { errorText } from '../lib/errors';
 
 /** Step 1 of resetting a password: ask for the email address and send the reset link. */
 export default function ForgotPasswordScreen() {
@@ -30,7 +31,7 @@ export default function ForgotPasswordScreen() {
       await sendPasswordReset(address);
       setSentTo(address);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Versturen mislukt. Probeer het opnieuw.');
+      setError(errorText(e, 'Versturen mislukt. Probeer het opnieuw.'));
     } finally {
       setSending(false);
     }

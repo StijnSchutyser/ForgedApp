@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { useAuth } from '../auth/AuthProvider';
 import { fetchProfile } from './profileApi';
 import type { Profile } from './types';
+import { errorText } from '../lib/errors';
 
 type ProfileState = {
   profile: Profile | null;
@@ -40,7 +41,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       setProfile(await fetchProfile(userId));
       setLoadedUserId(userId);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Profiel laden mislukt.');
+      setError(errorText(e, 'Profiel laden mislukt.'));
     } finally {
       setLoading(false);
     }
