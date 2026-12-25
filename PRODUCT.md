@@ -4,7 +4,7 @@
 
 Voor wie Forged er is, wat het moet doen en wat nieuw werk moet bewaren. Hoe het eruitziet, staat in [`DESIGN.md`](DESIGN.md); open punten staan in [`TODO.md`](TODO.md).
 
-_Opgesteld op 25 december 2026 uit de code en de keuzes van Stijn. Stukken met "(aanname)" zijn afgeleid en nog niet door Stijn bevestigd. Wat nog niet beslist is, staat bij "Positioning"._
+_Opgesteld op 25 december 2026 uit de code en de keuzes van Stijn. Stukken met "(aanname)" zijn afgeleid en nog niet door Stijn bevestigd. Wat nog niet beslist is, staat bij "Nog open"._
 
 ## Platform
 
@@ -70,9 +70,21 @@ Pushmeldingen als de app dicht is, een betalend abonnement voor trainers, Apple 
 
 ## Positioning
 
-Nog niet beslist, vul dit niet zelf in:
+De kracht van Forged is de eenvoudige en directe koppeling tussen klant en personal trainer: één scan, en de trainer kan de klant digitaal opvolgen. Voor wie alleen traint, is Forged voorlopig nog niet duidelijk anders dan andere apps (Stijn, 25 december 2026).
 
-- Wat Forged anders of beter moet doen dan Hevy, Lyfta en LOPO.
-- Voor wie de eerste lancering is: vooral sporters, of vooral trainers met hun klanten.
-- Hoe je merkt dat Forged slaagt, bijvoorbeeld aan workouts per week of aan trainers die blijven.
+- **Hevy en Lyfta** werken goed, maar zijn te uitgebreid voor wie gewoon workouts wil bijhouden. Ze doen er bijvoorbeeld ook voeding bij en voelen snel overweldigend. Het design spreekt Stijn weinig aan.
+- **LOPO** lijkt inhoudelijk sterk op Forged, maar oogt ingewikkelder. Design, UX en teksten voelen er door AI gemaakt; dat moet Forged vermijden.
+
+Forged blijft dus eenvoudig. Een functie die niet helpt om te trainen of om een klant op te volgen, hoort er niet zomaar bij.
+
+## Eerste lancering
+
+Voor Stijn zelf, als personal trainer met enkele klanten. Forged vervangt de administratie en opvolging die nu op papier gebeuren.
+
+- **Geslaagd als** Stijn klanten kan opvolgen zonder papier (aanname, afgeleid uit dit doel).
+- **Bij een keuze** gaat wat de trainer en de klanten nu nodig hebben voor op functies voor een groot publiek (aanname).
+
+## Nog open
+
+- Wat Forged later bijzonder maakt voor wie zonder trainer traint.
 - Prijs en voorwaarden van het abonnement voor trainers.
