@@ -4,6 +4,7 @@ import { Dumbbell } from 'lucide-react-native';
 import { openActionSheet } from '../components/ActionSheet';
 import { findExercise } from '../exercises/library';
 import { exercisesInPart, PLAN_PARTS, type Plan } from '../plans/types';
+import { useTrainers } from '../pro/TrainersProvider';
 import { useProfile } from '../profile/ProfileProvider';
 import { newExercise } from './draft';
 import { useDraft } from './DraftProvider';
@@ -15,6 +16,7 @@ export function useStartWorkout() {
   const { draft, setDraft } = useDraft();
   const { workouts } = useWorkouts();
   const { profile } = useProfile();
+  const { trainers } = useTrainers();
 
   function start(plan?: Plan) {
     const planned = plan ? PLAN_PARTS.flatMap((part) => exercisesInPart(plan.exercises, part.key)) : [];
@@ -23,6 +25,7 @@ export function useStartWorkout() {
       name: plan?.name ?? 'Workout',
       startedAt: new Date().toISOString(),
       units: profile?.unit_system ?? 'metric',
+      phase: trainers.length ? 'checkIn' : 'training',
       exercises: planned.flatMap(({ part: _, exercise_id, block, ...target }) => {
         const exercise = findExercise(exercise_id);
         return exercise ? [newExercise(exercise, previousSets(workouts ?? [], exercise_id), target, block)] : [];
@@ -32,7 +35,8 @@ export function useStartWorkout() {
   }
 
   return (plan?: Plan) => {
-    if (!draft) return start(plan);
+    // During the check-in nothing is done yet, so nothing gets lost.
+    if (!draft || draft.phase === 'checkIn') return start(plan);
     openActionSheet({
       icon: Dumbbell,
       title: 'Je hebt nog een workout lopen',

@@ -20,6 +20,7 @@ import { useForms } from '../forms/FormsProvider';
 import { qrText, readableCode } from '../pro/linkCode';
 import { createLinkCode, fetchTrainers, unlink } from '../pro/proApi';
 import QrCode from '../pro/QrCode';
+import { useTrainers } from '../pro/TrainersProvider';
 import type { LinkCode, Trainer } from '../pro/types';
 import { shortDate } from '../workouts/format';
 
@@ -37,7 +38,7 @@ const SHARED = [
   ['Over jou', 'Naam, foto, geslacht, leeftijd, lengte en gewicht'],
   ['Je training', 'Ervaring, doelen en weekdoel'],
   ['Je schema’s', 'Met oefeningen en notities'],
-  ['Je workouts', 'Allemaal, met sets, gewichten en notities'],
+  ['Je workouts', 'Met sets, gewichten, notities en je check-ins. Per workout kies je of je hem deelt'],
   ['Je formulieren', 'De PAR-Q en het intakeformulier, met je medische antwoorden'],
 ] as const;
 
@@ -52,6 +53,7 @@ const nameOf = (trainer: Trainer) => trainer.name ?? 'Je trainer';
 /** Linking with a personal trainer: what they will see, then the QR code they scan. */
 export default function LinkTrainerScreen() {
   const { session } = useAuth();
+  const { refresh: refreshTrainers } = useTrainers();
   const { todos, refresh: refreshForms } = useForms();
   const [trainers, setTrainers] = useState<Trainer[] | null>(null);
   const [code, setCode] = useState<LinkCode | null>(null);
@@ -83,6 +85,7 @@ export default function LinkTrainerScreen() {
       if (!active || !now || !added) return;
       setTrainers(now);
       setLinked(added);
+      refreshTrainers();
       // The trainer's to-dos are on Home right away.
       refreshForms();
       if (Platform.OS === 'ios') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -91,7 +94,7 @@ export default function LinkTrainerScreen() {
       active = false;
       clearInterval(timer);
     };
-  }, [code, trainers, linked, refreshForms]);
+  }, [code, trainers, linked, refreshForms, refreshTrainers]);
 
   async function showCode() {
     setBusy(true);
@@ -120,6 +123,7 @@ export default function LinkTrainerScreen() {
             try {
               await unlink(trainer.trainer_id, userId);
               setTrainers((now) => now && now.filter((t) => t.trainer_id !== trainer.trainer_id));
+              refreshTrainers();
               refreshForms();
             } catch {
               setError('De koppeling kon niet gestopt worden. Probeer het opnieuw.');

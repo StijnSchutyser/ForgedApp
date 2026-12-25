@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
+import Answers from '../checkIns/Answers';
 import FloatingPanel from '../components/FloatingPanel';
 import { ListRow, ListSection } from '../components/List';
 import Scene from '../components/Scene';
@@ -29,6 +30,10 @@ export default function WorkoutDetails({ workout, units }: { workout: Workout; u
           </FloatingPanel>
         </View>
       </Scene>
+
+      {/* Only the user sees this: a trainer doesn't get the workout at all. */}
+      {workout.shared_with_trainer === false && <Text style={styles.private}>Niet gedeeld met je Personal Trainer</Text>}
+      <Answers checkIn={workout.check_in} review={workout.review} />
 
       {workout.exercises.map((exercise, i) => (
         <View key={i} style={styles.section}>
@@ -76,5 +81,6 @@ const styles = StyleSheet.create({
   statLabel: { ...typography.eyebrow, color: colors.textMuted },
   statValue: { ...typography.title, fontVariant: ['tabular-nums'], color: colors.textPrimary },
   detail: { ...typography.label, color: colors.textMuted },
+  private: { ...typography.label, color: colors.textMuted, textAlign: 'center' },
   note: { ...typography.body, color: colors.textSecondary },
 });

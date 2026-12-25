@@ -53,7 +53,9 @@ export default function ClientWorkoutsScreen() {
               <ListRow
                 key={workout.id}
                 label={workout.name}
-                detail={dateText(new Date(workout.started_at))}
+                detail={[dateText(new Date(workout.started_at)), workout.review?.for_trainer && 'Opmerking voor jou']
+                  .filter(Boolean)
+                  .join(' · ')}
                 value={setsText(setCount(workout))}
                 accessibilityHint="Opent de workout"
                 onPress={() =>

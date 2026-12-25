@@ -1,7 +1,8 @@
-import { supabase } from '../lib/supabase';
+import { DATABASE_BEHIND, isDatabaseBehind, supabase } from '../lib/supabase';
 import type { Workout, WorkoutInput } from './types';
 
-const COLUMNS = 'id, plan_id, name, started_at, finished_at, exercises';
+/** Every column, so workouts also load while the newest SQL hasn't run yet. */
+const COLUMNS = '*';
 /** Postgres: the row points to something that doesn't exist (any more). */
 const FOREIGN_KEY_VIOLATION = '23503';
 
@@ -24,6 +25,7 @@ export async function saveWorkout(input: WorkoutInput): Promise<Workout> {
     .single();
   // The plan was deleted during the workout: keep the workout, without the link.
   if (error?.code === FOREIGN_KEY_VIOLATION && input.plan_id) return saveWorkout({ ...input, plan_id: null });
+  if (isDatabaseBehind(error)) throw new Error(DATABASE_BEHIND);
   if (error) throw error;
   return data;
 }

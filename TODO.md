@@ -7,6 +7,10 @@ Open punten voor Forged. Vink af met `[x]` wanneer iets klaar is.
 Weet je niet meer welke SQL al uitgevoerd is? Plak `supabase/check.sql` in Supabase → SQL Editor en klik op
 Run. Je ziet dan per bestand of het in orde is.
 
+- [ ] **SQL voor check-ins rond workouts uitvoeren.** Plak
+      `supabase/migrations/20261225180000_workout_check_ins.sql` in Supabase → SQL Editor en klik op Run,
+      vóór je deze versie online zet. Zonder deze stap kunnen klanten met een trainer hun workout niet
+      bewaren.
 - [ ] **SQL voor de PAR-Q en het intakeformulier uitvoeren.** Plak
       `supabase/migrations/20261225000000_client_forms.sql` in Supabase → SQL Editor en klik op Run, na de
       SQL voor schema's sturen hieronder. Zonder deze stap werkt de rest van de app gewoon, maar krijgen
