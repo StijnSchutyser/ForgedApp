@@ -6,7 +6,7 @@ import { amountText, NO_TARGET, repsMode, tidyTarget, type ExerciseTarget } from
 import type { UnitSystem } from '../profile/types';
 import { roundTo } from '../onboarding/units';
 import { parseWeight, unitLabel, weightNumber } from './format';
-import type { Draft, DraftExercise, DraftSet, LoggedExercise, LoggedSet, WorkoutInput } from './types';
+import type { Draft, DraftExercise, DraftSet, LoggedExercise, LoggedSet, LoggedTarget, WorkoutInput } from './types';
 
 // The rules for the workout that is going on. No screens and no storage in here.
 
@@ -143,9 +143,14 @@ function toFields(set: LoggedSet, units: UnitSystem, unit: AmountUnit) {
   };
 }
 
+/** What was asked, to keep with the workout; null when everything was left open. */
+function toLoggedTarget({ sets, reps_min, reps_max, reps_per_set, seconds }: ExerciseTarget): LoggedTarget | null {
+  return sets || reps_min || reps_per_set || seconds ? { sets, reps_min, reps_max, reps_per_set, seconds } : null;
+}
+
 /** The exercises of a saved workout, to change them. */
 export function toEditable(exercises: LoggedExercise[], units: UnitSystem): DraftExercise[] {
-  return exercises.map(({ exercise_id, name, log_type, tempo, note, block, sets }) => {
+  return exercises.map(({ exercise_id, name, log_type, tempo, note, block, target, sets }) => {
     const unit = amountUnit(exercise_id, log_type);
     return {
       exerciseId: exercise_id,
@@ -154,6 +159,7 @@ export function toEditable(exercises: LoggedExercise[], units: UnitSystem): Draf
       unit,
       target: { tempo: tempo ?? null, note: note ?? null },
       block: block ?? null,
+      planned: target ?? null,
       sets: sets.map((set) => ({ ...toFields(set, units, unit), done: true, saved: set })),
     };
   });
@@ -175,6 +181,7 @@ export function fromEditable(exercises: DraftExercise[], units: UnitSystem): Log
         tempo: e.target?.tempo ?? null,
         note: e.target?.note ?? null,
         block: e.block ?? null,
+        target: e.planned ?? null,
         sets: e.sets.map((set) => {
           const before = set.saved && toFields(set.saved, units, unitOf(e));
           return before?.weight === set.weight && before.amount === set.amount
@@ -198,14 +205,15 @@ export function toWorkout(draft: Draft, now = draft.finishedAt ? new Date(draft.
       draft.exercises
         .map((exercise) => {
           const { exerciseId, name, logType, target, block, sets } = exercise;
-          const { tempo, note } = tidyTarget(fullTarget(target));
+          const asked = tidyTarget(fullTarget(target));
           return {
             exercise_id: exerciseId,
             name,
             log_type: logType,
-            tempo,
-            note,
+            tempo: asked.tempo,
+            note: asked.note,
             block: block ?? null,
+            target: toLoggedTarget(asked),
             sets: sets
               .filter((s) => s.done)
               .map((s) => toLogged(s, logType, draft.units, unitOf(exercise))),

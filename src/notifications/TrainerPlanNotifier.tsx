@@ -54,10 +54,10 @@ export default function TrainerPlanNotifier() {
       // Without the names it is still worth telling.
       const trainers = await fetchTrainers().catch(() => []);
       for (const plan of fresh) {
-        const trainer = trainers.find((t) => t.trainer_id === plan.trainer_id)?.name ?? 'Je trainer';
+        const trainer = trainers.find((t) => t.trainer_id === plan.trainer_id)?.name ?? 'Je Personal Trainer';
         await notify({
           kind: 'plan',
-          title: 'Nieuw schema van je trainer',
+          title: 'Nieuw schema van je Personal Trainer',
           body: `${trainer} stuurde je “${plan.name}”.`,
           href: `/plan/${plan.id}`,
         });

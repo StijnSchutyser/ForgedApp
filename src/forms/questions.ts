@@ -93,7 +93,7 @@ const INTAKE: Form = {
   detail: 'Over je leven, je doelen, je training en je voeding',
   icon: ClipboardList,
   intro: [
-    'Hiermee leert je trainer je kennen, zodat je trainings- en voedingsschema echt bij je past. Antwoord dus eerlijk en oprecht.',
+    'Hiermee leert je Personal Trainer je kennen, zodat je trainings- en voedingsschema echt bij je past. Antwoord dus eerlijk en oprecht.',
     'Je hoeft niet alles in één keer in te vullen. Je antwoorden blijven op dit toestel staan tot je ze verstuurt.',
   ],
   complete: false,

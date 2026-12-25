@@ -1,5 +1,6 @@
 import type { SubmittedForm } from '../forms/formsApi';
 import type { Plan } from '../plans/types';
+import type { Reply } from '../replies/types';
 import type { Report } from '../reports/types';
 import type { Profile } from '../profile/types';
 import type { Workout } from '../workouts/types';
@@ -59,6 +60,8 @@ export type ClientDetails = {
   forms?: SubmittedForm[];
   /** The reports the trainer sent, newest first. Missing until the client_reports SQL has run. */
   reports?: Report[];
+  /** What the trainer wrote back on workouts. Missing until the workout_replies SQL has run. */
+  replies?: Reply[];
 };
 
 export type LinkCode = { code: string; expires_at: string };

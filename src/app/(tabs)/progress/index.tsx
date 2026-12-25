@@ -1,31 +1,28 @@
 import { router } from 'expo-router';
-import { ChartLine, CloudOff, History } from 'lucide-react-native';
+import { ChartLine, CloudOff } from 'lucide-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import EmptyState from '../../../components/EmptyState';
-import IconTile from '../../../components/IconTile';
 import { ListRow, ListSection } from '../../../components/List';
 import ScreenScroll from '../../../components/ScreenScroll';
 import SectionHeading from '../../../components/SectionHeading';
 import { colors, layout, space } from '../../../design-system/theme';
 import { useProfile } from '../../../profile/ProfileProvider';
-import { comparisons, firstChoice } from '../../../progress/compare';
-import { summary } from '../../../progress/text';
+import StrongerSection from '../../../progress/StrongerSection';
 import ReportRows from '../../../reports/ReportRows';
 import { useReports } from '../../../reports/ReportsProvider';
 import { senderName } from '../../../reports/types';
 import { dateText, setsText } from '../../../workouts/format';
 import RecordsSection from '../../../workouts/RecordsSection';
-import { setCount, volumePerWeek } from '../../../workouts/stats';
+import { setCount } from '../../../workouts/stats';
 import { useStartWorkout } from '../../../workouts/useStartWorkout';
-import VolumeHero from '../../../workouts/VolumeHero';
+import VolumeSection from '../../../workouts/VolumeSection';
 import { useWorkouts } from '../../../workouts/WorkoutsProvider';
 
-const WEEKS = 8;
 const RECENT = 3;
 
-/** Voortgang tab: volume per week, the best set of every exercise and the latest workouts. */
+/** Voortgang tab: what got stronger, the newest records, the latest workouts and the volume per week. */
 export default function ProgressScreen() {
   const { workouts, failed, refresh } = useWorkouts();
   const { profile } = useProfile();
@@ -68,31 +65,13 @@ export default function ProgressScreen() {
     setRefreshing(false);
   }
 
-  const weeks = volumePerWeek(workouts, WEEKS);
-  const comparison = firstChoice(comparisons(workouts));
-
   return (
-    <ScreenScroll
-      gap={layout.sectionGap}
-      onRefresh={pullToRefresh}
-      refreshing={refreshing}
-      // Someone who only trains with body weight or on time has no volume to show.
-      hero={weeks.some((w) => w.kg > 0) ? <VolumeHero weeks={weeks} units={units} /> : undefined}
-    >
-      {comparison && (
-        <ListSection>
-          <ListRow
-            label="Toen en nu"
-            detail={summary(comparison)}
-            leading={<IconTile icon={History} tone="ember" />}
-            onPress={() => router.push('/compare')}
-          />
-        </ListSection>
-      )}
+    <ScreenScroll gap={layout.sectionGap} onRefresh={pullToRefresh} refreshing={refreshing}>
+      <StrongerSection workouts={workouts} onOpen={() => router.push('/compare')} />
 
       {!!reports?.length && (
         <View style={styles.section}>
-          <SectionHeading>Van je trainer</SectionHeading>
+          <SectionHeading>Van je Personal Trainer</SectionHeading>
           <ReportRows
             reports={reports}
             label={(report) => `Rapport van ${senderName(report)}`}
@@ -109,23 +88,22 @@ export default function ProgressScreen() {
         onOpen={(id) => router.push({ pathname: '/exercise/[id]', params: { id } })}
       />
 
-      <View style={styles.section}>
-        <SectionHeading>Laatste workouts</SectionHeading>
-        <ListSection>
-          {workouts.slice(0, RECENT).map((w) => (
-            <ListRow
-              key={w.id}
-              label={w.name}
-              value={`${dateText(new Date(w.started_at))} · ${setsText(setCount(w))}`}
-              accessibilityHint="Opent de workout"
-              onPress={() => router.push({ pathname: '/workout/[id]', params: { id: w.id } })}
-            />
-          ))}
-          {workouts.length > RECENT && (
-            <ListRow label={`Alle ${workouts.length} workouts`} onPress={() => router.push('/workout/all')} />
-          )}
-        </ListSection>
-      </View>
+      <ListSection title="Laatste workouts" large>
+        {workouts.slice(0, RECENT).map((w) => (
+          <ListRow
+            key={w.id}
+            label={w.name}
+            value={`${dateText(new Date(w.started_at))} · ${setsText(setCount(w))}`}
+            accessibilityHint="Opent de workout"
+            onPress={() => router.push({ pathname: '/workout/[id]', params: { id: w.id } })}
+          />
+        ))}
+        {workouts.length > RECENT && (
+          <ListRow label={`Alle ${workouts.length} workouts`} onPress={() => router.push('/workout/all')} />
+        )}
+      </ListSection>
+
+      <VolumeSection workouts={workouts} units={units} />
     </ScreenScroll>
   );
 }

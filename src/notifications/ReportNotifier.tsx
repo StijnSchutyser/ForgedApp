@@ -54,8 +54,8 @@ export default function ReportNotifier() {
         // No numbers and no message here: this can show on the lock screen.
         await notify({
           kind: 'report',
-          title: 'Rapport van je trainer',
-          body: `${report.trainer_name ?? 'Je trainer'} stuurde je een overzicht van je vooruitgang.`,
+          title: 'Rapport van je Personal Trainer',
+          body: `${report.trainer_name ?? 'Je Personal Trainer'} stuurde je een overzicht van je vooruitgang.`,
           href: `/report/${report.id}`,
         });
       }

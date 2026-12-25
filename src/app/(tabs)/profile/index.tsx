@@ -2,6 +2,8 @@ import { router } from 'expo-router';
 import { ScrollView, StyleSheet } from 'react-native';
 
 import { useAuth } from '../../../auth/AuthProvider';
+import { trainerName } from '../../../checkIns/trainers';
+import Avatar from '../../../components/Avatar';
 import { ListRow, ListSection } from '../../../components/List';
 import ProfileHeader from '../../../components/ProfileHeader';
 import { FieldMessage } from '../../../components/TextField';
@@ -10,6 +12,7 @@ import { FORM_KEYS, FORMS } from '../../../forms/questions';
 import AccountSwitch from '../../../pro/AccountSwitch';
 import ProAccountContent from '../../../pro/ProAccountContent';
 import { usePro } from '../../../pro/ProProvider';
+import { useTrainers } from '../../../pro/TrainersProvider';
 import { planText } from '../../../pro/types';
 import {
   ageText,
@@ -36,7 +39,8 @@ function PersonalProfile() {
   const { session } = useAuth();
   const { profile } = useProfile();
   const { account } = usePro();
-  const { trainers, forms } = useForms();
+  const { forms } = useForms();
+  const { trainers: linked } = useTrainers();
   const photo = useProfilePhoto();
   const email = session?.user.email ?? '';
   const name = displayName(profile, email);
@@ -85,9 +89,22 @@ function PersonalProfile() {
         <ListRow label="Weekdoel" value={weeklyGoalText(profile)} onPress={edit('weekly-goal')} />
       </ListSection>
 
-      <ListSection title="Personal trainer">
-        <ListRow label="Koppelen met je trainer" onPress={() => router.push('/link-trainer')} />
-        {FORM_KEYS.filter((key) => trainers?.length || forms?.some((f) => f.form === key)).map((key) => (
+      <ListSection title="Personal Trainer">
+        {linked.length === 0 ? (
+          <ListRow label="Koppelen met je Personal Trainer" onPress={() => router.push('/link-trainer')} />
+        ) : (
+          linked.map((trainer) => (
+            <ListRow
+              key={trainer.trainer_id}
+              label={trainerName(trainer)}
+              detail="Volgt je workouts en stuurt je schema’s"
+              leading={<Avatar uri={trainer.avatar_url} name={trainerName(trainer)} size={40} />}
+              accessibilityHint="Toont wat je deelt, en waar je de koppeling stopt"
+              onPress={() => router.push('/link-trainer')}
+            />
+          ))
+        )}
+        {FORM_KEYS.filter((key) => linked.length || forms?.some((f) => f.form === key)).map((key) => (
           <ListRow
             key={key}
             label={FORMS[key].title}
@@ -108,7 +125,7 @@ function PersonalProfile() {
         ) : (
           <ListRow
             label="Forged voor professionals"
-            detail="Volg je klanten op als personal trainer"
+            detail="Volg je klanten op als Personal Trainer"
             onPress={() => router.push('/pro-info')}
           />
         )}

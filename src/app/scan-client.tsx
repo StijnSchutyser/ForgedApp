@@ -89,7 +89,7 @@ export default function ScanClientScreen() {
           )}
         </View>
         <Text style={styles.body}>
-          Je klant opent in Forged Profiel en tikt op “Koppelen met je trainer”. Scan dan de QR-code.
+          Je klant opent in Forged Profiel en tikt op “Koppelen met je Personal Trainer”. Scan dan de QR-code.
         </Text>
 
         {error && <FieldMessage text={error} />}

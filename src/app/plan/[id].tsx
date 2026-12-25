@@ -10,7 +10,7 @@ import PlanDetails from '../../plans/PlanDetails';
 import PlansLoaded from '../../plans/PlansLoaded';
 import { usePlans } from '../../plans/PlansProvider';
 import { useProfile } from '../../profile/ProfileProvider';
-import { useStartWorkout } from '../../workouts/useStartWorkout';
+import { useRunningPlanId, useStartWorkout } from '../../workouts/useStartWorkout';
 import { useWorkouts } from '../../workouts/WorkoutsProvider';
 
 /** A plan to read and start (/plan/<id>), or the editor for a new one (/plan/new). */
@@ -29,6 +29,7 @@ function ReadPlan({ id }: { id: string }) {
   const { workouts } = useWorkouts();
   const { profile } = useProfile();
   const startWorkout = useStartWorkout();
+  const running = useRunningPlanId() === id;
   const plan = plans?.find((p) => p.id === id);
 
   if (!plan) {
@@ -55,10 +56,10 @@ function ReadPlan({ id }: { id: string }) {
         {empty && <Text style={styles.missing}>Er staan nog geen oefeningen in dit schema.</Text>}
       </ScrollView>
       <View style={styles.footer}>
-        {empty ? (
+        {empty && !running ? (
           <PrimaryButton label="Oefeningen toevoegen" onPress={edit} />
         ) : (
-          <PrimaryButton label={`Start ${plan.name}`} onPress={() => startWorkout(plan)} />
+          <PrimaryButton label={running ? 'Verder gaan' : `Start ${plan.name}`} onPress={() => startWorkout(plan)} />
         )}
       </View>
     </SafeAreaView>

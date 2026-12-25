@@ -7,7 +7,7 @@ import Glow from './Glow';
 import IconTile from './IconTile';
 
 /**
- * A framed glow: the picture of a screen that has little else to show (empty, locked, done).
+ * A framed glow: the picture of a screen for signing in or unlocking (DESIGN.md, rule 12).
  * Give it an icon, or children for something of your own.
  */
 export default function Scene({ icon, children }: { icon?: LucideIcon; children?: ReactNode }) {

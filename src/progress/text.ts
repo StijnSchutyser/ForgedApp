@@ -40,13 +40,6 @@ export function subline(comparison: Comparison) {
   return strongerCount(comparison) ? `Dan ${WHEN[comparison.against]}` : `De laatste 4 weken naast ${BESIDE[comparison.against]}`;
 }
 
-/** Both in one sentence, for a card. */
-export function summary(comparison: Comparison) {
-  return strongerCount(comparison)
-    ? `${headline(comparison)} dan ${WHEN[comparison.against]}`
-    : 'De beste sets van twee periodes naast elkaar';
-}
-
 /** "5 sep – 2 okt" */
 export const periodText = ({ from, to }: Period) => `${shortDate(fromIsoDay(from))} – ${shortDate(fromIsoDay(to))}`;
 

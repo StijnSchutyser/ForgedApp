@@ -270,7 +270,7 @@ export default function LoginScreen() {
             ) : (
               <ListRow
                 label="Forged voor professionals"
-                detail="Volg je klanten op als personal trainer"
+                detail="Volg je klanten op als Personal Trainer"
                 leading={<IconTile icon={BriefcaseBusiness} />}
                 onPress={() => router.push('/pro-info')}
                 disabled={disabled}

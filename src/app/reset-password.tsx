@@ -91,7 +91,7 @@ export default function ResetPasswordScreen() {
     return (
       <SafeAreaView style={styles.safe}>
         <View style={styles.center}>
-          <StatusHero
+          <StatusHero glow
             icon={done ? Check : Clock}
             title={done ? 'Wachtwoord aangepast' : 'Deze link werkt niet meer'}
             body={

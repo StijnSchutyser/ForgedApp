@@ -31,7 +31,7 @@ const TONES: Record<Tone, { base: [offset: number, color: string, opacity?: numb
       { x: 0, y: 26, rx: 60, ry: 34, color: carbon, opacity: 0.7 },
     ],
   },
-  /** A framed picture: empty states, results, the profile header. */
+  /** A framed picture, for signing in and unlocking. */
   scene: {
     base: [
       [0, coal],
@@ -70,7 +70,7 @@ const FALLOFF = [
 
 /**
  * The ember glow of Forged: heated metal, from carbon to amber. Fills its parent; the parent sets
- * the shape. At most one glow per screen, and always with a dark panel or a title on it.
+ * the shape. Only on the screens in DESIGN.md (rule 12), at most one per screen, and always with a dark panel or a title on it.
  */
 export default function Glow({ tone = 'scene', bars = false }: { tone?: Tone; bars?: boolean }) {
   // Colons are not allowed in an SVG reference.

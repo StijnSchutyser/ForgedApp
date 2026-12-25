@@ -77,7 +77,7 @@ export default function ClientsScreen() {
         safeTop
         icon={Users}
         title="Nog geen klanten"
-        body="Scan de QR-code van je klant. Die staat in de app van je klant bij Profiel, onder Koppelen met je trainer."
+        body="Scan de QR-code van je klant. Die staat in de app van je klant bij Profiel, onder Koppelen met je Personal Trainer."
         action={{ label: 'Klant toevoegen', onPress: addClient }}
       />
     );

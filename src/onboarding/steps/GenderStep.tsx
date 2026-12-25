@@ -19,7 +19,7 @@ export default function GenderStep({ value, onChange }: Props) {
     <View style={styles.container}>
       <StepHeader
         title="Wat is je geslacht?"
-        subtitle="Optioneel. Alleen jij ziet het, en een trainer die je zelf koppelt. Aanpassen kan altijd in je profiel."
+        subtitle="Optioneel. Alleen jij ziet het, en een Personal Trainer die je zelf koppelt. Aanpassen kan altijd in je profiel."
       />
       <View style={styles.options} accessibilityRole="radiogroup">
         <OptionCard

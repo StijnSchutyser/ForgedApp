@@ -9,7 +9,7 @@ import ScreenScroll from '../../../components/ScreenScroll';
 import { colors, space, typography } from '../../../design-system/theme';
 import PlanCard from '../../../plans/PlanCard';
 import { usePlans } from '../../../plans/PlansProvider';
-import { useStartWorkout } from '../../../workouts/useStartWorkout';
+import { useRunningPlanId, useStartWorkout } from '../../../workouts/useStartWorkout';
 
 const newPlan = () => router.push('/plan/new');
 
@@ -17,6 +17,7 @@ const newPlan = () => router.push('/plan/new');
 export default function PlansScreen() {
   const { plans, failed, refresh } = usePlans();
   const startWorkout = useStartWorkout();
+  const running = useRunningPlanId();
   const [refreshing, setRefreshing] = useState(false);
 
   // A trainer can send or change a plan while the app is open, so load again on every visit.
@@ -70,6 +71,7 @@ export default function PlansScreen() {
         <PlanCard
           key={plan.id}
           plan={plan}
+          running={plan.id === running}
           onPress={() => router.push({ pathname: '/plan/[id]', params: { id: plan.id } })}
           onStart={() => startWorkout(plan)}
         />

@@ -23,7 +23,7 @@ export const OPEN_QUESTIONS = [
   { key: 'went_well', label: 'Wat ging goed?' },
   { key: 'was_hard', label: 'Wat was zwaar of lastig?' },
   { key: 'pain', label: 'Pijn of ongemak tijdens of na de workout?' },
-  { key: 'for_trainer', label: 'Vragen of opmerkingen voor je trainer' },
+  { key: 'for_trainer', label: 'Vragen of opmerkingen voor je Personal Trainer' },
 ] as const;
 
 export type Feeling = (typeof FEELINGS)[number]['key'];

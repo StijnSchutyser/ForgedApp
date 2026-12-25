@@ -4,6 +4,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '../design-system/Icon';
 import { colors, icon, radius, space, surfaces, touch, typography } from '../design-system/theme';
+import SectionHeading from './SectionHeading';
 
 const ios = Platform.OS === 'ios';
 
@@ -24,12 +25,15 @@ export function ListSection({
 }) {
   const rows = Children.toArray(children).filter(isValidElement);
   return (
-    <View style={styles.section}>
-      {title && (
-        <Text style={large ? styles.sectionHeading : styles.sectionTitle} accessibilityRole="header">
-          {title}
-        </Text>
-      )}
+    <View style={[styles.section, large && styles.sectionLarge]}>
+      {title &&
+        (large ? (
+          <SectionHeading>{title}</SectionHeading>
+        ) : (
+          <Text style={styles.sectionTitle} accessibilityRole="header">
+            {title}
+          </Text>
+        ))}
       <View style={styles.card}>
         {rows.map((row, i) => (
           <View key={i}>
@@ -61,6 +65,8 @@ type RowProps = {
   oneLine?: boolean;
   /** For a row that is ticked on and off; put the tick itself in trailing. */
   checked?: boolean;
+  /** For a row that opens and closes something below it. */
+  expanded?: boolean;
   accessibilityHint?: string;
 };
 
@@ -80,6 +86,7 @@ export function ListRow({
   destructive = false,
   oneLine = false,
   checked,
+  expanded,
   accessibilityHint,
 }: RowProps) {
   const spoken = [label, isValidElement<{ text: string }>(detail) ? detail.props.text : detail, spokenValue].filter(Boolean).join(', ');
@@ -117,7 +124,7 @@ export function ListRow({
       accessibilityRole={checked === undefined ? 'button' : 'checkbox'}
       accessibilityLabel={spoken}
       accessibilityHint={accessibilityHint}
-      accessibilityState={{ disabled, checked }}
+      accessibilityState={{ disabled, checked, expanded }}
       onPress={onPress}
       disabled={disabled}
       android_ripple={{ color: colors.disabledFill }}
@@ -143,7 +150,7 @@ const rowTitle = ios ? { ...typography.headline, fontFamily: typography.body.fon
 const styles = StyleSheet.create({
   section: { gap: space[2] },
   sectionTitle: { ...typography.eyebrow, color: colors.textMuted, paddingHorizontal: space[4] },
-  sectionHeading: { ...typography.headline, color: colors.textPrimary, paddingHorizontal: space[1] },
+  sectionLarge: { gap: space[3] },
   sectionFooter: { ...typography.caption, color: colors.textMuted, paddingHorizontal: space[4] },
   card: { ...surfaces.card, overflow: 'hidden' },
   // Inset divider: starts under the text, not at the card edge.

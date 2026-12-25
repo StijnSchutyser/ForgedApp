@@ -55,6 +55,7 @@ const NotificationsContext = createContext<Value | null>(null);
 export function NotificationsProvider({ children }: { children: ReactNode }) {
   const { session } = useAuth();
   const userId = session?.user.id;
+  const createdAt = session?.user.created_at;
   const listKey = userId ? `forged.notifications.${userId}` : null;
 
   const [items, setItems] = useState<AppNotification[]>([]);
@@ -66,8 +67,8 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!listKey) return setItems([]);
     const saved = localStorage.getItem(listKey);
-    setItems(saved ? (JSON.parse(saved) as AppNotification[]) : starterNotifications());
-  }, [listKey]);
+    setItems(saved ? (JSON.parse(saved) as AppNotification[]) : starterNotifications(createdAt));
+  }, [listKey, createdAt]);
 
   const save = useCallback(
     (update: (current: AppNotification[]) => AppNotification[]) => {
@@ -234,15 +235,13 @@ function newItem({ kind, title, body, href, side }: NewNotification): AppNotific
   return { id: `app:${createdAt}:${Math.random().toString(36).slice(2, 8)}`, kind, title, body, createdAt, read: false, href, side };
 }
 
-/** First notifications for a new account. */
-function starterNotifications(): AppNotification[] {
+/** Older accounts than this know the app: on a new device they start without a welcome. */
+const NEW_ACCOUNT_MS = 24 * 60 * 60 * 1000;
+
+/** First notification for a new account. What to do first is on Home. */
+function starterNotifications(createdAt?: string): AppNotification[] {
+  if (!createdAt || Date.now() - Date.parse(createdAt) > NEW_ACCOUNT_MS) return [];
   return [
-    newItem({
-      kind: 'plan',
-      title: 'Klaar voor je eerste schema?',
-      body: 'Maak er een, dan staat het klaar op Home om te starten.',
-      href: '/plans',
-    }),
     newItem({
       kind: 'welcome',
       title: 'Welkom bij Forged',

@@ -19,12 +19,12 @@ De stijl is afgeleid van calendly.com (voorbeeld van Stijn, 2026-12-23), vertaal
 
 | Wat Calendly doet | Hoe Forged het doet | Component |
 | --- | --- | --- |
-| Eén groot vlak met een zacht kleurverloop, de rest rustig | De gloed: van carbon via koper naar amber. Eén per scherm, bovenaan of in een kader; de rest is effen carbon | `Glow`, `Scene`, `hero` van `ScreenScroll` |
+| Eén groot vlak met een zacht kleurverloop, de rest rustig | De gloed: van carbon via koper naar amber. Eén per scherm, alleen op de schermen van regel 12; de rest is effen carbon | `Glow`, `Scene`, `hero` van `ScreenScroll` |
 | De inhoud zweeft in een effen paneel op dat verloop | Een donker paneel op de gloed, met een doorschijnende ring of een tab met icoon | `FloatingPanel` |
 | Kaarten en tegels zijn met een halsje aan elkaar gekoppeld | Schakels van een ketting, alleen voor dingen in een volgorde: onderdelen van een schema, oefeningen in een workout, trainingsdagen na elkaar | `Linked`, `WeekCard` |
 | Amberen lijn langs oefeningen die samen horen | Alleen voor een superset of circuit: na elkaar zonder rust | `BlockFrame` |
 | Grote, strak gespatieerde koppen in medium gewicht | `metric`, `display` en `title` in Inter Medium met negatieve spatiëring, nooit vet | `typography` |
-| Kleine labels in hoofdletters | `eyebrow`, boven een groep of titel | `SectionHeading`, `ListSection` |
+| Kleine labels in hoofdletters | `eyebrow`, boven een kleine lijst (regel 18) | `ListSection` |
 | Producticonen in gekleurde tegeltjes | Een tegel met een icoon; amber verloop voor wat gekozen is of telt, anders `surfaceRaised` | `IconTile` |
 | Fijne verticale strepen in het verloop | Staven als schijven op een halter, alleen in een `Scene` met icoon | `Glow` met `bars` |
 | Ruime ronde hoeken | knop 16, kaart 24, paneel 28, kader 36 | `radius` |
@@ -38,16 +38,17 @@ De stijl is afgeleid van calendly.com (voorbeeld van Stijn, 2026-12-23), vertaal
 5. **Iconen:** Lucide (`lucide-react-native`), altijd `strokeWidth={2}` met `absoluteStrokeWidth`. Groottes 24 / 20 / 16. Uitzondering: de tabbalk gebruikt systeemiconen (SF Symbols op iOS, Material Symbols op Android), net als andere elementen die het systeem tekent (terugpijl).
 6. **Tikdoel:** minstens 44 × 44pt (iOS) en 48 × 48dp (Android); gebruik `hitSlop` als het element kleiner is.
 7. **Status nooit alleen met kleur:** `success`, `warning`, `info`, `danger` altijd met icoon of tekst.
-8. **Taal:** voorlopig alleen Nederlands, ook in foutmeldingen (`src/lib/errors.ts` vertaalt ze). Getallen en datums op zijn Nederlands (82,5). Een workout heet overal "workout", niet "training".
+8. **Taal:** voorlopig alleen Nederlands, ook in foutmeldingen (`src/lib/errors.ts` vertaalt ze). Getallen en datums op zijn Nederlands (82,5). Een workout heet overal "workout", niet "training" of "sessie". De trainer heet overal "Personal Trainer", met hoofdletters, niet "trainer" (keuzes van Stijn).
 9. **Eenheden:** kg standaard, lb instelbaar. Sla gewicht altijd op in kg.
 10. **Thema:** voorlopig alleen donker.
 11. **Nooit twee sheets over elkaar.** Een scherm dat zelf een sheet kan openen, is een gewone pagina met een terugpijl. Een sheet is er alleen voor een korte keuze, zoals de filters.
-12. **Hoogstens één gloed per scherm.** Gebruik `Glow` nooit in een lijst of achter invoervelden zonder paneel. Schermen waar iemand traint of invult (een lopende workout, een schema bewerken) blijven effen.
+12. **De gloed is voor de momenten die tellen:** inloggen (met onboarding, wachtwoord en ontgrendelen), Home, het eindscherm van een workout en een rapport. Overal elders is het scherm effen, ook op profielen, Voortgang en lege schermen. Hoogstens één gloed per scherm, nooit in een lijst of achter invoervelden zonder paneel.
 13. **Tekst op de gloed** staat alleen op de donkere bovenkant, in `textPrimary`. Al de rest staat op een paneel.
 14. **Vlakken** komen uit `surfaces.card` en `surfaces.panel`; bouw ze niet na in een scherm.
 15. **Bevestigen en kiezen** gaat met `openActionSheet` (`src/components/ActionSheet.tsx`), nooit met `Alert.alert`. De knop zegt wat er gebeurt ("Schema verwijderen", niet "OK") en de onderste knop verandert niets ("Bewaren"). `danger`, de volle rode knop, staat alleen hier. Open hem nooit vanuit een scherm dat zelf een sheet is (regel 11).
 16. **Terugzetten in plaats van vragen.** Een oefening of set verwijderen gebeurt meteen, met een balk "Zet terug" (`useUndo` in `src/components/UndoBar.tsx`). Een bevestiging is er alleen voor wat echt weg is, zoals een schema of een workout.
 17. **Velden** hebben altijd een zichtbare rand (`borderControl`), en een fout kleurt de rand rood met de uitleg eronder.
+18. **Twee stijlen voor titels in een scherm.** `SectionHeading` (of `ListSection` met `large`) voor de hoofdgroepen van een scherm met inhoud. Het kleine label van `ListSection` voor lijstjes met gegevens of instellingen, zoals Profiel, en voor een onderverdeling onder een hoofdgroep. Gebruik op één niveau nooit allebei.
 
 ## iOS en Android in het kort
 
@@ -96,7 +97,13 @@ Een schema openen toont een rustige leespagina (`PlanDetails`) met "Start" onder
 
 Een oefening in de tijd (`ExerciseProgress`) is één amberen lijn van 2px met een punt op het einde, zonder gloed. De lijst eronder zegt dezelfde getallen.
 
-Toen en nu (`src/progress/`) zet de laatste 4 weken naast 4 vroegere weken van dezelfde persoon, voor de gebruiker zelf en voor hun trainer. Per oefening twee staven op een eigen schaal: grijs voor toen, amber voor nu, altijd met de getallen erbij. Achteruitgang staat er rustig bij, in `textMuted` met een pijl omlaag en nooit in `danger`. Een pagina met een bovenbalk en een gloed gebruikt `PageHero`.
+Toen en nu (`src/progress/`) zet de laatste 4 weken naast 4 vroegere weken van dezelfde persoon, voor de gebruiker zelf en voor hun trainer. Per oefening twee staven op een eigen schaal: grijs voor toen, amber voor nu, altijd met de getallen erbij. Achteruitgang staat er rustig bij, in `textMuted` met een pijl omlaag en nooit in `danger`. Totalen naast elkaar worden vanaf tienduizend kort geschreven, "13,0 ton" (`shortVolumes`), want op het web krimpt tekst niet mee.
+
+Voortgang begint met wat sterker werd, dan de drie nieuwste records, en onderaan pas het volume. Voor een klant ziet de Personal Trainer hetzelfde.
+
+Een voorbije workout (`WorkoutDetails`) toont één compacte kaart per oefening, met het doel uit het schema erboven. Dat doel wordt sinds 26 december 2026 mee bewaard (`target`); bij oudere workouts staat er geen, en dat raden we niet.
+
+Een Personal Trainer kan bij elke gedeelde workout één kort antwoord schrijven, aanpassen of weghalen (`src/replies/`). De klant leest het bovenaan die workout en krijgt een melding, zonder de tekst zelf.
 
 Een rapport (`src/reports/`) is die vergelijking met een boodschap van de trainer. De cijfers worden bewaard zoals ze op dat moment zijn, dus verander nooit wat een sleutel in `ReportContent` betekent. Pijn en opmerkingen uit de check-ins ziet alleen de trainer, bij het maken; ze gaan niet mee in het rapport.
 
@@ -106,7 +113,7 @@ QR-codes komen uit `src/pro/QrCode.tsx`: carbon op chalk, afgeronde blokjes, het
 
 Klanten van een trainer krijgen vragen vóór en na hun workout (`src/checkIns/`), telkens over te slaan. Na de workout staan er eerst alleen vragen die de trainer moet weten: hoe het ging, hoe zwaar het was en of er pijn was. De rest zit achter "Meer vertellen of iets vragen". Het zijn geen aparte schermen maar fasen van de lopende workout (`Draft.phase`), zodat "Verder gaan" altijd op de juiste plek opent. Een workout die de klant niet deelt, krijgt een trainer nergens te zien of geteld: dat regelen `client_details()` en `my_clients()` in Supabase.
 
-Een schema maken of aanpassen gebeurt altijd in `src/plans/PlanEditor.tsx`, voor je eigen schema's en voor die van een klant. Wat een trainer ziet en mag aanpassen, staat voor de klant in `src/app/link-trainer.tsx`; hou die lijst gelijk met de SQL-functies `client_details()`, `client_forms_of()`, `save_client_plan()` en `send_client_report()`.
+Een schema maken of aanpassen gebeurt altijd in `src/plans/PlanEditor.tsx`, voor je eigen schema's en voor die van een klant. Het toont Krachttraining en de onderdelen met oefeningen; de rest zit achter "Onderdeel toevoegen", en de tags zijn dichtgeklapt. Wat een trainer ziet en mag aanpassen, staat voor de klant in `src/app/link-trainer.tsx`; hou die lijst gelijk met de SQL-functies `client_details()`, `client_forms_of()`, `save_client_plan()`, `send_client_report()` en `reply_to_workout()`.
 
 De PAR-Q en het intakeformulier staan in `src/forms/questions.ts`, het medische advies bij de PAR-Q in `src/forms/parqAdvice.ts`. De vragen en het advies komen uit de documenten van Stijn: verander de medische inhoud niet op eigen houtje, en verander nooit een `id`, want bewaarde antwoorden gebruiken die. Een formulier invullen gebeurt in delen, met één kaart per vraag en zonder gloed.
 

@@ -2,6 +2,7 @@ import { Repeat } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Badge, ListRow, ListSection } from '../components/List';
+import SectionHeading from '../components/SectionHeading';
 import { Icon } from '../design-system/Icon';
 import { colors, icon, space, typography } from '../design-system/theme';
 import { amountUnit } from '../exercises/amount';
@@ -65,9 +66,7 @@ export default function PlanDetails({ plan, workouts, units }: Props) {
         if (!groups.length) return null;
         return (
           <View key={key} style={styles.part}>
-            <Text style={styles.partTitle} accessibilityRole="header">
-              {label}
-            </Text>
+            <SectionHeading>{label}</SectionHeading>
             {groups.map((group) => {
               const { block, exercise_id, rest_seconds } = group[0].item;
               return (
@@ -97,7 +96,6 @@ const styles = StyleSheet.create({
   facts: { ...typography.body, fontVariant: ['tabular-nums'], color: colors.textSecondary },
   description: { ...typography.body, color: colors.textPrimary },
   part: { gap: space[3] },
-  partTitle: { ...typography.headline, color: colors.textPrimary, paddingHorizontal: space[1] },
   block: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingHorizontal: space[4], paddingVertical: space[3] },
   blockText: { ...typography.label, flex: 1, color: colors.textSecondary },
 });

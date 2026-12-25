@@ -11,6 +11,9 @@ export type LoggedSet = {
   seconds: number | null;
 };
 
+/** What the plan asked for an exercise. */
+export type LoggedTarget = Pick<ExerciseTarget, 'sets' | 'reps_min' | 'reps_max' | 'reps_per_set' | 'seconds'>;
+
 /** An exercise in a saved workout. The name is a copy, so history survives changes in the library. */
 export type LoggedExercise = {
   exercise_id: string;
@@ -21,6 +24,8 @@ export type LoggedExercise = {
   note?: string | null;
   /** Exercises with the same number were a superset or circuit. */
   block?: number | null;
+  /** What the plan asked. Not there without a plan, or in workouts from before it was kept. */
+  target?: LoggedTarget | null;
   sets: LoggedSet[];
 };
 
@@ -61,6 +66,8 @@ export type DraftExercise = {
   target?: Partial<ExerciseTarget>;
   /** Exercises with the same number are a superset or circuit; see plans/blocks.ts. */
   block?: number | null;
+  /** What the plan asked, when a saved workout is being changed: only passed on. */
+  planned?: LoggedTarget | null;
   sets: DraftSet[];
 };
 

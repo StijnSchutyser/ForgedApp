@@ -17,4 +17,4 @@ export type Report = {
   created_at: string;
 };
 
-export const senderName = (report: Report) => report.trainer_name ?? 'je trainer';
+export const senderName = (report: Report) => report.trainer_name ?? 'je Personal Trainer';

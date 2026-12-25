@@ -38,8 +38,8 @@ export default function ShareCard({ trainers, shared, onChange }: Props) {
       </View>
       <Text style={styles.detail}>
         {shared
-          ? 'Je sets, gewichten en antwoorden zijn zichtbaar voor je trainer.'
-          : 'Je trainer ziet deze workout en je antwoorden niet. Voor jezelf telt hij gewoon mee.'}
+          ? 'Je sets, gewichten en antwoorden zijn zichtbaar voor je Personal Trainer.'
+          : 'Je Personal Trainer ziet deze workout en je antwoorden niet. Voor jezelf telt hij gewoon mee.'}
       </Text>
     </View>
   );

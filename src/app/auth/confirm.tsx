@@ -57,7 +57,7 @@ export default function ConfirmEmailScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.center}>
-        <StatusHero
+        <StatusHero glow
           icon={Clock}
           title="Deze link werkt niet meer"
           body="De link is verlopen of al gebruikt. Misschien is je e-mailadres al bevestigd: probeer dan gewoon in te loggen."

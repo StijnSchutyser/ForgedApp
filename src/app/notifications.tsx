@@ -53,7 +53,7 @@ export default function NotificationsScreen() {
         <EmptyState
           icon={Bell}
           title="Nog geen meldingen"
-          body="Hier verschijnen herinneringen, nieuws over je voortgang en berichten over je trainer of klanten."
+          body="Hier verschijnen herinneringen, nieuws over je voortgang en berichten over je Personal Trainer of klanten."
         />
       ) : (
         <ScrollView contentContainerStyle={styles.container} contentInsetAdjustmentBehavior="automatic">
