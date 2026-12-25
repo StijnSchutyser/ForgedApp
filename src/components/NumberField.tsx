@@ -1,5 +1,5 @@
 import { useState, type Ref } from 'react';
-import { Platform, StyleSheet, Text, TextInput, View, type TextInputInstance } from 'react-native';
+import { Platform, StyleSheet, Text, TextInput, useWindowDimensions, View, type TextInputInstance } from 'react-native';
 
 import { colors, radius, space, touch, typography } from '../design-system/theme';
 
@@ -43,14 +43,16 @@ export default function NumberField({
   onBlur,
 }: Props) {
   const [focused, setFocused] = useState(false);
+  const narrow = useWindowDimensions().width < NARROW;
   const field = (
     <TextInput
       ref={ref}
-      style={[styles.field, size !== 'normal' && styles[size], unit ? styles.withUnit : style, focused && styles.fieldFocused]}
+      style={[styles.field, size !== 'normal' && styles[size], unit ? styles.withUnit : style, !!unit && narrow && styles.withUnitNarrow, focused && styles.fieldFocused]}
       value={value}
       onChangeText={(text) => onChangeText(text.replace(decimal ? /[^\d.,]/g : /\D/g, ''))}
       placeholder={placeholder || '–'}
-      placeholderTextColor={size === 'large' ? colors.textSecondary : colors.textMuted}
+      // In the large field it is a number to take over, not an example.
+      placeholderTextColor={size === 'large' && placeholder ? colors.textPrimary : colors.textMuted}
       accessibilityLabel={label}
       keyboardType={decimal ? 'decimal-pad' : 'number-pad'}
       keyboardAppearance="dark"
@@ -84,6 +86,8 @@ export default function NumberField({
 
 /** Room for the unit at the right of a large field; the same at the left keeps the number centred. */
 const UNIT = space[12];
+/** On a small phone the number needs that room at the left. */
+const NARROW = 360;
 
 const styles = StyleSheet.create({
   field: {
@@ -110,6 +114,7 @@ const styles = StyleSheet.create({
   },
   hero: { ...typography.metric, lineHeight: undefined, height: space[12] + space[8], borderRadius: radius.md },
   withUnit: { paddingHorizontal: UNIT },
+  withUnitNarrow: { paddingLeft: space[1], paddingRight: UNIT - space[1] },
   unit: { position: 'absolute', right: 0, top: 0, bottom: 0, width: UNIT, justifyContent: 'center' },
   unitText: { ...typography.body, color: colors.textSecondary },
   fieldFocused: { borderWidth: 2, borderColor: ios ? colors.brandFocus : colors.brandPrimary },

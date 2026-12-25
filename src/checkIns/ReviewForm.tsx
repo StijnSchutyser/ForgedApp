@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 
 import OptionCard from '../components/OptionCard';
 import PrimaryButton from '../components/PrimaryButton';
+import SegmentedControl from '../components/SegmentedControl';
 import TextField from '../components/TextField';
 import { space } from '../design-system/theme';
 import type { Trainer } from '../pro/types';
@@ -25,7 +27,13 @@ type Props = {
   error: string | null;
 };
 
-/** The questions after a workout, and whether the trainer may see it. */
+/** Pain has a question of its own. */
+const MORE_QUESTIONS = OPEN_QUESTIONS.filter(({ key }) => key !== 'pain');
+
+/**
+ * The questions after a workout, and whether the trainer may see it. First only what a trainer has to
+ * know; the rest comes for who wants to tell more.
+ */
 export default function ReviewForm({
   value = EMPTY_REVIEW,
   onChange,
@@ -39,6 +47,9 @@ export default function ReviewForm({
   error,
 }: Props) {
   const set = (change: Partial<ReviewDraft>) => onChange({ ...value, ...change });
+  // Someone who was filling this in before that question existed only typed where it hurt.
+  const hadPain = value.hadPain ?? (value.pain.trim() ? true : null);
+  const [more, setMore] = useState(() => value.energy !== null || MORE_QUESTIONS.some(({ key }) => !!value[key]));
 
   return (
     <QuestionPage
@@ -63,9 +74,9 @@ export default function ReviewForm({
         </View>
       </Question>
 
-      <Question label="Hoe zwaar was de sessie in het geheel?" hint="5 = stevig, maar goed te doen">
+      <Question label="Hoe zwaar was de workout in het geheel?" hint="5 = stevig, maar goed te doen">
         <ScoreScale
-          label="Hoe zwaar was de sessie in het geheel?"
+          label="Hoe zwaar was de workout in het geheel?"
           max={EFFORT_MAX}
           value={value.effort}
           onChange={(effort) => set({ effort })}
@@ -74,29 +85,55 @@ export default function ReviewForm({
         />
       </Question>
 
-      <Question label="Hoeveel energie heb je nu nog?">
-        <ScoreScale
-          label="Hoeveel energie heb je nu nog?"
-          max={ENERGY_MAX}
-          value={value.energy}
-          onChange={(energy) => set({ energy })}
-          low="leeg"
-          high="topfit"
+      <Question label="Had je pijn of ongemak?">
+        <SegmentedControl<'yes' | 'no' | ''>
+          options={[
+            { value: 'no', label: 'Nee' },
+            { value: 'yes', label: 'Ja' },
+          ]}
+          value={hadPain === null ? '' : hadPain ? 'yes' : 'no'}
+          onChange={(choice) => set({ hadPain: choice === 'yes' })}
+          accent
         />
-      </Question>
-
-      <View style={styles.open}>
-        {OPEN_QUESTIONS.map(({ key, label }) => (
+        {hadPain && (
           <TextField
-            key={key}
-            label={label}
-            value={value[key]}
-            onChangeText={(text) => set({ [key]: text })}
+            label="Waar, en bij welke oefening?"
+            value={value.pain}
+            onChangeText={(pain) => set({ hadPain: true, pain })}
             maxLength={ANSWER_MAX}
             multiline
           />
-        ))}
-      </View>
+        )}
+      </Question>
+
+      {more ? (
+        <>
+          <Question label="Hoeveel energie heb je nu nog?">
+            <ScoreScale
+              label="Hoeveel energie heb je nu nog?"
+              max={ENERGY_MAX}
+              value={value.energy}
+              onChange={(energy) => set({ energy })}
+              low="leeg"
+              high="topfit"
+            />
+          </Question>
+          <View style={styles.open}>
+            {MORE_QUESTIONS.map(({ key, label }) => (
+              <TextField
+                key={key}
+                label={label}
+                value={value[key]}
+                onChangeText={(text) => set({ [key]: text })}
+                maxLength={ANSWER_MAX}
+                multiline
+              />
+            ))}
+          </View>
+        </>
+      ) : (
+        <PrimaryButton label="Meer vertellen of iets vragen" variant="secondary" onPress={() => setMore(true)} />
+      )}
 
       {/* Empty when the link ended during the workout. */}
       {trainers.length > 0 && <ShareCard trainers={trainers} shared={shared} onChange={onShare} />}

@@ -17,7 +17,7 @@ export default function Answers({ checkIn, review }: { checkIn?: CheckIn | null;
   return (
     <>
       {checkIn && (
-        <ListSection title="Check-in vóór de sessie">
+        <ListSection title="Check-in vóór de workout">
           {checkIn.feelings.length > 0 && (
             <TextAnswer
               question="Gevoel bij aankomst"
@@ -34,7 +34,7 @@ export default function Answers({ checkIn, review }: { checkIn?: CheckIn | null;
         </ListSection>
       )}
       {review && (
-        <ListSection title="Na de sessie">
+        <ListSection title="Na de workout">
           {review.result !== null && (
             <TextAnswer question="Verloop" answer={RESULTS.find((r) => r.key === review.result)?.label ?? ''} />
           )}

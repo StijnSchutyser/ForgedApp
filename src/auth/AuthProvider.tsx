@@ -1,35 +1,35 @@
 import type { Session } from '@supabase/supabase-js';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
-import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { forgetSaved } from '../lib/saved';
+import { isSupabaseConfigured, savedSession, supabase } from '../lib/supabase';
 
 type AuthState = {
+  /** Known right away at app start: it is kept on the device. null = signed out. */
   session: Session | null;
-  /** True while the saved session is being read at app start. */
-  loading: boolean;
 };
 
-const AuthContext = createContext<AuthState>({ session: null, loading: true });
+const AuthContext = createContext<AuthState>({ session: null });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(isSupabaseConfigured);
+  const [session, setSession] = useState(() => (isSupabaseConfigured ? savedSession() : null));
 
   useEffect(() => {
     if (!isSupabaseConfigured) return;
 
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setLoading(false);
-    });
-
-    const { data } = supabase.auth.onAuthStateChange((_event, newSession) => {
+    let userId = savedSession()?.user.id;
+    const { data } = supabase.auth.onAuthStateChange((event, newSession) => {
+      // At the start "no session" can also mean: no connection to renew it. When it really ended,
+      // Supabase removes it from the device.
+      if (event === 'INITIAL_SESSION' && !newSession && savedSession()) return;
+      if (event === 'SIGNED_OUT' && userId) forgetSaved(userId);
+      userId = newSession?.user.id;
       setSession(newSession);
     });
     return () => data.subscription.unsubscribe();
   }, []);
 
-  return <AuthContext.Provider value={{ session, loading }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ session }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

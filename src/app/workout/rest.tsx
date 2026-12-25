@@ -45,7 +45,7 @@ export default function RestScreen() {
 }
 
 function Timer({ rest }: { rest: Rest }) {
-  const { next, add, skip } = useRest();
+  const { next, numbers, add, skip } = useRest();
   const seconds = useSecondsLeft(rest);
   const { width, height } = useWindowDimensions();
   const size = Math.min(width - layout.screenMargin * 4, height * 0.4, RING_MAX);
@@ -85,6 +85,7 @@ function Timer({ rest }: { rest: Rest }) {
               <Text style={styles.nextName}>{next.name}</Text>
               <Text style={styles.nextSet}>{setNumberText(next)}</Text>
             </View>
+            {!!numbers && <Text style={styles.numbers}>{numbers}</Text>}
           </View>
         </View>
       )}
@@ -155,5 +156,6 @@ const styles = StyleSheet.create({
   nextTexts: { flex: 1 },
   nextName: { ...typography.headline, color: colors.textPrimary },
   nextSet: { ...typography.label, color: colors.textSecondary },
+  numbers: { ...typography.title, fontVariant: ['tabular-nums'], color: colors.textPrimary },
   skip: { alignSelf: 'stretch' },
 });

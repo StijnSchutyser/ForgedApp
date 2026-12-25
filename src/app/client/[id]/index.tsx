@@ -1,6 +1,6 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Link2Off } from 'lucide-react-native';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -9,14 +9,17 @@ import { openActionSheet } from '../../../components/ActionSheet';
 import { ListRow, ListSection } from '../../../components/List';
 import PrimaryButton from '../../../components/PrimaryButton';
 import ProfileHeader from '../../../components/ProfileHeader';
+import Warning from '../../../components/Warning';
 import { FieldMessage } from '../../../components/TextField';
 import { colors, layout, space } from '../../../design-system/theme';
 import { parqYesCount, yesText } from '../../../forms/parqAdvice';
 import { FORM_KEYS, FORMS } from '../../../forms/questions';
 import { exercisesText } from '../../../plans/types';
 import ClientMissing from '../../../pro/ClientMissing';
-import { useClient } from '../../../pro/ClientsProvider';
+import { useClient, useClients } from '../../../pro/ClientsProvider';
+import LastWorkout from '../../../pro/LastWorkout';
 import { unlink } from '../../../pro/proApi';
+import { signalsOf } from '../../../pro/signals';
 import {
   ageText,
   displayName,
@@ -40,6 +43,13 @@ export default function ClientScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [unlinking, setUnlinking] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Everything the client reported is on this page, so from here on it no longer asks for attention in the list.
+  const { markSeen } = useClients();
+  useEffect(() => {
+    if (!client) return;
+    markSeen(id, signalsOf({ workouts: client.workouts, parq: client.forms?.find((f) => f.form === 'parq') ?? null }));
+  }, [client, id, markSeen]);
 
   if (!client || !session) {
     return <ClientMissing loading={client === undefined && !failed} failed={failed} onRetry={refresh} />;
@@ -94,6 +104,15 @@ export default function ClientScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={pullToRefresh} tintColor={colors.textMuted} />}
       >
         <ProfileHeader name={name} detail={goalsText(profile)} avatarUrl={profile.avatar_url} />
+        <LastWorkout
+          workouts={client.workouts}
+          parq={client.forms?.find((f) => f.form === 'parq')}
+          week={weekText}
+          onOpenWorkout={(workoutId) =>
+            router.push({ pathname: '/client/[id]/workout/[workoutId]', params: { id, workoutId } })
+          }
+          onOpenParq={() => router.push({ pathname: '/client/[id]/form/[form]', params: { id, form: 'parq' } })}
+        />
         <View style={styles.actions}>
           <PrimaryButton
             label="Schema sturen"
@@ -105,10 +124,6 @@ export default function ClientScreen() {
             onPress={() => router.push({ pathname: '/client/[id]/report/new', params: { id } })}
           />
         </View>
-
-        <ListSection title="Deze week">
-          <ListRow label="Getraind" value={weekText} />
-        </ListSection>
 
         <ListSection title="Opvolgen">
           <ListRow
@@ -147,7 +162,7 @@ export default function ClientScreen() {
                 <ListRow
                   key={key}
                   label={FORMS[key].title}
-                  detail={yes > 0 ? `Let op: ${yesText(yes)}` : undefined}
+                  detail={yes > 0 ? <Warning text={yesText(yes)} /> : undefined}
                   value={shortDate(new Date(sent.submitted_at))}
                   accessibilityHint="Opent de antwoorden"
                   onPress={() => router.push({ pathname: '/client/[id]/form/[form]', params: { id, form: key } })}

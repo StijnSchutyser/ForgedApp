@@ -8,8 +8,7 @@ import { colors, icon, radius, space, surfaces, touch, typography } from '../des
 const ios = Platform.OS === 'ios';
 
 /**
- * A titled group of rows. iOS: an inset grouped list (rows in a card, inset dividers).
- * Android (Material 3): rows without dividers, no chevrons.
+ * A titled group of rows in a card, with a thin inset line between them. The same on iOS, Android and the web.
  */
 export function ListSection({
   title,
@@ -34,7 +33,7 @@ export function ListSection({
       <View style={styles.card}>
         {rows.map((row, i) => (
           <View key={i}>
-            {ios && i > 0 && <View style={styles.divider} />}
+            {i > 0 && <View style={styles.divider} />}
             {row}
           </View>
         ))}
@@ -67,7 +66,7 @@ type RowProps = {
 
 /**
  * One row in a ListSection: label left, value or control right.
- * iOS shows a chevron when the row opens another screen; Android never does (Material 3).
+ * A chevron shows that the row opens something. Without one, the row is only there to read.
  */
 export function ListRow({
   label,
@@ -100,7 +99,7 @@ export function ListRow({
           </Text>
         ))}
       {/* A chevron means "opens a screen"; red actions don't get one. */}
-      {ios && onPress && !trailing && !destructive && (
+      {onPress && !trailing && !destructive && (
         <Icon icon={ChevronRight} size={icon.sizeInline} color={disabled ? colors.disabledContent : colors.textMuted} />
       )}
     </>

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { AppState } from 'react-native';
 
 import { useAuth } from '../auth/AuthProvider';
 import { fetchSubmissions, type FormSubmission } from '../forms/formsApi';
@@ -8,28 +7,10 @@ import { FORMS, type FormKey } from '../forms/questions';
 import { usePro } from '../pro/ProProvider';
 import { displayName } from '../profile/format';
 import { useNotifications } from './NotificationsProvider';
+import { useRegularCheck } from './useRegularCheck';
 
-/** How often to look while the app is open. */
-const CHECK_MS = 60_000;
 /** On a phone that hasn't kept track yet, older forms than this aren't news. */
 const NEWS_MS = 7 * 24 * 60 * 60 * 1000;
-
-/** Runs check right away, when the app comes back, and every minute while it is open. */
-function useRegularCheck(check: () => void) {
-  useEffect(() => {
-    check();
-    const appState = AppState.addEventListener('change', (state) => {
-      if (state === 'active') check();
-    });
-    const timer = setInterval(() => {
-      if (AppState.currentState === 'active') check();
-    }, CHECK_MS);
-    return () => {
-      appState.remove();
-      clearInterval(timer);
-    };
-  }, [check]);
-}
 
 /**
  * Tells a client which forms their trainer is waiting for, and a trainer which forms their clients

@@ -41,7 +41,9 @@ with files (file, done) as (
           and prosrc like '%shared_with_trainer%')),
     ('20261225220000_client_reports.sql',
       to_regprocedure('public.send_client_report(uuid, text, jsonb)') is not null
-      and to_regprocedure('public.client_reports_of(uuid)') is not null)
+      and to_regprocedure('public.client_reports_of(uuid)') is not null),
+    ('20261226000000_client_signals.sql',
+      to_regprocedure('public.client_signals()') is not null)
 )
 select file as bestand, case when done then 'in orde' else 'NOG UITVOEREN' end as status
 from files

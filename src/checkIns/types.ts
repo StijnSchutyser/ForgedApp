@@ -22,7 +22,7 @@ export const RESULTS = [
 export const OPEN_QUESTIONS = [
   { key: 'went_well', label: 'Wat ging goed?' },
   { key: 'was_hard', label: 'Wat was zwaar of lastig?' },
-  { key: 'pain', label: 'Pijn of ongemak tijdens of na de workout? Waar?' },
+  { key: 'pain', label: 'Pijn of ongemak tijdens of na de workout?' },
   { key: 'for_trainer', label: 'Vragen of opmerkingen voor je trainer' },
 ] as const;
 
@@ -33,6 +33,10 @@ type OpenQuestion = (typeof OPEN_QUESTIONS)[number]['key'];
 export const ENERGY_MAX = 5;
 export const EFFORT_MAX = 10;
 export const ANSWER_MAX = 500;
+
+/** Saved as the answer about pain when that is all the client said. */
+export const PAIN_YES = 'Ja';
+export const PAIN_NO = 'Nee';
 
 /** Before the workout. null = not answered. */
 export type CheckIn = {
@@ -56,4 +60,8 @@ export type Review = {
 
 /** The answers while they are being filled in: text stays as it is typed. */
 export type CheckInDraft = Omit<CheckIn, 'pain_where' | 'sleep_hours'> & { pain_where: string; sleep: string };
-export type ReviewDraft = Omit<Review, OpenQuestion> & Record<OpenQuestion, string>;
+export type ReviewDraft = Omit<Review, OpenQuestion> &
+  Record<OpenQuestion, string> & {
+    /** Was there pain? Then `pain` says where. Missing or null = not answered. */
+    hadPain?: boolean | null;
+  };

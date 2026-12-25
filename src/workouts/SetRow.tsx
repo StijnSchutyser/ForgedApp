@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
-import { Check, X } from 'lucide-react-native';
-import { useRef } from 'react';
+import { Check, Minus, Plus, X } from 'lucide-react-native';
+import { useRef, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, type TextInputInstance } from 'react-native';
 
 import NumberField from '../components/NumberField';
@@ -11,7 +11,7 @@ import { AMOUNT_LABEL, type AmountUnit } from '../exercises/amount';
 import type { LogType } from '../exercises/types';
 import { amountText, type ExerciseTarget } from '../plans/targets';
 import type { UnitSystem } from '../profile/types';
-import { completeSet, editSet, suggestion } from './draft';
+import { AMOUNT_STEP, completeSet, editSet, stepNumber, suggestion, weightStep } from './draft';
 import { setText, unitLabel } from './format';
 import type { DraftSet, LoggedSet } from './types';
 
@@ -20,6 +20,10 @@ const ios = Platform.OS === 'ios';
 const SHORT_LABEL: Record<AmountUnit, string> = { reps: 'Reps', seconds: 'Sec', minutes: 'Min' };
 /** After the number in the large field. */
 const SUFFIX: Record<AmountUnit, string> = { reps: 'reps', seconds: 'sec', minutes: 'min' };
+
+/** What still fits in the fields. */
+const MAX_WEIGHT = 999.75;
+const MAX_AMOUNT: Record<AmountUnit, number> = { reps: 9999, seconds: 9999, minutes: 1440 };
 
 type HeaderProps = { logType: LogType; unit: AmountUnit; units: UnitSystem; previous?: boolean };
 
@@ -147,10 +151,60 @@ export default function SetRow(props: Props) {
   );
 }
 
+type SteppedProps = {
+  /** The exercise and the set, for screen readers. */
+  name: string;
+  unit: string;
+  value: string;
+  /** Where to start from as long as nothing was typed. */
+  suggested: string;
+  step: number;
+  min: number;
+  max: number;
+  onChange: (value: string) => void;
+  /** The field itself, for typing a number. */
+  children: ReactNode;
+};
+
+/** A large field between − and +, to change a number with one thumb, without the keyboard. */
+function Stepped({ name, unit, value, suggested, step, min, max, onChange, children }: SteppedProps) {
+  const now = value || suggested;
+
+  function button(change: number) {
+    const next = stepNumber(now, change, min, max);
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${name}, ${String(step).replace('.', ',')} ${unit} ${change < 0 ? 'minder' : 'meer'}`}
+        accessibilityValue={{ text: now ? `${now} ${unit}` : 'nog niets' }}
+        accessibilityState={{ disabled: next === null }}
+        disabled={next === null}
+        onPress={() => {
+          if (ios) Haptics.selectionAsync();
+          if (next !== null) onChange(next);
+        }}
+        android_ripple={{ color: colors.disabledFill }}
+        style={({ pressed }) => [styles.step, pressed && styles.stepPressed]}
+      >
+        <Icon icon={change < 0 ? Minus : Plus} color={next === null ? colors.disabledContent : colors.textPrimary} />
+      </Pressable>
+    );
+  }
+
+  return (
+    <View style={styles.fields}>
+      {button(-step)}
+      {children}
+      {button(step)}
+    </View>
+  );
+}
+
 /** The set the user is doing now: large fields, and the one amber button of the screen. */
 export function CurrentSet(props: Props) {
   const { name, number, set, logType, unit, units } = props;
   const { amountField, toggle, previousText, weightHint, amountHint, setWeight, setAmount } = useSet(props);
+  const label = `${name}, set ${number}`;
 
   return (
     <View style={styles.current}>
@@ -158,31 +212,51 @@ export function CurrentSet(props: Props) {
         <Text style={styles.currentTitle}>Set {number}</Text>
         {previousText && <Text style={styles.currentPrevious}>Vorige keer {previousText}</Text>}
       </View>
-      <View style={styles.fields}>
-        {logType === 'weight_reps' && (
+      {logType === 'weight_reps' && (
+        <Stepped
+          name={label}
+          unit={unitLabel(units)}
+          value={set.weight}
+          suggested={weightHint}
+          step={weightStep(units)}
+          min={0}
+          max={MAX_WEIGHT}
+          onChange={setWeight}
+        >
           <NumberField
             size="large"
             unit={unitLabel(units)}
             style={styles.largeField}
-            label={`${name}, set ${number}, gewicht in ${unitLabel(units)}`}
+            label={`${label}, gewicht in ${unitLabel(units)}`}
             value={set.weight}
             placeholder={weightHint}
             decimal
             onChangeText={setWeight}
           />
-        )}
+        </Stepped>
+      )}
+      <Stepped
+        name={label}
+        unit={SUFFIX[unit]}
+        value={set.amount}
+        suggested={amountHint}
+        step={AMOUNT_STEP[unit]}
+        min={1}
+        max={MAX_AMOUNT[unit]}
+        onChange={setAmount}
+      >
         <NumberField
           ref={amountField}
           size="large"
           unit={SUFFIX[unit]}
           style={styles.largeField}
-          label={`${name}, set ${number}, ${AMOUNT_LABEL[unit].toLowerCase()}`}
+          label={`${label}, ${AMOUNT_LABEL[unit].toLowerCase()}`}
           value={set.amount}
           placeholder={amountHint}
           decimal={unit === 'minutes'}
           onChangeText={setAmount}
         />
-      </View>
+      </Stepped>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${name}, set ${number} klaar`}
@@ -199,6 +273,8 @@ export function CurrentSet(props: Props) {
 
 /** Check mark: a 24pt circle on iOS, a Material checkbox (18dp plus border) on Android. */
 const CHECK = ios ? 24 : 20;
+/** As high as the large field in between. */
+const STEP = space[12] + space[2];
 const ROW = ios ? touch.ios + space[1] : touch.android + space[1];
 
 const styles = StyleSheet.create({
@@ -244,6 +320,17 @@ const styles = StyleSheet.create({
   currentPrevious: { ...typography.labelLg, fontVariant: ['tabular-nums'], color: colors.textSecondary },
   fields: { flexDirection: 'row', gap: space[2] },
   largeField: { flex: 1 },
+  step: {
+    width: touch.android,
+    height: STEP,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.borderControl,
+    overflow: 'hidden',
+  },
+  stepPressed: { backgroundColor: colors.borderDivider },
   done: {
     flexDirection: 'row',
     alignItems: 'center',

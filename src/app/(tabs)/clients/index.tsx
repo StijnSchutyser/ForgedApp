@@ -1,5 +1,5 @@
 import { router, useFocusEffect } from 'expo-router';
-import { Bell, CircleAlert, CloudOff, Plus, Users } from 'lucide-react-native';
+import { Bell, CloudOff, Plus, Users } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
@@ -9,12 +9,13 @@ import GlassIconButton from '../../../components/GlassIconButton';
 import { ListRow, ListSection } from '../../../components/List';
 import ScreenScroll from '../../../components/ScreenScroll';
 import SearchField from '../../../components/SearchField';
-import { Icon } from '../../../design-system/Icon';
-import { colors, icon, layout, space, typography } from '../../../design-system/theme';
+import Warning from '../../../components/Warning';
+import { colors, layout, space, typography } from '../../../design-system/theme';
 import { matches } from '../../../lib/text';
 import { dayNumber } from '../../../lib/weeks';
 import { useNotifications } from '../../../notifications/NotificationsProvider';
 import { useClients } from '../../../pro/ClientsProvider';
+import { signalsText } from '../../../pro/signals';
 import type { Client } from '../../../pro/types';
 import { displayName } from '../../../profile/format';
 import { dayText } from '../../../workouts/format';
@@ -40,9 +41,9 @@ const quietDays = ({ last_workout_at }: Client, now: Date) =>
 
 const nameOf = (client: Client) => displayName(client, 'Klant zonder naam');
 
-/** Klanten tab: everyone the trainer is linked to, to search by name, and how their week is going. Who hasn't trained for a week is on top. */
+/** Klanten tab: everyone the trainer is linked to, to search by name, and how their week is going. Who reported pain or wrote something is on top, then who hasn't trained for a week. */
 export default function ClientsScreen() {
-  const { clients, failed, refresh } = useClients();
+  const { clients, failed, refresh, news } = useClients();
   const { unreadCount } = useNotifications();
   const [refreshing, setRefreshing] = useState(false);
   const [query, setQuery] = useState('');
@@ -91,9 +92,15 @@ export default function ClientsScreen() {
   const now = new Date();
   const found = clients.filter((client) => matches(nameOf(client), query));
   const days = new Map(found.map((client) => [client, quietDays(client, now)]));
-  const needsAttention = (client: Client) => (days.get(client) ?? QUIET_DAYS) >= QUIET_DAYS;
-  // The one who has been away longest comes first; whoever never trained comes last.
-  const attention = found.filter(needsAttention).sort((a, b) => (days.get(b) ?? 0) - (days.get(a) ?? 0));
+  const newsOf = (client: Client) => news[client.client_id] ?? [];
+  const isQuiet = (client: Client) => (days.get(client) ?? QUIET_DAYS) >= QUIET_DAYS;
+  const needsAttention = (client: Client) => newsOf(client).length > 0 || isQuiet(client);
+  const hasPain = (client: Client) => newsOf(client).some(({ kind }) => kind !== 'remark');
+  const urgency = (client: Client) => (hasPain(client) ? 2 : newsOf(client).length ? 1 : 0);
+  // Then the one who has been away longest; whoever never trained comes last.
+  const attention = found
+    .filter(needsAttention)
+    .sort((a, b) => urgency(b) - urgency(a) || (days.get(b) ?? 0) - (days.get(a) ?? 0));
   const onTrack = found.filter((client) => !needsAttention(client));
 
   function row(client: Client) {
@@ -105,7 +112,9 @@ export default function ClientsScreen() {
         label={nameOf(client)}
         oneLine
         detail={
-          needsAttention(client) ? (
+          newsOf(client).length > 0 ? (
+            <Warning text={signalsText(newsOf(client))} />
+          ) : isQuiet(client) ? (
             <Warning text={away ? `${away} dagen geen workout` : 'Nog geen workout'} />
           ) : (
             `Laatste workout ${dayText(new Date(client.last_workout_at!), now)}`
@@ -152,22 +161,10 @@ export default function ClientsScreen() {
   );
 }
 
-/** A quiet warning under a name: icon and colour, so never colour alone. */
-function Warning({ text }: { text: string }) {
-  return (
-    <View style={styles.warning}>
-      <Icon icon={CircleAlert} size={icon.sizeSmall} color={colors.warning} />
-      <Text style={styles.warningText}>{text}</Text>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceCanvas },
   head: { gap: space[4] },
   top: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   title: { ...typography.display, flex: 1, color: colors.textPrimary },
-  warning: { flexDirection: 'row', alignItems: 'center', gap: space[1] },
-  warningText: { ...typography.caption, flexShrink: 1, color: colors.warning },
   nobody: { ...typography.body, color: colors.textSecondary, textAlign: 'center', paddingVertical: space[8] },
 });
