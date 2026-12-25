@@ -131,6 +131,8 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 40,
     width: 60,
+    // A browser makes text of one line no wider than its parent.
+    maxWidth: 60,
     textAlign: 'center',
     ...typography.caption,
     fontVariant: ['tabular-nums'],

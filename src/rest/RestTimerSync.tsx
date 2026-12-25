@@ -64,7 +64,8 @@ export default function RestTimerSync() {
   const firstRest = useRef(startedAt);
   useEffect(() => {
     if (!startedAt || startedAt === firstRest.current) return;
-    if (alarm) return;
+    // A browser can't do either; there the app makes a sound (src/web/WebExtras.web.tsx).
+    if (alarm || Platform.OS === 'web') return;
     const askAlarm = alarmState === 'undetermined' && !localStorage.getItem(ASKED_ALARM_KEY);
     if (!askAlarm && (permission === 'granted' || localStorage.getItem(ASKED_KEY))) return;
     const timer = setTimeout(() => {

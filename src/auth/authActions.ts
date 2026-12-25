@@ -1,6 +1,7 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
+import { Platform } from 'react-native';
 
 import { supabase } from '../lib/supabase';
 import { deleteAvatarFiles } from '../profile/profileApi';
@@ -37,6 +38,13 @@ export async function signUpWithEmail(email: string, password: string): Promise<
  */
 export async function signInWithGoogle() {
   const redirectTo = Linking.createURL('auth/callback');
+
+  if (Platform.OS === 'web') {
+    // Safari blocks the popup, so the whole page goes to Google and comes back on auth/callback.
+    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
+    if (error) throw error;
+    return;
+  }
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'google',

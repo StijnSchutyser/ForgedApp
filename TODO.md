@@ -36,6 +36,9 @@ Run. Je ziet dan per bestand of het in orde is.
       in Supabase → SQL Editor en klik op Run. Zonder deze kolommen kan de onboarding niet opslaan.
 - [x] **SQL voor ervaringsniveau uitvoeren.** Plak `supabase/migrations/20261222000000_training_experience.sql`
       in Supabase → SQL Editor en klik op Run. Zonder deze kolom kan de onboarding niet opslaan.
+- [ ] **Webversie online zetten** om met een klant te testen (zie `web/README.md`), en daarna haar adres toevoegen
+      in Supabase → Authentication → URL Configuration → Redirect URLs. Na de lancering in de stores mag de
+      webversie weer offline.
 - [ ] **Site URL in Supabase nakijken** (Authentication → URL Configuration). Die staat standaard op
       `http://localhost:3000`; links in oudere mails komen daar terecht.
 - [ ] **Controleren dat "Confirm email" aan staat** (Authentication → Providers → Email), als je dat

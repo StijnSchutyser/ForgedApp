@@ -86,57 +86,62 @@ export default function SettingsScreen() {
     <ScrollView contentContainerStyle={styles.container} contentInsetAdjustmentBehavior="automatic">
       {error && <FieldMessage text={error} />}
 
-      <ListSection
-        title="Beveiliging"
-        footer={
-          biometry
-            ? `Vraagt ${biometry} wanneer je de app opent of na een minuut terugkeert. Je blijft ingelogd.`
-            : 'Stel eerst Face ID, Touch ID of een vingerafdruk in op je toestel om dit te gebruiken.'
-        }
-      >
-        <ListRow
-          label={`Vergrendelen met ${biometry ?? 'Face ID'}`}
-          trailing={
-            <Switch
-              value={appLock.enabled}
-              onValueChange={toggleAppLock}
-              disabled={!biometry && !appLock.enabled}
-              trackColor={{ true: colors.brandPrimary, false: colors.surfaceRaised }}
-              thumbColor={Platform.OS === 'android' ? colors.textPrimary : undefined}
-              ios_backgroundColor={colors.surfaceRaised}
-              accessibilityLabel={`Vergrendelen met ${biometry ?? 'Face ID'}`}
+      {/* A browser has no Face ID for this, and no notifications outside the app. */}
+      {Platform.OS !== 'web' && (
+        <>
+          <ListSection
+            title="Beveiliging"
+            footer={
+              biometry
+                ? `Vraagt ${biometry} wanneer je de app opent of na een minuut terugkeert. Je blijft ingelogd.`
+                : 'Stel eerst Face ID, Touch ID of een vingerafdruk in op je toestel om dit te gebruiken.'
+            }
+          >
+            <ListRow
+              label={`Vergrendelen met ${biometry ?? 'Face ID'}`}
+              trailing={
+                <Switch
+                  value={appLock.enabled}
+                  onValueChange={toggleAppLock}
+                  disabled={!biometry && !appLock.enabled}
+                  trackColor={{ true: colors.brandPrimary, false: colors.surfaceRaised }}
+                  thumbColor={Platform.OS === 'android' ? colors.textPrimary : undefined}
+                  ios_backgroundColor={colors.surfaceRaised}
+                  accessibilityLabel={`Vergrendelen met ${biometry ?? 'Face ID'}`}
+                />
+              }
             />
-          }
-        />
-      </ListSection>
+          </ListSection>
 
-      <ListSection
-        title="Meldingen"
-        footer={
-          notifications.permission === 'blocked'
-            ? `Meldingen staan uit in de ${SYSTEM_SETTINGS}. Zet ze daar aan om herinneringen te krijgen.`
-            : `Herinneringen en nieuws over je voortgang, ook op je vergrendelscherm. Geluid en stijl pas je aan in de ${SYSTEM_SETTINGS}.`
-        }
-      >
-        <ListRow
-          label="Meldingen toestaan"
-          trailing={
-            <Switch
-              value={notifications.enabled}
-              onValueChange={toggleNotifications}
-              trackColor={{ true: colors.brandPrimary, false: colors.surfaceRaised }}
-              thumbColor={Platform.OS === 'android' ? colors.textPrimary : undefined}
-              ios_backgroundColor={colors.surfaceRaised}
-              accessibilityLabel="Meldingen toestaan"
+          <ListSection
+            title="Meldingen"
+            footer={
+              notifications.permission === 'blocked'
+                ? `Meldingen staan uit in de ${SYSTEM_SETTINGS}. Zet ze daar aan om herinneringen te krijgen.`
+                : `Herinneringen en nieuws over je voortgang, ook op je vergrendelscherm. Geluid en stijl pas je aan in de ${SYSTEM_SETTINGS}.`
+            }
+          >
+            <ListRow
+              label="Meldingen toestaan"
+              trailing={
+                <Switch
+                  value={notifications.enabled}
+                  onValueChange={toggleNotifications}
+                  trackColor={{ true: colors.brandPrimary, false: colors.surfaceRaised }}
+                  thumbColor={Platform.OS === 'android' ? colors.textPrimary : undefined}
+                  ios_backgroundColor={colors.surfaceRaised}
+                  accessibilityLabel="Meldingen toestaan"
+                />
+              }
             />
-          }
-        />
-        <ListRow
-          label={SYSTEM_SETTINGS}
-          onPress={notifications.openSystemSettings}
-          accessibilityHint="Opent de meldingsinstellingen van je toestel"
-        />
-      </ListSection>
+            <ListRow
+              label={SYSTEM_SETTINGS}
+              onPress={notifications.openSystemSettings}
+              accessibilityHint="Opent de meldingsinstellingen van je toestel"
+            />
+          </ListSection>
+        </>
+      )}
 
       <ListSection title="Voorkeuren" footer="Vertalingen naar andere talen volgen later.">
         <ListRow

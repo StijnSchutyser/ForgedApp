@@ -3,7 +3,7 @@ import { Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AuthProvider, useAuth } from '../auth/AuthProvider';
@@ -25,6 +25,7 @@ import RestTimerSync from '../rest/RestTimerSync';
 import SetupNeededScreen from '../screens/SetupNeededScreen';
 import { AppLockProvider, useAppLock } from '../security/AppLockProvider';
 import LockScreen from '../security/LockScreen';
+import WebExtras from '../web/WebExtras';
 import { fonts } from '../design-system/fonts';
 import { navigationTheme, stackScreenOptions } from '../design-system/navigation';
 import { colors, layout, space, typography } from '../design-system/theme';
@@ -33,6 +34,10 @@ import { WorkoutsProvider } from '../workouts/WorkoutsProvider';
 
 // Keep the splash screen until Inter is loaded, so text never jumps to another font.
 SplashScreen.preventAutoHideAsync();
+
+// A browser can load the page again on any screen, for example when Safari dropped it halfway a workout. This
+// puts the tabs below that screen, so there is always a way back.
+export const unstable_settings = Platform.OS === 'web' ? { anchor: '(tabs)' } : {};
 
 /** The first screen of each part of the app. */
 type Part = 'login' | 'onboarding' | '(tabs)';
@@ -155,6 +160,8 @@ function RootNavigator() {
       {signedIn && onboarded && !busy && <TrainerPlanNotifier />}
       {/* Keeps the rest timer going outside the app, and signals when it is over. */}
       {signedIn && onboarded && !busy && <RestTimerSync />}
+      {/* Only does something in the web version: a sound after the rest, and the screen stays on. */}
+      {signedIn && onboarded && !busy && <WebExtras />}
       {/* Congratulates when the user has outgrown their experience level. */}
       {signedIn && onboarded && !busy && !locked && <ExperienceUpgradePrompt />}
 
