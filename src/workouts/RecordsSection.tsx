@@ -20,7 +20,7 @@ export default function RecordsSection({ workouts, units, onOpen, onAll }: Props
   const records = newestRecords(workouts);
   return (
     <RecordRows title="Records" records={records.slice(0, SHOWN)} units={units} onOpen={onOpen}>
-      {records.length > SHOWN && <ListRow label="Alle records" value={String(records.length)} onPress={onAll} />}
+      {records.length > SHOWN && <ListRow label="Alle records" badge={String(records.length)} onPress={onAll} />}
     </RecordRows>
   );
 }

@@ -29,7 +29,7 @@ export default function ReportRows({ reports, label, onOpen, limit = reports.len
           />
         );
       })}
-      {reports.length > limit && <ListRow label={`Alle ${reports.length} rapporten`} onPress={onAll} />}
+      {reports.length > limit && <ListRow label="Alle rapporten" badge={String(reports.length)} onPress={onAll} />}
     </ListSection>
   );
 }
