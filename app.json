@@ -73,6 +73,12 @@
       "expo-widgets"
     ],
     "scheme": "forged",
-    "backgroundColor": "#101211"
+    "backgroundColor": "#101211",
+    "owner": "stijnschutyser",
+    "extra": {
+      "eas": {
+        "projectId": "45a7a8e4-1fb4-4c20-9551-713a14febdb9"
+      }
+    }
   }
 }

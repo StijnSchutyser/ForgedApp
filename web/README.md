@@ -12,9 +12,11 @@ Alles wat enkel voor het web is, staat hier:
 
 **Op je Mac bekijken:** `npx expo start --web`
 
-**Klaarmaken om online te zetten:** `npx expo export --platform web`. Het resultaat staat in `dist/`.
+**Een nieuwe versie online zetten** (op https://forgedapp.expo.app, in het Expo-account van Stijn):
+`npx expo export --platform web` en daarna `npx eas-cli@latest deploy --prod`. Doe dit op de Mac waar `.env.local`
+met de Supabase-gegevens staat. Een merge naar main zet niets online.
 
-**Voor de webversie online kan:** zet het adres in Supabase bij Authentication → URL Configuration → Redirect URLs
-(`https://<adres>/**`), anders werken inloggen met Google en de links in mails niet.
+**Supabase:** `https://forgedapp.expo.app/**` moet bij Authentication → URL Configuration → Redirect URLs staan,
+anders werken inloggen met Google en de links in mails niet.
 
 **Kan niet op het web:** Dynamic Island, een alarm of melding als het scherm uit is, en Face ID.
