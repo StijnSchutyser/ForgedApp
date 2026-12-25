@@ -1,22 +1,28 @@
 # Forged · Product
 
+<!-- impeccable:product-schema 1 -->
+
 Voor wie Forged er is, wat het moet doen en wat nieuw werk moet bewaren. Hoe het eruitziet, staat in [`DESIGN.md`](DESIGN.md); open punten staan in [`TODO.md`](TODO.md).
 
-_Opgesteld op 25 december 2026 uit de code en de keuzes van Stijn. Wat nog niet beslist is, staat onderaan bij "Nog open"._
+_Opgesteld op 25 december 2026 uit de code en de keuzes van Stijn. Stukken met "(aanname)" zijn afgeleid en nog niet door Stijn bevestigd. Wat nog niet beslist is, staat bij "Positioning"._
 
-## Wat Forged is
+## Platform
+
+adaptive
+
+## Product Purpose
 
 Een Nederlandstalige app om krachttraining te plannen, te loggen en op te volgen, op iPhone en Android. Personal trainers volgen in dezelfde app hun klanten op. Tot de app in de stores staat, draait er ook een webversie op https://forgedapp.expo.app, die echt gebruikt wordt door Stijn en een klant.
 
-## Gebruikers
+## Users
 
-**Wie traint.** Van beginner tot gevorderd, met een of meer doelen en een zelfgekozen aantal trainingsdagen per week. Gebruikt de app vooral in de gym: staand, tussen twee sets, met één hand en weinig aandacht. Wil weten wat er nu aan de beurt is, een set in een paar tikken noteren en zien dat het vooruitgaat.
+**Wie traint.** Van beginner tot gevorderd, met een of meer doelen en een zelfgekozen aantal trainingsdagen per week. Gebruikt de app vooral in de gym: staand, tussen twee sets, met één hand en weinig aandacht (aanname). Wil weten wat er nu aan de beurt is, een set in een paar tikken noteren en zien dat het vooruitgaat.
 
 **Wie een trainer heeft.** Zelfde app, met schema's van de trainer, een PAR-Q en intakeformulier als to-do en korte vragen vóór en na een workout. Moet altijd weten wat de trainer ziet.
 
 **De personal trainer.** Volgt klanten ook buiten de gym op: wie vraagt aandacht, hoe verliep de laatste workout, welk schema komt er nu. Traint vaak zelf ook, en wisselt daarom in Profiel tussen klanten en eigen workouts.
 
-## Wat mensen ermee doen
+## Capabilities and Constraints
 
 1. Een workout starten en loggen, met sets, gewichten en een rusttimer.
 2. Een schema maken of aanpassen, ook met supersets en circuits.
@@ -24,7 +30,7 @@ Een Nederlandstalige app om krachttraining te plannen, te loggen en op te volgen
 4. Koppelen met een trainer via een QR-code, en die koppeling zelf weer stoppen.
 5. Als trainer: klanten opvolgen, schema's sturen en aanpassen, formulieren lezen.
 
-## Principes
+## Product Principles (aanname, afgeleid uit eerdere keuzes)
 
 1. **De workout gaat voor.** Tijdens het trainen telt snelheid en leesbaarheid. Eén set is aan de beurt, de rest is rustig.
 2. **Vraag alleen wat nodig is.** Lichaamsgegevens zijn optioneel, een naam vragen we alleen als Google of Apple die niet gaf, en de vragen rond een workout kan je overslaan.
@@ -33,11 +39,13 @@ Een Nederlandstalige app om krachttraining te plannen, te loggen en op te volgen
 5. **Terugzetten in plaats van vragen.** Een bevestiging is er alleen voor wat echt weg is.
 6. **Aanmoedigen zonder te zeuren.** Een duwtje als het weekdoel in gevaar komt, geen lege motiverende zinnen.
 
-## Toon
+## Brand Commitments
+
+### Toon (aanname, afgeleid uit de teksten in de app)
 
 Gewoon Nederlands zoals in Vlaanderen, met "je". Kort en concreet: een knop zegt wat er gebeurt, een fout zegt wat je kan doen. Geen vakjargon van de techniek en geen Engels waar een gewoon Nederlands woord bestaat; "workout", "set" en "reps" zijn wel gewoon.
 
-## Wat vastligt
+### Wat vastligt
 
 Deze keuzes zijn van Stijn. Een algemene designregel of een hulpmiddel is geen reden om ze te veranderen; stel het hooguit voor.
 
@@ -48,19 +56,21 @@ Deze keuzes zijn van Stijn. Een algemene designregel of een hulpmiddel is geen r
 - **Gegevens van klanten** zijn voor een trainer alleen bereikbaar via de functies in Supabase die de koppeling nakijken. De uitleg in `src/app/link-trainer.tsx` zegt altijd precies wat die delen.
 - **Bestaande gebruikers:** de app is in gebruik. Een wijziging mag bewaarde workouts, schema's en antwoorden niet breken.
 
-## Toegankelijkheid
+## Accessibility & Inclusion
 
 Tikdoelen van minstens 44pt op iOS en 48dp op Android, status nooit alleen met kleur, en alles wat met een gebaar kan, kan ook met een knop. VoiceOver, TalkBack en grote systeemtekst zijn nog niet op een echt toestel getest.
 
-## Inspiratie
+### Inspiratie
 
 LOPO, Hevy en Lyfta voor hoe trainen en loggen werkt; calendly.com voor de stijl.
 
-## Nog niet, wel gepland
+### Nog niet, wel gepland
 
 Pushmeldingen als de app dicht is, een betalend abonnement voor trainers, Apple Health en Strava, een widget (pas rond de lancering) en vertalingen.
 
-## Nog open
+## Positioning
+
+Nog niet beslist, vul dit niet zelf in:
 
 - Wat Forged anders of beter moet doen dan Hevy, Lyfta en LOPO.
 - Voor wie de eerste lancering is: vooral sporters, of vooral trainers met hun klanten.
