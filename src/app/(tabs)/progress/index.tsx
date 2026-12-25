@@ -86,6 +86,7 @@ export default function ProgressScreen() {
         workouts={workouts}
         units={units}
         onOpen={(id) => router.push({ pathname: '/exercise/[id]', params: { id } })}
+        onAll={() => router.push('/records')}
       />
 
       <ListSection title="Laatste workouts" large>

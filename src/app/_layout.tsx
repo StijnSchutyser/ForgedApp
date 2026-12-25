@@ -103,6 +103,7 @@ function RootNavigator() {
             <Stack.Screen name="client/[id]/index" options={{ headerShown: true, title: '' }} />
             <Stack.Screen name="client/[id]/send" options={{ headerShown: true, title: 'Schema sturen' }} />
             <Stack.Screen name="client/[id]/progress" options={{ headerShown: true, title: 'Voortgang' }} />
+            <Stack.Screen name="client/[id]/records" options={{ headerShown: true, title: '' }} />
             <Stack.Screen name="client/[id]/compare" options={{ headerShown: true, title: 'Toen en nu' }} />
             <Stack.Screen name="client/[id]/reports" options={{ headerShown: true, title: 'Gestuurde rapporten' }} />
             <Stack.Screen name="client/[id]/report/new" options={{ headerShown: true, title: '' }} />
@@ -138,6 +139,7 @@ function RootNavigator() {
             <Stack.Screen name="workout/[id]" options={{ headerShown: true, title: '' }} />
             <Stack.Screen name="workout/all" options={{ headerShown: true, title: 'Alle workouts' }} />
             <Stack.Screen name="workout/edit/[id]" options={{ headerShown: true, title: 'Workout bewerken' }} />
+            <Stack.Screen name="records" options={{ headerShown: true, title: '' }} />
             <Stack.Screen name="compare" options={{ headerShown: true, title: 'Toen en nu' }} />
             <Stack.Screen name="report/[id]" options={{ headerShown: true, title: 'Rapport' }} />
             <Stack.Screen name="report/all" options={{ headerShown: true, title: 'Rapporten' }} />

@@ -24,7 +24,7 @@ De stijl is afgeleid van calendly.com (voorbeeld van Stijn, 2026-12-23), vertaal
 | Kaarten en tegels zijn met een halsje aan elkaar gekoppeld | Schakels van een ketting, alleen voor dingen in een volgorde: onderdelen van een schema, oefeningen in een workout, trainingsdagen na elkaar | `Linked`, `WeekCard` |
 | Amberen lijn langs oefeningen die samen horen | Alleen voor een superset of circuit: na elkaar zonder rust | `BlockFrame` |
 | Grote, strak gespatieerde koppen in medium gewicht | `metric`, `display` en `title` in Inter Medium met negatieve spatiëring, nooit vet | `typography` |
-| Kleine labels in hoofdletters | `eyebrow`, boven een kleine lijst (regel 18) | `ListSection` |
+| Kleine labels in hoofdletters | `eyebrow`, boven een kleine lijst (regel 21) | `ListSection` |
 | Producticonen in gekleurde tegeltjes | Een tegel met een icoon; amber verloop voor wat gekozen is of telt, anders `surfaceRaised` | `IconTile` |
 | Fijne verticale strepen in het verloop | Staven als schijven op een halter, alleen in een `Scene` met icoon | `Glow` met `bars` |
 | Ruime ronde hoeken | knop 16, kaart 24, paneel 28, kader 36 | `radius` |
@@ -48,7 +48,10 @@ De stijl is afgeleid van calendly.com (voorbeeld van Stijn, 2026-12-23), vertaal
 15. **Bevestigen en kiezen** gaat met `openActionSheet` (`src/components/ActionSheet.tsx`), nooit met `Alert.alert`. De knop zegt wat er gebeurt ("Schema verwijderen", niet "OK") en de onderste knop verandert niets ("Bewaren"). `danger`, de volle rode knop, staat alleen hier. Open hem nooit vanuit een scherm dat zelf een sheet is (regel 11).
 16. **Terugzetten in plaats van vragen.** Een oefening of set verwijderen gebeurt meteen, met een balk "Zet terug" (`useUndo` in `src/components/UndoBar.tsx`). Een bevestiging is er alleen voor wat echt weg is, zoals een schema of een workout.
 17. **Velden** hebben altijd een zichtbare rand (`borderControl`), en een fout kleurt de rand rood met de uitleg eronder.
-18. **Twee stijlen voor titels in een scherm.** `SectionHeading` (of `ListSection` met `large`) voor de hoofdgroepen van een scherm met inhoud. Het kleine label van `ListSection` voor lijstjes met gegevens of instellingen, zoals Profiel, en voor een onderverdeling onder een hoofdgroep. Gebruik op één niveau nooit allebei.
+18. **Uitleg bij een pagina** staat bovenaan in `PageIntro`: icoon, titel en één of twee zinnen, zoals in de instellingen van iOS. De bovenbalk blijft dan zonder titel.
+19. **Een lange lijst krijgt een eigen pagina.** Toon er enkele en een rij met het aantal die de rest opent; klap ze niet open op dezelfde plek.
+20. **Een waarde in een rij blijft op één lijn** als het een naam of e-mailadres is (`oneLine`, met drie puntjes). Voor een keuze van meerdere dingen toont `badge` het aantal.
+21. **Twee stijlen voor titels in een scherm.** `SectionHeading` (of `ListSection` met `large`) voor de hoofdgroepen van een scherm met inhoud. Het kleine label van `ListSection` voor lijstjes met gegevens of instellingen, zoals Profiel, en voor een onderverdeling onder een hoofdgroep. Gebruik op één niveau nooit allebei.
 
 ## iOS en Android in het kort
 
@@ -99,7 +102,7 @@ Een oefening in de tijd (`ExerciseProgress`) is één amberen lijn van 2px met e
 
 Toen en nu (`src/progress/`) zet de laatste 4 weken naast 4 vroegere weken van dezelfde persoon, voor de gebruiker zelf en voor hun trainer. Per oefening twee staven op een eigen schaal: grijs voor toen, amber voor nu, altijd met de getallen erbij. Achteruitgang staat er rustig bij, in `textMuted` met een pijl omlaag en nooit in `danger`. Totalen naast elkaar worden vanaf tienduizend kort geschreven, "13,0 ton" (`shortVolumes`), want op het web krimpt tekst niet mee.
 
-Voortgang begint met wat sterker werd, dan de drie nieuwste records, en onderaan pas het volume. Voor een klant ziet de Personal Trainer hetzelfde.
+Voortgang begint met wat sterker werd, dan de drie nieuwste records met een rij "Alle records" naar een eigen pagina, en onderaan pas het volume. Voor een klant ziet de Personal Trainer hetzelfde.
 
 Een voorbije workout (`WorkoutDetails`) toont één compacte kaart per oefening, met het doel uit het schema erboven. Dat doel wordt sinds 26 december 2026 mee bewaard (`target`); bij oudere workouts staat er geen, en dat raden we niet.
 
