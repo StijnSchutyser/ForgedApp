@@ -1,4 +1,5 @@
 import { groupBlocks, type Placed } from '../plans/blocks';
+import { tidyRest } from '../plans/targets';
 import { fullTarget } from '../workouts/draft';
 import type { Draft, DraftExercise, DraftSet, Rest } from '../workouts/types';
 
@@ -66,9 +67,11 @@ function restAfter(exercises: DraftExercise[], exercise: number, set: number, no
   // In a superset or circuit the rest comes after the round, not after every exercise.
   if (group.some(({ item }) => item.sets[set] && !item.sets[set].done)) return null;
   const { exerciseId, target } = exercises[exercise];
-  const total = fullTarget(target).rest_seconds * 1000;
+  const { rest_seconds, rest_max_seconds } = tidyRest(fullTarget(target));
+  const total = (rest_max_seconds ?? rest_seconds) * 1000;
   if (total <= 0 || !nextSet(exercises, { exerciseId, exercise })) return null;
-  return { startedAt: now, endsAt: now + total, total, exerciseId, exercise, set };
+  const readyAt = rest_max_seconds ? now + rest_seconds * 1000 : undefined;
+  return { startedAt: now, endsAt: now + total, readyAt, total, exerciseId, exercise, set };
 }
 
 /** Changes one exercise of the workout, and starts or stops the rest when a set is ticked on or off. */
@@ -104,6 +107,11 @@ export function moveRest(rest: Rest, endsAt: number, now = Date.now()): Rest | n
 /** Adds seconds, or takes them off. Once the rest is over, adding starts a short new one from now. */
 export function addToRest(rest: Rest, seconds: number, now = Date.now()): Rest | null {
   return moveRest(rest, Math.max(rest.endsAt, now) + seconds * 1000, now);
+}
+
+/** With a rest from-to: whole seconds until the user may go on. 0 = they may, null = there is no range. */
+export function secondsToReady({ readyAt, endsAt }: Rest, secondsLeft: number): number | null {
+  return readyAt === undefined ? null : Math.max(0, Math.ceil(secondsLeft - (endsAt - readyAt) / 1000));
 }
 
 /** "1:28" */

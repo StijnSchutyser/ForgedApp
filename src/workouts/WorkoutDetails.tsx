@@ -51,7 +51,7 @@ export default function WorkoutDetails({ workout, units, reply }: Props) {
 function Exercise({ exercise, blockSize, units }: { exercise: LoggedExercise; blockSize: number; units: UnitSystem }) {
   const { name, tempo, note, sets, exercise_id, log_type } = exercise;
   const unit = amountUnit(exercise_id, log_type);
-  const asked = exercise.target ? targetText(fullTarget(exercise.target), unit) : '';
+  const asked = exercise.target ? targetText(fullTarget(exercise.target), exercise.target.steps == null ? unit : 'steps') : '';
   const details = [asked && `Doel ${asked}`, blockSize > 0 && blockName(blockSize), tempo && `Tempo ${tempo}`];
   return (
     <View style={styles.card}>

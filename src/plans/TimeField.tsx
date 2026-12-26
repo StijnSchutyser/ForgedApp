@@ -15,13 +15,13 @@ type Props = {
 /** A time in seconds or minutes. Keeps the typed text, so "2," can become "2,5". */
 export default function TimeField({ name, unit, style, seconds, onChange }: Props) {
   const [typed, setTyped] = useState('');
-  const current = parseAmount(typed, unit) === seconds;
+  const current = (parseAmount(typed, unit) ?? 0) === (seconds ?? 0);
 
   return (
     <NumberField
       style={style}
       label={`${name}, ${AMOUNT_LABEL[unit].toLowerCase()}`}
-      value={current || !seconds ? typed : timeNumber(seconds, unit)}
+      value={current ? typed : seconds ? timeNumber(seconds, unit) : ''}
       placeholder="–"
       decimal={unit === 'minutes'}
       maxLength={unit === 'minutes' ? 5 : 4}

@@ -17,13 +17,13 @@ import type { DraftSet, LoggedSet } from './types';
 
 const ios = Platform.OS === 'ios';
 
-const SHORT_LABEL: Record<AmountUnit, string> = { reps: 'Reps', seconds: 'Sec', minutes: 'Min' };
+const SHORT_LABEL: Record<AmountUnit, string> = { reps: 'Reps', seconds: 'Sec', minutes: 'Min', steps: 'Stap' };
 /** After the number in the large field. */
-const SUFFIX: Record<AmountUnit, string> = { reps: 'reps', seconds: 'sec', minutes: 'min' };
+const SUFFIX: Record<AmountUnit, string> = { reps: 'reps', seconds: 'sec', minutes: 'min', steps: 'stappen' };
 
 /** What still fits in the fields. */
 const MAX_WEIGHT = 999.75;
-const MAX_AMOUNT: Record<AmountUnit, number> = { reps: 9999, seconds: 9999, minutes: 1440 };
+const MAX_AMOUNT: Record<AmountUnit, number> = { reps: 9999, seconds: 9999, minutes: 1440, steps: 9999 };
 
 type HeaderProps = { logType: LogType; unit: AmountUnit; units: UnitSystem; previous?: boolean };
 
@@ -168,7 +168,8 @@ type SteppedProps = {
 
 /** A large field between − and +, to change a number with one thumb, without the keyboard. */
 function Stepped({ name, unit, value, suggested, step, min, max, onChange, children }: SteppedProps) {
-  const now = value || suggested;
+  // From a range like 5–10 it starts at the lowest number.
+  const now = value || suggested.split('–')[0];
 
   function button(change: number) {
     const next = stepNumber(now, change, min, max);

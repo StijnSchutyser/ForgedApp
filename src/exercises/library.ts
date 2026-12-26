@@ -200,7 +200,7 @@ const LIBRARY: Record<GroupKey, Entry[]> = {
     { id: 'power-clean', name: 'Power clean', logType: 'weight_reps', equipment: 'barbell', aliases: ['voorslaan'] },
     { id: 'clean-and-jerk', name: 'Clean and jerk', logType: 'weight_reps', equipment: 'barbell', aliases: ['voorslaan en stoten'] },
     { id: 'snatch', name: 'Snatch', logType: 'weight_reps', equipment: 'barbell', aliases: ['trekken'] },
-    { id: 'farmers-walk', name: "Farmer's walk", logType: 'time', equipment: 'dumbbell', aliases: ['farmers carry'] },
+    { id: 'farmers-walk', name: "Farmer's walk", logType: 'time', canCountSteps: true, equipment: 'dumbbell', aliases: ['farmers carry'] },
     { id: 'sled-push', name: 'Sled push', logType: 'time', equipment: 'other', aliases: ['slee'] },
     { id: 'wall-ball', name: 'Wall balls', logType: 'weight_reps', equipment: 'other', aliases: ['medicijnbal'] },
     { id: 'bear-crawl', name: 'Bear crawl', logType: 'time', equipment: 'none', aliases: ['berenloop'], parts: ['strength', 'warmup'] },

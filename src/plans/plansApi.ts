@@ -14,7 +14,7 @@ export async function fetchPlans(): Promise<Plan[]> {
   return data.map((plan) => ({ ...plan, exercises: plan.exercises.map(toPlanExercise) }));
 }
 
-/** A row of workout_plan_exercises. Options are missing as long as their columns don't exist yet. */
+/** A row of workout_plan_exercises. Options are missing when an older version of the app kept it on the device. */
 export function toPlanExercise(e: Partial<PlanExercise> & Pick<PlanExercise, 'part' | 'exercise_id'>): PlanExercise {
   return {
     part: e.part,
@@ -24,19 +24,22 @@ export function toPlanExercise(e: Partial<PlanExercise> & Pick<PlanExercise, 'pa
     reps_max: e.reps_max ?? null,
     reps_per_set: e.reps_per_set ?? null,
     seconds: e.seconds ?? null,
+    seconds_max: e.seconds_max ?? null,
+    steps: e.steps ?? null,
     rest_seconds: e.rest_seconds ?? DEFAULT_REST,
+    rest_max_seconds: e.rest_max_seconds ?? null,
     tempo: e.tempo ?? null,
     note: e.note ?? null,
     block: e.block ?? null,
   };
 }
 
-/** The exercises the way save_workout_plan() and save_client_plan() want them. */
+/** The exercises the way save_own_plan() and save_client_plan() want them. */
 export const exerciseRows = (exercises: PlanExercise[]) => exercises.map((e) => ({ ...e, ...tidyTarget(e) }));
 
 /** Creates a plan, or changes the existing one when an id is given. Its exercises are saved in the same step. */
 export async function savePlan(input: PlanInput, id?: string) {
-  const { error } = await supabase.rpc('save_workout_plan', {
+  const { error } = await supabase.rpc('save_own_plan', {
     p_id: id ?? null,
     p_name: input.name,
     p_description: input.description,

@@ -1,4 +1,4 @@
-import { timeNumber, type AmountUnit } from '../exercises/amount';
+import { amountUnit, timeNumber, type AmountUnit } from '../exercises/amount';
 import type { Exercise } from '../exercises/types';
 import type { PartKey } from './types';
 
@@ -11,18 +11,30 @@ export type ExerciseTarget = {
   reps_max: number | null;
   /** Pyramid set: the reps of every set, e.g. 12, 10, 8. null for the same reps every set. */
   reps_per_set: number[] | null;
-  /** For exercises on time. */
+  /** For exercises on time: the time, or the shortest one of a range. */
   seconds: number | null;
-  /** Rest after every set, or after every round when the exercise is in a block (blocks.ts). */
+  /** The longest time of a range; null for a fixed time. While editing: 0 = not filled in yet. */
+  seconds_max: number | null;
+  /** Counted in steps instead of time; 0 = the number is left open. null = not in steps. */
+  steps: number | null;
+  /**
+   * Rest after every set, or after every round when the exercise is in a block (blocks.ts). The shortest
+   * rest when there is a range.
+   */
   rest_seconds: number;
+  /** The longest rest of a range; null for a fixed rest. While editing: 0 = not filled in yet. */
+  rest_max_seconds: number | null;
   /** Seconds per phase, "4-2-1-0": lower, hold, lift, hold. While editing a phase can be empty. */
   tempo: string | null;
   note: string | null;
 };
 
+export type RestTarget = Pick<ExerciseTarget, 'rest_seconds' | 'rest_max_seconds'>;
+
 export const DEFAULT_REST = 60;
 export const NOTE_MAX = 500;
 export const REST_MAX_DIGITS = 3;
+export const REST_MAX = 999;
 /** More sets than this don't fit a pyramid. */
 const PYRAMID_MAX = 12;
 
@@ -32,7 +44,10 @@ export const NO_TARGET: ExerciseTarget = {
   reps_max: null,
   reps_per_set: null,
   seconds: null,
+  seconds_max: null,
+  steps: null,
   rest_seconds: DEFAULT_REST,
+  rest_max_seconds: null,
   tempo: null,
   note: null,
 };
@@ -72,6 +87,25 @@ export function withRepsMode(target: ExerciseTarget, mode: RepsMode): ExerciseTa
   return withSets({ ...plain, reps_min: null, reps_per_set: [first] }, target.sets ?? SETS);
 }
 
+/** A new time range is this much longer: 5 becomes 5–10 minutes, 30 becomes 30–45 seconds. */
+const TIME_RANGE = { minutes: 5 * 60, seconds: 15 };
+
+/** A fixed time, or from one time to another. */
+export function withTimeRange(target: ExerciseTarget, range: boolean, unit: AmountUnit): ExerciseTarget {
+  if (!range) return { ...target, seconds_max: null };
+  const longer = TIME_RANGE[unit === 'minutes' ? 'minutes' : 'seconds'];
+  return { ...target, seconds_max: target.seconds ? target.seconds + longer : 0 };
+}
+
+/** Counts the sets in steps, or in time again. */
+export function withSteps(target: ExerciseTarget, inSteps: boolean): ExerciseTarget {
+  return inSteps ? { ...target, seconds: null, seconds_max: null, steps: 0 } : { ...target, steps: null };
+}
+
+/** What the sets are counted in, now that the plan can ask for steps. */
+export const targetUnit = (exerciseId: string, target: Pick<ExerciseTarget, 'steps'>): AmountUnit =>
+  target.steps === null ? amountUnit(exerciseId) : 'steps';
+
 /** Changes the number of sets; a pyramid gets as many steps. */
 export function withSets(target: ExerciseTarget, sets: number | null): ExerciseTarget {
   if (!target.reps_per_set || !sets) return { ...target, sets };
@@ -81,42 +115,67 @@ export function withSets(target: ExerciseTarget, sets: number | null): ExerciseT
   return { ...target, sets: count, reps_per_set: steps };
 }
 
-/** Ready to save: 12–8 becomes 8–12, 8–8 becomes 8, and what is still empty is left out. */
+/** The two ends of a range in order. 12–8 becomes 8–12, 8–8 becomes 8, and what is still empty is left out. */
+function tidyRange(from: number | null, to: number | null): [number | null, number | null] {
+  const [low = null, high = null] = [from, to].filter((n) => !!n).sort((a, b) => a! - b!);
+  return [low, high === low ? null : high];
+}
+
+export function tidyRest({ rest_seconds, rest_max_seconds }: RestTarget): RestTarget {
+  const [low, high] = tidyRange(rest_seconds, rest_max_seconds);
+  return { rest_seconds: low ?? 0, rest_max_seconds: high };
+}
+
+/** Ready to save. */
 export function tidyTarget(target: ExerciseTarget): ExerciseTarget {
-  const [low = null, high = null] = [target.reps_min, target.reps_max].filter((n) => !!n).sort((a, b) => a! - b!);
+  const [reps_min, reps_max] = tidyRange(target.reps_min, target.reps_max);
+  const [seconds, seconds_max] = tidyRange(target.seconds, target.seconds_max);
   const steps = target.reps_per_set?.filter((n) => n > 0) ?? [];
   const phases = target.tempo?.split('-') ?? [];
   return {
     sets: steps.length || target.sets,
-    reps_min: low,
-    reps_max: high === low ? null : high,
+    reps_min,
+    reps_max,
     reps_per_set: steps.length > 0 ? steps : null,
-    seconds: target.seconds,
-    rest_seconds: target.rest_seconds,
+    seconds,
+    seconds_max,
+    steps: target.steps,
+    ...tidyRest(target),
     tempo: phases.some(Boolean) ? phases.map((phase) => phase || '0').join('-') : null,
     note: target.note?.trim() || null,
   };
 }
 
-/** The reps or time of one set: "8", "8–12" or "30"; empty when it is left open. */
+/** The reps, time or steps of one set: "8", "8–12" or "30"; empty when it is left open. */
 export function amountText(target: ExerciseTarget, setIndex: number, unit: AmountUnit): string {
-  if (target.seconds) return timeNumber(target.seconds, unit);
+  if (target.steps !== null) return String(target.steps || '');
+  if (target.seconds) {
+    const longest = target.seconds_max ? `–${timeNumber(target.seconds_max, unit)}` : '';
+    return `${timeNumber(target.seconds, unit)}${longest}`;
+  }
   if (target.reps_per_set) return String(target.reps_per_set[setIndex] || '');
   if (!target.reps_min) return '';
   return target.reps_max ? `${target.reps_min}–${target.reps_max}` : String(target.reps_min);
 }
 
-/** "3 × 8–12 reps", "1 × 30 min", "12 · 10 · 8 reps" or "3 sets"; empty when everything is left open. */
-export function targetText(target: ExerciseTarget, amountUnit: AmountUnit): string {
+/** "3 × 8–12 reps", "1 × 5–10 min", "3 × 40 stappen", "12 · 10 · 8 reps" or "3 sets"; empty when everything is left open. */
+export function targetText(target: ExerciseTarget, unit: AmountUnit): string {
   if (target.reps_per_set) return `${target.reps_per_set.filter(Boolean).join(' · ')} reps`;
-  const amount = amountText(target, 0, amountUnit);
-  const unit = { reps: 'reps', seconds: 's', minutes: 'min' }[amountUnit];
+  const amount = amountText(target, 0, unit);
+  const label = { reps: 'reps', seconds: 's', minutes: 'min', steps: 'stappen' }[unit];
   if (!amount) return target.sets ? `${target.sets} ${target.sets === 1 ? 'set' : 'sets'}` : '';
-  return target.sets ? `${target.sets} × ${amount} ${unit}` : `${amount} ${unit}`;
+  return target.sets ? `${target.sets} × ${amount} ${label}` : `${amount} ${label}`;
 }
 
-/** "60 s", "2 min" or "geen" */
-export function restText(seconds: number): string {
+/** "60 s", "2 min", "1–3 min" or "geen" */
+export function restText(rest: RestTarget): string {
+  const { rest_seconds: seconds, rest_max_seconds: longest } = tidyRest(rest);
+  if (longest) {
+    // Halves of a minute are still easy to read: "1,5–3 min".
+    const minutes = longest > 60 && seconds % 30 === 0 && longest % 30 === 0;
+    const number = (n: number) => timeNumber(n, minutes ? 'minutes' : 'seconds');
+    return `${number(seconds)}–${number(longest)} ${minutes ? 'min' : 's'}`;
+  }
   if (seconds === 0) return 'geen';
   return seconds >= 120 && seconds % 60 === 0 ? `${seconds / 60} min` : `${seconds} s`;
 }
@@ -125,7 +184,7 @@ export function restText(seconds: number): string {
 export function optionsText(target: ExerciseTarget, inBlock: boolean): string {
   const { tempo } = tidyTarget(target);
   return [
-    !inBlock && (target.rest_seconds === 0 ? 'Geen rust' : `Rust ${restText(target.rest_seconds)}`),
+    !inBlock && (restText(target) === 'geen' ? 'Geen rust' : `Rust ${restText(target)}`),
     target.reps_per_set && 'Piramide',
     tempo && `Tempo ${tempo}`,
   ]

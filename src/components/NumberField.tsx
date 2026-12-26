@@ -44,10 +44,12 @@ export default function NumberField({
 }: Props) {
   const [focused, setFocused] = useState(false);
   const narrow = useWindowDimensions().width < NARROW;
+  // A long word such as "stappen" needs more room than "kg".
+  const room = unit && unit.length > 4 ? UNIT + space[6] : UNIT;
   const field = (
     <TextInput
       ref={ref}
-      style={[styles.field, size !== 'normal' && styles[size], unit ? styles.withUnit : style, !!unit && narrow && styles.withUnitNarrow, focused && styles.fieldFocused]}
+      style={[styles.field, size !== 'normal' && styles[size], unit ? { paddingLeft: narrow ? space[1] : room, paddingRight: narrow ? room - space[1] : room } : style, focused && styles.fieldFocused]}
       value={value}
       onChangeText={(text) => onChangeText(text.replace(decimal ? /[^\d.,]/g : /\D/g, ''))}
       placeholder={placeholder || '–'}
@@ -75,7 +77,7 @@ export default function NumberField({
   return (
     <View style={style}>
       {field}
-      <View style={styles.unit} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <View style={[styles.unit, { width: room }]} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <Text style={styles.unitText} maxFontSizeMultiplier={1.3}>
           {unit}
         </Text>
@@ -113,9 +115,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceCard,
   },
   hero: { ...typography.metric, lineHeight: undefined, height: space[12] + space[8], borderRadius: radius.md },
-  withUnit: { paddingHorizontal: UNIT },
-  withUnitNarrow: { paddingLeft: space[1], paddingRight: UNIT - space[1] },
-  unit: { position: 'absolute', right: 0, top: 0, bottom: 0, width: UNIT, justifyContent: 'center' },
+  unit: { position: 'absolute', right: 0, top: 0, bottom: 0, justifyContent: 'center' },
   unitText: { ...typography.body, color: colors.textSecondary },
   fieldFocused: { borderWidth: 2, borderColor: ios ? colors.brandFocus : colors.brandPrimary },
 });

@@ -2,10 +2,10 @@ import { Repeat } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Badge, ListRow, ListSection } from '../components/List';
+import PrimaryButton from '../components/PrimaryButton';
 import SectionHeading from '../components/SectionHeading';
 import { Icon } from '../design-system/Icon';
 import { colors, icon, space, typography } from '../design-system/theme';
-import { amountUnit } from '../exercises/amount';
 import { exerciseName } from '../exercises/library';
 import type { UnitSystem } from '../profile/types';
 import { dateText, setsText, setText } from '../workouts/format';
@@ -13,26 +13,36 @@ import { previousSets } from '../workouts/stats';
 import type { Workout } from '../workouts/types';
 import { blockName, groupBlocks } from './blocks';
 import { lastDone } from './nextPlan';
-import { restText, targetText, tidyTarget } from './targets';
+import { restText, targetText, targetUnit, tidyTarget } from './targets';
 import { exercisesInPart, exercisesText, PLAN_PARTS, plannedSets, type Plan, type PlanExercise } from './types';
 
-type Props = { plan: Plan; workouts: Workout[]; units: UnitSystem };
+type Props = {
+  plan: Plan;
+  workouts: Workout[];
+  units: UnitSystem;
+  /** Lets the user choose exercises for the part "Client's choice", when the trainer asks for that. */
+  onChoose?: () => void;
+  /** While the choice is being saved. */
+  choosing?: boolean;
+};
+
+const CHOICE_TEXT = 'Je Personal Trainer laat dit deel aan jou. Voeg hier zelf nog oefeningen toe.';
 
 /** A plan to read, just before training: only the parts that are filled in, with last time's weight. */
-export default function PlanDetails({ plan, workouts, units }: Props) {
+export default function PlanDetails({ plan, workouts, units, onChoose, choosing = false }: Props) {
   const sets = plannedSets(plan);
   const last = lastDone(plan, workouts);
   const facts = [exercisesText(plan), sets > 0 && setsText(sets), last && `laatst op ${dateText(last)}`];
 
   function row(exercise: PlanExercise) {
-    const { exercise_id, rest_seconds, block, note } = exercise;
-    const unit = amountUnit(exercise_id);
+    const { exercise_id, block, note } = exercise;
+    const unit = targetUnit(exercise_id, exercise);
     const best = previousSets(workouts, exercise_id)[0];
     const { tempo } = tidyTarget(exercise);
     const details = [
       best && `Vorige keer ${best.weight_kg ? setText(best, units, unit).split(' × ')[0] : setText(best, units, unit)}`,
       // The rest of a superset comes after the round, and is in its title.
-      !block && (rest_seconds === 0 ? 'geen rust' : `rust ${restText(rest_seconds)}`),
+      !block && (restText(exercise) === 'geen' ? 'geen rust' : `rust ${restText(exercise)}`),
       tempo && `tempo ${tempo}`,
     ].filter(Boolean);
     const line = details.join(' · ');
@@ -63,19 +73,22 @@ export default function PlanDetails({ plan, workouts, units }: Props) {
 
       {PLAN_PARTS.map(({ key, label }) => {
         const groups = groupBlocks(exercisesInPart(plan.exercises, key));
-        if (!groups.length) return null;
+        const open = key === 'choice' && !!plan.client_choice && !!onChoose;
+        if (!groups.length && !open) return null;
         return (
           <View key={key} style={styles.part}>
             <SectionHeading>{label}</SectionHeading>
+            {open && <Text style={styles.description}>{CHOICE_TEXT}</Text>}
             {groups.map((group) => {
-              const { block, exercise_id, rest_seconds } = group[0].item;
+              const { block, exercise_id } = group[0].item;
+              const rest = restText(group[0].item);
               return (
                 <ListSection key={exercise_id}>
                   {!!block && (
                     <View style={styles.block}>
                       <Icon icon={Repeat} size={icon.sizeSmall} color={colors.brandPrimary} />
                       <Text style={styles.blockText}>
-                        {blockName(group.length)}, na elkaar{rest_seconds === 0 ? ' zonder rust' : `, dan ${restText(rest_seconds)} rust`}
+                        {blockName(group.length)}, na elkaar{rest === 'geen' ? ' zonder rust' : `, dan ${rest} rust`}
                       </Text>
                     </View>
                   )}
@@ -83,6 +96,14 @@ export default function PlanDetails({ plan, workouts, units }: Props) {
                 </ListSection>
               );
             })}
+            {open && (
+              <PrimaryButton
+                label={groups.length ? 'Keuze aanpassen' : 'Oefeningen kiezen'}
+                variant="secondary"
+                onPress={onChoose}
+                loading={choosing}
+              />
+            )}
           </View>
         );
       })}

@@ -45,6 +45,8 @@ export type Exercise = {
   logType: LogType;
   /** On time, and long enough to count in minutes instead of seconds. */
   inMinutes?: boolean;
+  /** On time, but a plan can also ask for a number of steps. */
+  canCountSteps?: boolean;
   /** The one group it is listed under: the muscle it trains most, or a kind such as cardio. */
   group: GroupKey;
   equipment: EquipmentKey;

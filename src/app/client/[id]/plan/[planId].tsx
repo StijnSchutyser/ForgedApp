@@ -35,6 +35,7 @@ export default function ClientPlanScreen() {
       ) : (
         <PlanEditor
           plan={plan}
+          forClient
           ownTags={ownTagsIn([...client.plans, ...(own ?? [])])}
           saveLabel={isNew ? 'Schema sturen' : 'Schema opslaan'}
           onSave={(input) => saveClientPlan(id, input, isNew ? undefined : planId)}

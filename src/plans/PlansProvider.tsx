@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 
 import { useAuth } from '../auth/AuthProvider';
 import { keepSaved, readSaved, useRetry } from '../lib/saved';
-import { fetchPlans } from './plansApi';
+import { fetchPlans, toPlanExercise } from './plansApi';
 import type { Plan } from './types';
 
 type PlansState = {
@@ -18,7 +18,10 @@ const PlansContext = createContext<PlansState>({ plans: null, failed: false, ref
 type Loaded = { userId: string | null; plans: Plan[] | null };
 
 /** What is kept on this device, until Supabase answers. */
-const start = (userId: string | null): Loaded => ({ userId, plans: readSaved<Plan[]>('plans', userId) ?? null });
+const start = (userId: string | null): Loaded => ({
+  userId,
+  plans: readSaved<Plan[]>('plans', userId)?.map((plan) => ({ ...plan, exercises: plan.exercises.map(toPlanExercise) })) ?? null,
+});
 
 /** The signed-in user's plans, shared by the Schema's tab and the plan editor. */
 export function PlansProvider({ children }: { children: ReactNode }) {

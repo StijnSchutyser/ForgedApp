@@ -96,7 +96,11 @@ De velden van die set zijn groot en wit, ook als het getal van het schema of de 
 
 Een lijst (`ListSection`) heeft op elk platform een dunne lijn tussen de rijen. Een rij met een pijltje opent iets, een rij zonder is alleen om te lezen.
 
-Een schema openen toont een rustige leespagina (`PlanDetails`) met "Start" onderaan; bewerken is een eigen pagina. Van volgorde wisselen kan met slepen én met pijltjes (`PartOrder`): iets wat enkel met een gebaar kan, bestaat niet.
+Een schema openen toont een rustige leespagina (`PlanDetails`) met "Start" onderaan; bewerken is een eigen pagina. Van volgorde wisselen kan door een oefening vast te houden en te slepen (`SortableList`), ook binnen een superset, én met pijltjes (`PartOrder`): iets wat enkel met een gebaar kan, bestaat niet. Tijdens het slepen toont dat onderdeel enkel de titels.
+
+Reps, tijd en rust kunnen vast zijn of van–tot (`src/plans/targets.ts`). Bij een rust van 1–3 minuten telt de timer af vanaf 3 minuten en zegt hij na 1 minuut "Je mag al verder"; het signaal komt pas op het einde. Een oefening met `canCountSteps` (de farmer's walk) kan ook in stappen. Stappen en tijd worden nooit met elkaar vergeleken, ook niet voor een record.
+
+"Client's choice" (`Plan.client_choice`, onderdeel `choice`) kan enkel een Personal Trainer toevoegen, in een schema voor een klant. De klant kiest er zelf oefeningen op de leespagina van het schema, en die blijven bewaard.
 
 Een oefening in de tijd (`ExerciseProgress`) is één amberen lijn van 2px met een punt op het einde, zonder gloed. De lijst eronder zegt dezelfde getallen.
 

@@ -4,11 +4,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ListRow, ListSection } from '../components/List';
 import SectionHeading from '../components/SectionHeading';
 import { colors, layout, space, surfaces, typography } from '../design-system/theme';
-import { amountUnit, timeAmountText, timeNumber, type AmountUnit } from '../exercises/amount';
+import { amountUnit, stepsText, timeAmountText, timeNumber, type AmountUnit } from '../exercises/amount';
 import type { UnitSystem } from '../profile/types';
 import { dateText, setText, shortDate, unitLabel, weightNumber, weightText } from './format';
 import LineChart from './LineChart';
-import { exerciseSessions, personalRecords, type ExerciseSession } from './stats';
+import { exerciseSessions, personalRecords, sameCount, type ExerciseSession } from './stats';
 import type { LoggedSet, Workout } from './types';
 
 /** Enough to see where it goes; more would only squeeze the line. */
@@ -41,6 +41,9 @@ function measureOf(sessions: ExerciseSession[], units: UnitSystem, unit: AmountU
   }
   if (unit === 'reps') {
     return { title: 'Meeste reps', value: (set) => set.reps ?? 0, text: (n) => `${n} reps`, axis: (n) => n, unit: 'reps' };
+  }
+  if (unit === 'steps') {
+    return { title: 'Meeste stappen', value: (set) => set.steps ?? 0, text: stepsText, axis: (n) => n, unit: 'stappen' };
   }
   return {
     title: 'Langste tijd',
@@ -75,9 +78,11 @@ export default function ExerciseProgress({ exerciseId, workouts, units, onOpen }
   const record = personalRecords(workouts).find((r) => r.exerciseId === exerciseId);
   if (!record) return <Text style={styles.missing}>Deze oefening heb je nog niet gelogd.</Text>;
 
-  const unit = amountUnit(exerciseId);
-  const measure = measureOf(sessions, units, unit);
-  const recent = sessions.slice(0, MAX_SESSIONS).reverse();
+  const unit = record.best.steps ? 'steps' : amountUnit(exerciseId);
+  // A line of only times or only steps: they don't fit on one scale.
+  const comparable = sessions.filter(({ best }) => sameCount(best, record.best));
+  const measure = measureOf(comparable, units, unit);
+  const recent = comparable.slice(0, MAX_SESSIONS).reverse();
 
   return (
     <SafeAreaView style={styles.safe} edges={['bottom']}>
@@ -88,20 +93,20 @@ export default function ExerciseProgress({ exerciseId, workouts, units, onOpen }
             {setText(record.best, units, unit)}
           </Text>
           <Text style={styles.body}>
-            {gainText(sessions, measure) ?? `Gehaald op ${dateText(new Date(record.date))}`}
+            {gainText(comparable, measure) ?? `Gehaald op ${dateText(new Date(record.date))}`}
           </Text>
         </View>
 
         <View style={styles.card}>
           <Text style={styles.caption}>
-            {measure.title} per workout{measure.unit !== 'reps' && `, in ${measure.unit}`}
+            {measure.title} per workout{!['reps', 'stappen'].includes(measure.unit) && `, in ${measure.unit}`}
           </Text>
           {recent.length > 1 ? (
             <LineChart
               points={recent.map(({ date, best }) => ({ at: new Date(date), value: measure.axis(measure.value(best)) }))}
               label={`Van ${measure.text(measure.value(recent[0].best))} op ${shortDate(new Date(recent[0].date))} naar ${measure.text(
-                measure.value(sessions[0].best),
-              )} op ${shortDate(new Date(sessions[0].date))}. Elke keer staat in de lijst hieronder.`}
+                measure.value(comparable[0].best),
+              )} op ${shortDate(new Date(comparable[0].date))}. Elke keer staat in de lijst hieronder.`}
             />
           ) : (
             <Text style={styles.body}>Na de volgende workout met deze oefening zie je hier een lijn.</Text>

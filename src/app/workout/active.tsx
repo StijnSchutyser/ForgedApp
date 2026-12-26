@@ -20,7 +20,8 @@ import { NOT_NOW } from '../../lib/errors';
 import BlockFrame from '../../plans/BlockFrame';
 import { blockName, groupBlocks, linkToBlock, putBack, tidyBlocks, unlinkBlock } from '../../plans/blocks';
 import type { Partner } from '../../plans/ExerciseOptions';
-import { restText } from '../../plans/targets';
+import { usePlans } from '../../plans/PlansProvider';
+import { restText, tidyRest, type RestTarget } from '../../plans/targets';
 import { useTrainers } from '../../pro/TrainersProvider';
 import { changeExercise, currentSet } from '../../rest/rest';
 import RestBar from '../../rest/RestBar';
@@ -36,7 +37,7 @@ import { saveWorkout } from '../../workouts/workoutsApi';
 /** An exercise that joins a superset or circuit gets its rest; the sets stay as they are, some may be done. */
 const sameRest = (first: DraftExercise, added: DraftExercise): DraftExercise => ({
   ...added,
-  target: { ...added.target, rest_seconds: fullTarget(first.target).rest_seconds },
+  target: { ...added.target, ...tidyRest(fullTarget(first.target)) },
 });
 
 const isSame = (a: DraftExercise, b: DraftExercise) => a.exerciseId === b.exerciseId;
@@ -48,8 +49,8 @@ function progressOf(group: DraftExercise[]) {
   return { total, done: Array.from({ length: total }, (_, round) => round).filter(isDone).length };
 }
 
-const blockText = (rest: number) =>
-  rest === 0 ? 'Na elkaar, zonder rust' : `Na elkaar, dan ${restText(rest)} rust`;
+const blockText = (rest: RestTarget) =>
+  restText(rest) === 'geen' ? 'Na elkaar, zonder rust' : `Na elkaar, dan ${restText(rest)} rust`;
 
 /**
  * The workout that is going on: exercises with their sets. Closing this screen keeps the workout;
@@ -59,6 +60,7 @@ export default function ActiveWorkoutScreen() {
   const { draft, setDraft } = useDraft();
   const { workouts, add } = useWorkouts();
   const { trainers } = useTrainers();
+  const { plans } = usePlans();
   const pickExercises = useExercisePicker();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -225,6 +227,9 @@ export default function ActiveWorkoutScreen() {
     );
   }
 
+  // Exercises the client chose beforehand are already in the workout.
+  const plan = plans?.find((p) => p.id === draft?.planId);
+  const clientChoice = !!plan?.client_choice && !plan.exercises.some((e) => e.part === 'choice');
   const isTraining = !!draft && draft.phase !== 'checkIn' && draft.phase !== 'review';
   const counted = draft ? countSets(draft) : { all: 0, done: 0 };
 
@@ -344,7 +349,7 @@ export default function ActiveWorkoutScreen() {
                       <BlockFrame
                         size={group.length}
                         partners={[]}
-                        detail={blockText(fullTarget(target).rest_seconds)}
+                        detail={blockText(fullTarget(target))}
                         onUnlink={() => changeExercises((all) => unlinkBlock(all, block))}
                       >
                         {cards()}
@@ -357,6 +362,12 @@ export default function ActiveWorkoutScreen() {
               })}
             </Linked>
 
+            {clientChoice && (
+              <View style={styles.choice}>
+                <Text style={styles.choiceTitle}>Client’s choice</Text>
+                <Text style={styles.choiceText}>Je Personal Trainer laat je hier zelf nog oefeningen kiezen.</Text>
+              </View>
+            )}
             <PrimaryButton
               label="Oefening toevoegen"
               variant="secondary"
@@ -397,5 +408,8 @@ const styles = StyleSheet.create({
   trackDone: { height: '100%', borderRadius: radius.pill, backgroundColor: colors.brandPrimary },
   empty: { alignItems: 'center', gap: space[4], paddingBottom: space[2] },
   emptyText: { ...typography.body, color: colors.textSecondary, textAlign: 'center' },
+  choice: { gap: space[1], paddingTop: space[2] },
+  choiceTitle: { ...typography.headline, color: colors.textPrimary },
+  choiceText: { ...typography.body, color: colors.textSecondary },
   footer: { paddingHorizontal: layout.screenMargin, paddingTop: space[3], paddingBottom: space[2], gap: space[2] },
 });
