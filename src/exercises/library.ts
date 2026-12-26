@@ -1,12 +1,11 @@
 import { GROUPS } from './groups';
-import type { Exercise, GroupKey } from './types';
-
-/** Parts and area come from the group (groups.ts); an exercise only names them when it differs. */
-type Entry = Omit<Exercise, 'group' | 'parts'> & { parts?: Exercise['parts'] };
+import type { Entry, Exercise, GroupKey } from './types';
+import { VARIATIONS } from './variations';
 
 /**
  * The exercise library: the same for every user and part of the app, so it also works offline.
- * The app keeps this order, so put variations of an exercise next to each other.
+ * The app keeps this order, so put variations of an exercise next to each other. In each group these
+ * come first; the long tail of grips, bars and bench angles (variations.ts) follows.
  * Adding an exercise or changing a name is safe. Never change or remove an id: saved plans use it.
  */
 const LIBRARY: Record<GroupKey, Entry[]> = {
@@ -287,7 +286,12 @@ const LIBRARY: Record<GroupKey, Entry[]> = {
 
 /** Every exercise, group by group. */
 export const EXERCISES: Exercise[] = GROUPS.flatMap((group) =>
-  LIBRARY[group.key].map((entry) => ({ parts: group.parts, area: group.area, ...entry, group: group.key })),
+  [...LIBRARY[group.key], ...(VARIATIONS[group.key] ?? [])].map((entry) => ({
+    parts: group.parts,
+    area: group.area,
+    ...entry,
+    group: group.key,
+  })),
 );
 
 const byId = new Map(EXERCISES.map((exercise) => [exercise.id, exercise]));

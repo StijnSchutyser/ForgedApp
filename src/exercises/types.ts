@@ -55,3 +55,6 @@ export type Exercise = {
   /** Other names people search for. */
   aliases?: string[];
 };
+
+/** How the library writes an exercise. Parts and area come from the group (groups.ts); an exercise only names them when it differs. */
+export type Entry = Omit<Exercise, 'group' | 'parts'> & { parts?: Exercise['parts'] };
