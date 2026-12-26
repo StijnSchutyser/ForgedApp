@@ -1,4 +1,4 @@
-import { timeAmountText, type AmountUnit } from '../exercises/amount';
+import { stepsText, timeAmountText, type AmountUnit } from '../exercises/amount';
 import { fromIsoDay } from '../lib/weeks';
 import type { UnitSystem } from '../profile/types';
 import { shortDate, weightText } from '../workouts/format';
@@ -46,9 +46,9 @@ export const periodText = ({ from, to }: Period) => `${shortDate(fromIsoDay(from
 /** One decimal at most: 2.75 -> "2,8". */
 export const decimalText = (value: number) => String(Math.round(value * 10) / 10).replace('.', ',');
 
-/** What two sets differ in: the weight, else the reps, else the time. */
+/** What two sets differ in: the weight, else the reps, the time or the steps. */
 function measure(then: LoggedSet, now: LoggedSet): keyof LoggedSet {
-  const differs = (['weight_kg', 'reps', 'seconds'] as const).find((key) => (then[key] ?? 0) !== (now[key] ?? 0));
+  const differs = (['weight_kg', 'reps', 'seconds', 'steps'] as const).find((key) => (then[key] ?? 0) !== (now[key] ?? 0));
   return differs ?? 'weight_kg';
 }
 
@@ -58,14 +58,18 @@ export function differenceText(then: LoggedSet, now: LoggedSet, units: UnitSyste
   const difference = (now[key] ?? 0) - (then[key] ?? 0);
   if (difference === 0) return 'Gelijk gebleven';
   const size = Math.abs(difference);
-  const amount =
-    key === 'weight_kg' ? weightText(size, units) : key === 'reps' ? `${size} ${size === 1 ? 'rep' : 'reps'}` : timeAmountText(size, unit);
+  const amount = {
+    weight_kg: () => weightText(size, units),
+    reps: () => `${size} ${size === 1 ? 'rep' : 'reps'}`,
+    seconds: () => timeAmountText(size, unit),
+    steps: () => stepsText(size),
+  }[key]();
   return `${amount} ${difference > 0 ? 'meer' : 'minder'}`;
 }
 
 /** Lengths of the two bars, from 0 to 1: weight when there is any, else reps or time. */
 export function barLengths(then: LoggedSet, now: LoggedSet): [number, number] {
-  const key = (['weight_kg', 'reps', 'seconds'] as const).find((k) => then[k] || now[k]) ?? 'reps';
+  const key = (['weight_kg', 'reps', 'seconds', 'steps'] as const).find((k) => then[k] || now[k]) ?? 'reps';
   const highest = Math.max(then[key] ?? 0, now[key] ?? 0) || 1;
   return [(then[key] ?? 0) / highest, (now[key] ?? 0) / highest];
 }

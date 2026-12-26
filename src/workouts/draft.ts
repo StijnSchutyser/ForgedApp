@@ -21,13 +21,15 @@ export function newExercise(
   target = NO_TARGET,
   block: number | null = null,
 ): DraftExercise {
+  // Counted in steps last time: go on like that, unless the plan says otherwise.
+  const inSteps = target === NO_TARGET && previous.some((set) => set.steps);
   const count = target.sets || previous.length || STARTING_SETS;
   return {
     exerciseId: exercise.id,
     name: exercise.name,
     logType: exercise.logType,
     unit: amountUnit(exercise.id),
-    target,
+    target: inSteps ? { ...target, steps: 0 } : target,
     block,
     sets: Array.from({ length: count }, () => EMPTY_SET),
   };
@@ -36,11 +38,18 @@ export function newExercise(
 /** Also works for a workout that was started before some of the options existed. */
 export const fullTarget = (target: DraftExercise['target']): ExerciseTarget => ({ ...NO_TARGET, ...target });
 
-export const unitOf = ({ unit, logType }: DraftExercise): AmountUnit => unit ?? (logType === 'time' ? 'seconds' : 'reps');
+export const unitOf = ({ unit, logType, target }: DraftExercise): AmountUnit =>
+  typeof target?.steps === 'number' ? 'steps' : (unit ?? (logType === 'time' ? 'seconds' : 'reps'));
+
+/** Changes what to aim for. Numbers typed as time mean nothing as steps, and the other way round. */
+export function withTarget(exercise: DraftExercise, target: ExerciseTarget): DraftExercise {
+  const next = { ...exercise, target };
+  return unitOf(next) === unitOf(exercise) ? next : { ...next, sets: next.sets.map((set) => ({ ...set, amount: '' })) };
+}
 
 /**
  * The numbers for a set, as text for the fields: the weight of last time, and the reps or time
- * from the plan. A rep range leaves the choice open, so then it is last time's number again.
+ * from the plan. A range leaves the choice open, so then it is last time's number again.
  */
 export function suggestion(
   previous: LoggedSet | undefined,
@@ -49,8 +58,13 @@ export function suggestion(
   setIndex: number,
   unit: AmountUnit,
 ) {
-  const last = previous?.seconds ? timeNumber(previous.seconds, unit) : String(previous?.reps || '');
-  const planned = repsMode(target) === 'range' ? '' : amountText(target, setIndex, unit);
+  const last =
+    unit === 'steps'
+      ? String(previous?.steps || '')
+      : previous?.seconds
+        ? timeNumber(previous.seconds, unit)
+        : String(previous?.reps || '');
+  const planned = repsMode(target) === 'range' || target.seconds_max !== null ? '' : amountText(target, setIndex, unit);
   return {
     weight: previous?.weight_kg == null ? '' : weightNumber(previous.weight_kg, units),
     amount: planned || last,
@@ -59,7 +73,7 @@ export function suggestion(
 
 /** What the − and + next to a number take off or add: two of the smallest usual plates, a rep, a bit of time. */
 export const weightStep = (units: UnitSystem) => (units === 'imperial' ? 5 : 2.5);
-export const AMOUNT_STEP: Record<AmountUnit, number> = { reps: 1, seconds: 5, minutes: 1 };
+export const AMOUNT_STEP: Record<AmountUnit, number> = { reps: 1, seconds: 5, minutes: 1, steps: 5 };
 
 /** The number in a field after − (a step below zero) or +. null = it can't go further that way. */
 export function stepNumber(text: string, step: number, min: number, max: number): string | null {
@@ -77,7 +91,7 @@ export function plannedText(exercise: DraftExercise, setIndex: number, previous:
   // Without a number of last time, a rep range is all there is to say: "8-12".
   const amount = set.amount || hint.amount || amountText(target, setIndex, unit);
   const weight = exercise.logType === 'weight_reps' ? set.weight || hint.weight : '';
-  if (unit !== 'reps') return amount && `${amount} ${unit === 'minutes' ? 'min' : 's'}`;
+  if (unit !== 'reps') return amount && `${amount} ${{ minutes: 'min', seconds: 's', steps: 'stappen' }[unit]}`;
   if (!weight || weight === '0') return amount && `${amount} reps`;
   return `${weight} ${unitLabel(units)}${amount && ` × ${amount}`}`;
 }
@@ -131,7 +145,8 @@ function toLogged(set: DraftSet, logType: LogType, units: UnitSystem, unit: Amou
   return {
     weight_kg: logType === 'weight_reps' ? parseWeight(set.weight, units) : null,
     reps: logType === 'time' ? null : parseAmount(set.amount, 'reps'),
-    seconds: logType === 'time' ? parseAmount(set.amount, unit) : null,
+    seconds: logType === 'time' && unit !== 'steps' ? parseAmount(set.amount, unit) : null,
+    ...(unit === 'steps' && { steps: parseAmount(set.amount, unit) }),
   };
 }
 
@@ -139,19 +154,22 @@ function toLogged(set: DraftSet, logType: LogType, units: UnitSystem, unit: Amou
 function toFields(set: LoggedSet, units: UnitSystem, unit: AmountUnit) {
   return {
     weight: set.weight_kg === null ? '' : weightNumber(set.weight_kg, units),
-    amount: set.seconds !== null ? timeNumber(set.seconds, unit) : String(set.reps ?? ''),
+    amount: set.steps ? String(set.steps) : set.seconds !== null ? timeNumber(set.seconds, unit) : String(set.reps ?? ''),
   };
 }
 
 /** What was asked, to keep with the workout; null when everything was left open. */
-function toLoggedTarget({ sets, reps_min, reps_max, reps_per_set, seconds }: ExerciseTarget): LoggedTarget | null {
-  return sets || reps_min || reps_per_set || seconds ? { sets, reps_min, reps_max, reps_per_set, seconds } : null;
+function toLoggedTarget(target: ExerciseTarget): LoggedTarget | null {
+  const { sets, reps_min, reps_max, reps_per_set, seconds, seconds_max, steps } = target;
+  return sets || reps_min || reps_per_set || seconds || steps
+    ? { sets, reps_min, reps_max, reps_per_set, seconds, seconds_max, steps }
+    : null;
 }
 
 /** The exercises of a saved workout, to change them. */
 export function toEditable(exercises: LoggedExercise[], units: UnitSystem): DraftExercise[] {
   return exercises.map(({ exercise_id, name, log_type, tempo, note, block, target, sets }) => {
-    const unit = amountUnit(exercise_id, log_type);
+    const unit = sets.some((set) => set.steps) ? 'steps' : amountUnit(exercise_id, log_type);
     return {
       exerciseId: exercise_id,
       name,

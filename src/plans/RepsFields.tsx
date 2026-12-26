@@ -17,26 +17,52 @@ type Props = {
 const MODE_LABEL = { fixed: 'Reps', range: 'Reps van – tot', pyramid: 'Reps per set' };
 const text = (value: number | null) => (value ? String(value) : '');
 
-/** The reps of an exercise: one number, a range, or a number for every set. Or its time. */
+/** The reps of an exercise: one number, a range, or a number for every set. Or its time or steps. */
 export default function RepsFields({ name, unit, target, onChange }: Props) {
   const timed = unit !== 'reps';
   const mode = repsMode(target);
-  const steps = target.reps_per_set ?? [];
+  const pyramid = target.reps_per_set ?? [];
+  const timeRange = target.seconds_max !== null;
 
   return (
     <View style={styles.column}>
-      <Text style={styles.caption}>{timed ? AMOUNT_LABEL[unit] : MODE_LABEL[mode]}</Text>
+      <Text style={styles.caption}>
+        {timed ? `${AMOUNT_LABEL[unit]}${timeRange ? ' van – tot' : ''}` : MODE_LABEL[mode]}
+      </Text>
       <View style={styles.fields}>
-        {timed ? (
-          <TimeField
-            name={name}
-            unit={unit}
+        {unit === 'steps' ? (
+          <NumberField
             style={styles.wide}
-            seconds={target.seconds}
-            onChange={(seconds) => onChange({ ...target, seconds })}
+            label={`${name}, aantal stappen`}
+            value={text(target.steps)}
+            placeholder="–"
+            maxLength={4}
+            onChangeText={(value) => onChange({ ...target, steps: Number(value) })}
           />
+        ) : timed ? (
+          <>
+            <TimeField
+              name={timeRange ? `${name}, kortste tijd` : name}
+              unit={unit}
+              style={timeRange ? styles.field : styles.wide}
+              seconds={target.seconds}
+              onChange={(seconds) => onChange({ ...target, seconds })}
+            />
+            {timeRange && (
+              <>
+                <Text style={styles.dash}>–</Text>
+                <TimeField
+                  name={`${name}, langste tijd`}
+                  unit={unit}
+                  style={styles.field}
+                  seconds={target.seconds_max}
+                  onChange={(seconds) => onChange({ ...target, seconds_max: seconds ?? 0 })}
+                />
+              </>
+            )}
+          </>
         ) : mode === 'pyramid' ? (
-          steps.map((step, i) => (
+          pyramid.map((step, i) => (
             <NumberField
               key={i}
               style={styles.field}
@@ -45,7 +71,7 @@ export default function RepsFields({ name, unit, target, onChange }: Props) {
               placeholder="–"
               maxLength={3}
               onChangeText={(value) =>
-                onChange({ ...target, reps_per_set: steps.map((s, j) => (j === i ? Number(value) : s)) })
+                onChange({ ...target, reps_per_set: pyramid.map((s, j) => (j === i ? Number(value) : s)) })
               }
             />
           ))

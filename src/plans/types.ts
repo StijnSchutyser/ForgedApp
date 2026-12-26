@@ -1,4 +1,4 @@
-import { Dumbbell, Flame, HeartPulse, Scale, Snowflake, Sparkles, type LucideIcon } from 'lucide-react-native';
+import { Dumbbell, Flame, HeartPulse, Scale, Snowflake, Sparkles, UserRoundPen, type LucideIcon } from 'lucide-react-native';
 
 import { findExercise } from '../exercises/library';
 import { groupBlocks, tidyBlocks } from './blocks';
@@ -18,6 +18,8 @@ export type Plan = {
   created_at: string;
   /** The trainer who sent it; empty for a plan the user made. Missing until its SQL has run. */
   trainer_id?: string | null;
+  /** The trainer asks the client to add exercises of their own, in the part "choice". */
+  client_choice?: boolean;
 };
 
 /** "1 oefening" or "6 oefeningen" */
@@ -36,9 +38,9 @@ export type PlanExercise = ExerciseTarget & {
   block: number | null;
 };
 
-export type PlanInput = Pick<Plan, 'name' | 'description' | 'tags' | 'exercises'>;
+export type PlanInput = Pick<Plan, 'name' | 'description' | 'tags' | 'exercises' | 'client_choice'>;
 
-export type PartKey = 'warmup' | 'balance' | 'skill' | 'strength' | 'cardio' | 'cooldown';
+export type PartKey = 'warmup' | 'balance' | 'skill' | 'strength' | 'cardio' | 'choice' | 'cooldown';
 
 /** The fixed parts of a plan, in training order. */
 export const PLAN_PARTS: { key: PartKey; label: string; icon: LucideIcon }[] = [
@@ -47,6 +49,8 @@ export const PLAN_PARTS: { key: PartKey; label: string; icon: LucideIcon }[] = [
   { key: 'skill', label: 'Skill-oefeningen', icon: Sparkles },
   { key: 'strength', label: 'Krachttraining', icon: Dumbbell },
   { key: 'cardio', label: 'Cardio', icon: HeartPulse },
+  // Only in plans of a trainer for a client: see Plan.client_choice.
+  { key: 'choice', label: 'Client’s choice', icon: UserRoundPen },
   { key: 'cooldown', label: 'Cooldown', icon: Snowflake },
 ];
 
@@ -61,6 +65,14 @@ export function moveInPart(exercises: PlanExercise[], part: PartKey, from: numbe
   const [moved] = groups.splice(from, 1);
   groups.splice(to, 0, moved);
   return [...exercises.filter((e) => e.part !== part), ...groups.flat().map(({ item }) => item)];
+}
+
+/** Moves an exercise to another place within its superset or circuit. */
+export function moveInBlock(exercises: PlanExercise[], part: PartKey, block: number, from: number, to: number): PlanExercise[] {
+  const isIn = (e: PlanExercise) => e.part === part && e.block === block;
+  const order = exercises.filter(isIn);
+  order.splice(to, 0, ...order.splice(from, 1));
+  return exercises.map((e) => (isIn(e) ? order.shift()! : e));
 }
 
 /** Chooses the exercises of one part. Ones that were already in it keep their sets, reps and options. */

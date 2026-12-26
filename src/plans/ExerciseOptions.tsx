@@ -5,7 +5,22 @@ import Chip, { ChipGroup } from '../components/Chip';
 import NumberField from '../components/NumberField';
 import TextField from '../components/TextField';
 import { colors, space, typography } from '../design-system/theme';
-import { NOTE_MAX, REST_MAX_DIGITS, repsMode, restText, withRepsMode, type ExerciseTarget, type RepsMode } from './targets';
+import type { AmountUnit } from '../exercises/amount';
+import {
+  DEFAULT_REST,
+  NOTE_MAX,
+  REST_MAX,
+  REST_MAX_DIGITS,
+  repsMode,
+  restText,
+  withRepsMode,
+  withSteps,
+  withTimeRange,
+  type ExerciseTarget,
+  type RepsMode,
+  type RestTarget,
+} from './targets';
+import TimeField from './TimeField';
 
 const REPS_MODES: { mode: RepsMode; label: string }[] = [
   { mode: 'fixed', label: 'Vast aantal' },
@@ -13,6 +28,8 @@ const REPS_MODES: { mode: RepsMode; label: string }[] = [
   { mode: 'pyramid', label: 'Piramide' },
 ];
 const RESTS = [0, 30, 60, 90, 120, 180];
+/** A new rest from-to is this much longer at the most: 1 minute becomes 1–3. */
+const REST_RANGE = 120;
 /** The phases of a tempo, in the order of the 4-2-1-0 notation. */
 const PHASES = ['Zakken', 'Onder', 'Heffen', 'Boven'];
 
@@ -22,7 +39,9 @@ export type Partner = { key: string; name: string; onLink: () => void };
 type Props = {
   /** Name of the exercise, for screen readers. */
   name: string;
-  timed: boolean;
+  unit: AmountUnit;
+  /** The exercise can also go in steps. */
+  canCountSteps: boolean;
   target: ExerciseTarget;
   onChange: (target: ExerciseTarget) => void;
   /** The rest belongs to the block then, so it isn't here. */
@@ -33,7 +52,8 @@ type Props = {
 };
 
 /** Everything about an exercise besides its sets and reps. Same for a plan and a workout. */
-export default function ExerciseOptions({ name, timed, target, onChange, inBlock, partners, reps }: Props) {
+export default function ExerciseOptions({ name, unit, canCountSteps, target, onChange, inBlock, partners, reps }: Props) {
+  const timed = unit !== 'reps';
   return (
     <View style={styles.options}>
       {!timed && (
@@ -56,10 +76,44 @@ export default function ExerciseOptions({ name, timed, target, onChange, inBlock
           )}
         </Option>
       )}
+      {canCountSteps && (
+        <Option title="Tellen in">
+          <ChipGroup label={`${name}, tellen in`}>
+            {[false, true].map((steps) => (
+              <Chip
+                key={String(steps)}
+                single
+                label={steps ? 'Stappen' : 'Seconden'}
+                selected={(unit === 'steps') === steps}
+                onPress={() => {
+                  if ((unit === 'steps') !== steps) onChange(withSteps(target, steps));
+                }}
+              />
+            ))}
+          </ChipGroup>
+        </Option>
+      )}
+      {timed && unit !== 'steps' && (
+        <Option title="Duur">
+          <ChipGroup label={`${name}, duur`}>
+            {[false, true].map((range) => (
+              <Chip
+                key={String(range)}
+                single
+                label={range ? 'Van tot' : 'Vaste tijd'}
+                selected={(target.seconds_max !== null) === range}
+                onPress={() => {
+                  if ((target.seconds_max !== null) !== range) onChange(withTimeRange(target, range, unit));
+                }}
+              />
+            ))}
+          </ChipGroup>
+        </Option>
+      )}
       {reps}
       {!inBlock && (
         <Option title="Rust na elke set">
-          <RestPicker name={name} value={target.rest_seconds} onChange={(rest_seconds) => onChange({ ...target, rest_seconds })} />
+          <RestPicker name={name} value={target} onChange={(rest) => onChange({ ...target, ...rest })} />
         </Option>
       )}
       {!timed && (
@@ -90,31 +144,68 @@ export default function ExerciseOptions({ name, timed, target, onChange, inBlock
   );
 }
 
-/** Usual rest times to tap, and a field for any other number of seconds. */
-export function RestPicker({ name, value, onChange }: { name: string; value: number; onChange: (value: number) => void }) {
+type RestProps = { name: string; value: RestTarget; onChange: (rest: RestTarget) => void };
+
+/** Usual rest times to tap, a field for any other number of seconds, or a rest from-to in minutes. */
+export function RestPicker({ name, value, onChange }: RestProps) {
+  const { rest_seconds, rest_max_seconds } = value;
+  const range = rest_max_seconds !== null;
+  const fixed = (seconds: number) => onChange({ rest_seconds: seconds, rest_max_seconds: null });
+  const limit = (seconds: number | null) => Math.min(seconds ?? 0, REST_MAX);
+
+  function startRange() {
+    const shortest = rest_seconds || DEFAULT_REST;
+    onChange({ rest_seconds: shortest, rest_max_seconds: limit(shortest + REST_RANGE) });
+  }
+
   return (
-    <ChipGroup label={`${name}, rust`}>
-      {RESTS.map((rest) => (
-        <Chip
-          key={rest}
-          single
-          label={rest === 0 ? 'Geen' : restText(rest)}
-          selected={value === rest}
-          onPress={() => onChange(rest)}
-        />
-      ))}
-      <View style={styles.other}>
-        <NumberField
-          style={styles.field}
-          label={`${name}, rust in seconden`}
-          value={String(value || '')}
-          placeholder="0"
-          maxLength={REST_MAX_DIGITS}
-          onChangeText={(text) => onChange(Number(text))}
-        />
-        <Text style={styles.unit}>s</Text>
-      </View>
-    </ChipGroup>
+    <View style={styles.option}>
+      <ChipGroup label={`${name}, rust`}>
+        {RESTS.map((rest) => (
+          <Chip
+            key={rest}
+            single
+            label={rest === 0 ? 'Geen' : restText({ rest_seconds: rest, rest_max_seconds: null })}
+            selected={!range && rest_seconds === rest}
+            onPress={() => fixed(rest)}
+          />
+        ))}
+        <Chip single label="Van tot" selected={range} onPress={() => !range && startRange()} />
+        {!range && (
+          <View style={styles.other}>
+            <NumberField
+              style={styles.field}
+              label={`${name}, rust in seconden`}
+              value={String(rest_seconds || '')}
+              placeholder="0"
+              maxLength={REST_MAX_DIGITS}
+              onChangeText={(text) => fixed(Number(text))}
+            />
+            <Text style={styles.unit}>s</Text>
+          </View>
+        )}
+      </ChipGroup>
+      {range && (
+        <View style={styles.other}>
+          <TimeField
+            name={`${name}, kortste rust`}
+            unit="minutes"
+            style={styles.field}
+            seconds={rest_seconds}
+            onChange={(seconds) => onChange({ ...value, rest_seconds: limit(seconds) })}
+          />
+          <Text style={styles.unit}>–</Text>
+          <TimeField
+            name={`${name}, langste rust`}
+            unit="minutes"
+            style={styles.field}
+            seconds={rest_max_seconds}
+            onChange={(seconds) => onChange({ ...value, rest_max_seconds: limit(seconds) })}
+          />
+          <Text style={styles.unit}>min</Text>
+        </View>
+      )}
+    </View>
   );
 }
 

@@ -5,11 +5,12 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { openActionSheet } from '../components/ActionSheet';
 import { Icon } from '../design-system/Icon';
 import { colors, icon, radius, space, touch, typography } from '../design-system/theme';
+import { findExercise } from '../exercises/library';
 import ExerciseOptions, { type Partner } from '../plans/ExerciseOptions';
 import RepsFields from '../plans/RepsFields';
 import { optionsText, targetText, withSets } from '../plans/targets';
 import type { UnitSystem } from '../profile/types';
-import { EMPTY_SET, fullTarget, unitOf } from './draft';
+import { EMPTY_SET, fullTarget, unitOf, withTarget } from './draft';
 import SetRow, { CurrentSet, SetHeader } from './SetRow';
 import type { DraftExercise, LoggedSet } from './types';
 
@@ -97,9 +98,11 @@ export default function ExerciseCard({ exercise, previous, units, current, onCha
         <View style={styles.options}>
           <ExerciseOptions
             name={name}
-            timed={unit !== 'reps'}
+            unit={unit}
+            // What is done stays what it was: seconds don't become steps.
+            canCountSteps={!!findExercise(exercise.exerciseId)?.canCountSteps && !sets.some((set) => set.done)}
             target={target}
-            onChange={(next) => onChange({ ...exercise, target: next })}
+            onChange={(next) => onChange(withTarget(exercise, next))}
             inBlock={inBlock}
             partners={partners}
             reps={

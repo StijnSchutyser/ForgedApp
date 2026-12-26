@@ -9,7 +9,7 @@ import IconTile from '../../components/IconTile';
 import PrimaryButton from '../../components/PrimaryButton';
 import { Icon } from '../../design-system/Icon';
 import { colors, layout, radius, space, surfaces, typography } from '../../design-system/theme';
-import { clockText, REST_STEP, setNumberText } from '../../rest/rest';
+import { clockText, REST_STEP, secondsToReady, setNumberText } from '../../rest/rest';
 import RestRing from '../../rest/RestRing';
 import { useRest, useSecondsLeft } from '../../rest/useRest';
 import { useDraft } from '../../workouts/DraftProvider';
@@ -50,6 +50,8 @@ function Timer({ rest }: { rest: Rest }) {
   const { width, height } = useWindowDimensions();
   const size = Math.min(width - layout.screenMargin * 4, height * 0.4, RING_MAX);
   const done = seconds === 0;
+  const wait = secondsToReady(rest, seconds);
+  const ready = wait === 0;
 
   return (
     <View style={styles.content}>
@@ -64,9 +66,11 @@ function Timer({ rest }: { rest: Rest }) {
             <Text style={styles.doneText}>Tijd voor je volgende set</Text>
           </View>
         ) : (
-          <View accessible accessibilityRole="timer" accessibilityLabel={`Nog ${seconds} seconden rust`}>
+          <View accessible accessibilityRole="timer" accessibilityLabel={`Nog ${wait ? 'hoogstens ' : ''}${seconds} seconden rust${ready ? '. Je mag al verder' : ''}`}>
             <Text style={styles.time}>{clockText(seconds)}</Text>
-            <Text style={styles.caption}>tot je volgende set</Text>
+            <Text style={[styles.caption, ready && styles.ready]}>
+              {ready ? 'Je mag al verder' : wait ? `Nog minstens ${clockText(wait)}` : 'tot je volgende set'}
+            </Text>
           </View>
         )}
       </RestRing>
@@ -91,7 +95,7 @@ function Timer({ rest }: { rest: Rest }) {
       )}
 
       <View style={styles.skip}>
-        <PrimaryButton label={done ? 'Verder' : 'Rust overslaan'} variant="plain" onPress={skip} />
+        <PrimaryButton label={done || ready ? 'Verder' : 'Rust overslaan'} variant="plain" onPress={skip} />
       </View>
     </View>
   );
@@ -135,6 +139,7 @@ const styles = StyleSheet.create({
   title: { ...typography.title, color: colors.textPrimary },
   time: { ...typography.metric, color: colors.textPrimary, textAlign: 'center' },
   caption: { ...typography.label, color: colors.textSecondary, textAlign: 'center' },
+  ready: { color: colors.success },
   done: { alignItems: 'center', gap: space[2], paddingHorizontal: space[12] },
   doneText: { ...typography.title, color: colors.success, textAlign: 'center' },
   steps: { alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: space[4] },

@@ -1,5 +1,5 @@
 import { dayNumber, isoDay } from '../lib/weeks';
-import { bestOf, dayOf, isBetter, newestFirst, volumeKg } from '../workouts/stats';
+import { bestOf, dayOf, isBetter, newestFirst, sameCount, volumeKg } from '../workouts/stats';
 import type { LoggedSet, Workout } from '../workouts/types';
 
 // "Toen en nu": the last four weeks of someone next to four weeks from before. No screens in here.
@@ -83,8 +83,8 @@ export function compare(workouts: Workout[], against: Against, now = new Date())
   const added: string[] = [];
   for (const [exercise_id, { name, set }] of bestSets(recent)) {
     const then = before.get(exercise_id)?.set;
-    if (then) exercises.push({ exercise_id, name, then, now: set });
-    else added.push(name);
+    if (!then) added.push(name);
+    else if (sameCount(then, set)) exercises.push({ exercise_id, name, then, now: set });
   }
   return { against, then: period(start, earlier), now: period(nowStart, recent), exercises, added };
 }

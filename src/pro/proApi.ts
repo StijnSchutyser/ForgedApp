@@ -119,6 +119,7 @@ export async function saveClientPlan(clientId: string, input: PlanInput, id?: st
     p_description: input.description,
     p_tags: input.tags,
     p_exercises: exerciseRows(input.exercises),
+    p_client_choice: input.client_choice ?? false,
   });
   if (error) throw readable(error, 'Het schema kon niet opgeslagen worden. Probeer het opnieuw.');
 }

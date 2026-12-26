@@ -58,12 +58,17 @@ export function volumePerWeek(workouts: Workout[], weeks: number, now = new Date
   });
 }
 
-/** The better of two sets: heavier first, then more reps, then longer. */
+/** Steps and time can't be compared. */
+export const sameCount = (a: LoggedSet, b: LoggedSet) => !a.steps === !b.steps;
+
+/** The better of two sets: heavier first, then more reps, then longer or more steps. */
 export function isBetter(set: LoggedSet, than: LoggedSet) {
+  if (!sameCount(set, than)) return false;
   return (
     (set.weight_kg ?? 0) - (than.weight_kg ?? 0) ||
     (set.reps ?? 0) - (than.reps ?? 0) ||
-    (set.seconds ?? 0) - (than.seconds ?? 0)
+    (set.seconds ?? 0) - (than.seconds ?? 0) ||
+    (set.steps ?? 0) - (than.steps ?? 0)
   ) > 0;
 }
 
@@ -75,7 +80,7 @@ export type PersonalRecord = {
   date: string;
 };
 
-/** The best set of every exercise, the most recently trained exercise first. */
+/** The best set of every exercise, the most recently trained exercise first. Counts the way it was counted last. */
 export function personalRecords(workouts: Workout[]): PersonalRecord[] {
   const records = new Map<string, PersonalRecord>();
   for (const workout of newestFirst(workouts)) {
@@ -85,7 +90,7 @@ export function personalRecords(workouts: Workout[]): PersonalRecord[] {
         const date = workout.started_at;
         if (!record) records.set(exercise_id, { exerciseId: exercise_id, name, best: set, date });
         // Going back in time: an equal set was done earlier.
-        else if (!isBetter(record.best, set)) Object.assign(record, { best: set, date });
+        else if (sameCount(record.best, set) && !isBetter(record.best, set)) Object.assign(record, { best: set, date });
       }
     }
   }

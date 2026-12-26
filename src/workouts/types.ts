@@ -9,10 +9,14 @@ export type LoggedSet = {
   weight_kg: number | null;
   reps: number | null;
   seconds: number | null;
+  /** Only there for a set that is counted in steps. */
+  steps?: number | null;
 };
 
 /** What the plan asked for an exercise. */
-export type LoggedTarget = Pick<ExerciseTarget, 'sets' | 'reps_min' | 'reps_max' | 'reps_per_set' | 'seconds'>;
+export type LoggedTarget = Pick<ExerciseTarget, 'sets' | 'reps_min' | 'reps_max' | 'reps_per_set' | 'seconds'> &
+  // Not there in workouts from before these options.
+  Partial<Pick<ExerciseTarget, 'seconds_max' | 'steps'>>;
 
 /** An exercise in a saved workout. The name is a copy, so history survives changes in the library. */
 export type LoggedExercise = {
@@ -49,7 +53,7 @@ export type WorkoutInput = Omit<Workout, 'id'>;
 /** A set while training: what the user typed, in their own unit. */
 export type DraftSet = {
   weight: string;
-  /** Reps, seconds or minutes; see DraftExercise.unit. */
+  /** Reps, seconds, minutes or steps; see DraftExercise.unit. */
   amount: string;
   done: boolean;
   /** The set as it was saved, when a saved workout is being changed. */
@@ -60,7 +64,7 @@ export type DraftExercise = {
   exerciseId: string;
   name: string;
   logType: LogType;
-  /** What the amounts are typed in. Workouts started with an older version miss it: reps or seconds. */
+  /** What the amounts are typed in, unless the target says steps; see unitOf(). Workouts started with an older version miss it: reps or seconds. */
   unit?: AmountUnit;
   /** What to aim for. Workouts started with an older version of the app miss it, or some of it. */
   target?: Partial<ExerciseTarget>;
@@ -75,6 +79,8 @@ export type DraftExercise = {
 export type Rest = {
   startedAt: number;
   endsAt: number;
+  /** With a rest from-to: from here on the user may go on. endsAt is the longest rest. */
+  readyAt?: number;
   /** The whole rest, for the ring. Grows when time is added. */
   total: number;
   /** The set it came after: the exercise, its place in the workout, and the place of the set. */

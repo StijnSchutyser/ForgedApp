@@ -1,4 +1,4 @@
-import { timeAmountText, type AmountUnit } from '../exercises/amount';
+import { stepsText, timeAmountText, type AmountUnit } from '../exercises/amount';
 import { roundTo } from '../onboarding/units';
 import { dayNumber } from '../lib/weeks';
 import type { UnitSystem } from '../profile/types';
@@ -56,8 +56,9 @@ export function parseWeight(text: string, units: UnitSystem): number | null {
   return roundTo(units === 'imperial' ? value / LB_PER_KG : value, 2);
 }
 
-/** "80 kg × 8", "12 reps", "45 s" or "30 min". */
+/** "80 kg × 8", "12 reps", "45 s", "30 min" or "40 stappen". */
 export function setText(set: LoggedSet, units: UnitSystem, unit: AmountUnit) {
+  if (set.steps) return stepsText(set.steps);
   if (set.seconds !== null) return timeAmountText(set.seconds, unit);
   return set.weight_kg ? `${weightText(set.weight_kg, units)} × ${set.reps}` : `${set.reps} reps`;
 }

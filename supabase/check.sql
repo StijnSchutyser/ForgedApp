@@ -46,7 +46,13 @@ with files (file, done) as (
       to_regprocedure('public.client_signals()') is not null),
     ('20261226010000_workout_replies.sql',
       to_regprocedure('public.reply_to_workout(uuid, uuid, text)') is not null
-      and to_regprocedure('public.workout_replies_of(uuid)') is not null)
+      and to_regprocedure('public.workout_replies_of(uuid)') is not null),
+    ('20261226180000_plan_ranges_and_choice.sql',
+      to_regprocedure('public.save_own_plan(uuid, text, text, text[], jsonb)') is not null
+      and to_regprocedure('public.save_client_plan(uuid, uuid, text, text, text[], jsonb, boolean)') is not null
+      and exists (
+        select 1 from information_schema.columns
+        where table_schema = 'public' and table_name = 'workout_plans' and column_name = 'client_choice'))
 )
 select file as bestand, case when done then 'in orde' else 'NOG UITVOEREN' end as status
 from files

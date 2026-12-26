@@ -5,7 +5,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Icon } from '../design-system/Icon';
 import { colors, icon, radius, space, surfaces, touch, typography } from '../design-system/theme';
 import type { Rest } from '../workouts/types';
-import { clockText, REST_STEP, setNumberText, type NextSet } from './rest';
+import { clockText, REST_STEP, secondsToReady, setNumberText, type NextSet } from './rest';
 import RestRing from './RestRing';
 import { useRest, useSecondsLeft } from './useRest';
 
@@ -20,7 +20,8 @@ type Props = { rest: Rest; next: NextSet | null; numbers: string; add: (seconds:
 function Bar({ rest, next, numbers, add, skip }: Props) {
   const seconds = useSecondsLeft(rest);
   const done = seconds === 0;
-  const after = next && `${numbers || setNumberText(next)} · ${next.name}`;
+  const ready = !done && secondsToReady(rest, seconds) === 0;
+  const after = [ready && 'Je mag al verder', next && `${numbers || setNumberText(next)} · ${next.name}`].filter(Boolean).join(' · ');
 
   return (
     <View style={styles.bar}>
@@ -57,7 +58,7 @@ function Bar({ rest, next, numbers, add, skip }: Props) {
       </Pressable>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={done ? 'Timer sluiten' : 'Rust overslaan'}
+        accessibilityLabel={done ? 'Timer sluiten' : ready ? 'Verder' : 'Rust overslaan'}
         onPress={skip}
         android_ripple={{ color: colors.disabledFill }}
         style={({ pressed }) => [styles.button, pressed && styles.pressed]}
