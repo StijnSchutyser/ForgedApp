@@ -4,23 +4,41 @@ import { useMemo, useState } from 'react';
 import { FlatList, Platform, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ListRow, ListSection } from '../components/List';
+import { ListRow } from '../components/List';
 import PrimaryButton from '../components/PrimaryButton';
 import SearchField from '../components/SearchField';
 import SectionHeading from '../components/SectionHeading';
 import { Icon } from '../design-system/Icon';
-import { colors, layout, space, typography } from '../design-system/theme';
+import { colors, layout, space, surfaces, typography } from '../design-system/theme';
 import { useExerciseFilter, usePickerRequest } from '../exercises/ExercisePickerProvider';
 import FilterButton from '../exercises/FilterButton';
 import { equipmentLabel, groupLabel } from '../exercises/groups';
 import { filterExercises, groupExercises, type ExerciseSection } from '../exercises/search';
+import type { Exercise } from '../exercises/types';
 import { PLAN_PARTS } from '../plans/types';
 
 // iOS ticks a circle, Android a checkbox (DESIGN.md).
 const [Unchecked, Checked] = Platform.OS === 'ios' ? [Circle, CircleCheck] : [Square, SquareCheck];
 
-/** A block of the list: a heading between the two halves, or one group with its exercises. */
-type Block = { key: string; heading: string } | ExerciseSection;
+/**
+ * One line of the list: a heading between the two halves, the title of a group, or an exercise.
+ * Every exercise is its own line, so the list only draws what is on screen: a group can hold hundreds.
+ */
+type Line =
+  | { key: string; heading: string }
+  | { key: string; title: string }
+  | { key: string; exercise: Exercise; first: boolean; last: boolean };
+
+const toLines = (sections: ExerciseSection[]): Line[] =>
+  sections.flatMap(({ key, title, exercises }) => [
+    { key, title },
+    ...exercises.map((exercise, i) => ({
+      key: `${key}/${exercise.id}`,
+      exercise,
+      first: i === 0,
+      last: i === exercises.length - 1,
+    })),
+  ]);
 
 /** Pick exercises from the library. Opened with useExercisePicker(), never directly. */
 export default function ExercisesScreen() {
@@ -29,12 +47,12 @@ export default function ExercisesScreen() {
   const [selected, setSelected] = useState<string[]>(request?.selected ?? []);
 
   const part = PLAN_PARTS.find((p) => p.key === request?.part);
-  const blocks = useMemo<Block[]>(() => {
+  const lines = useMemo<Line[]>(() => {
     const { fitting, others } = groupExercises(filterExercises(filter), part?.key);
-    if (!part) return fitting;
+    if (!part) return toLines(fitting);
     return [
-      ...(fitting.length > 0 ? [{ key: 'fitting', heading: `Past bij ${part.label}` }, ...fitting] : []),
-      ...(others.length > 0 ? [{ key: 'others', heading: 'Andere oefeningen' }, ...others] : []),
+      ...(fitting.length > 0 ? [{ key: 'fitting', heading: `Past bij ${part.label}` }, ...toLines(fitting)] : []),
+      ...(others.length > 0 ? [{ key: 'others', heading: 'Andere oefeningen' }, ...toLines(others)] : []),
     ];
   }, [filter, part]);
 
@@ -47,28 +65,38 @@ export default function ExercisesScreen() {
     router.back();
   }
 
-  const renderBlock = ({ item }: { item: Block }) =>
-    'heading' in item ? (
-      <SectionHeading>{item.heading}</SectionHeading>
-    ) : (
-      <ListSection title={item.title}>
-        {item.exercises.map((exercise) => {
-          const checked = selected.includes(exercise.id);
-          return (
-            <ListRow
-              key={exercise.id}
-              label={exercise.name}
-              detail={equipmentLabel(exercise.equipment)}
-              checked={checked}
-              trailing={
-                <Icon icon={checked ? Checked : Unchecked} color={checked ? colors.brandPrimary : colors.borderControl} />
-              }
-              onPress={() => toggle(exercise.id)}
-            />
-          );
-        })}
-      </ListSection>
+  function renderLine({ item, index }: { item: Line; index: number }) {
+    if ('heading' in item) {
+      return (
+        <View style={index > 0 && styles.spaced}>
+          <SectionHeading>{item.heading}</SectionHeading>
+        </View>
+      );
+    }
+    if ('title' in item) {
+      return (
+        <Text style={[styles.groupTitle, index > 0 && styles.spaced]} accessibilityRole="header">
+          {item.title}
+        </Text>
+      );
+    }
+    const { exercise, first, last } = item;
+    const checked = selected.includes(exercise.id);
+    return (
+      <View style={[styles.card, first && styles.cardTop, last && styles.cardBottom]}>
+        {!first && <View style={styles.divider} />}
+        <ListRow
+          label={exercise.name}
+          detail={equipmentLabel(exercise.equipment)}
+          checked={checked}
+          trailing={
+            <Icon icon={checked ? Checked : Unchecked} color={checked ? colors.brandPrimary : colors.borderControl} />
+          }
+          onPress={() => toggle(exercise.id)}
+        />
+      </View>
     );
+  }
 
   const { groups, equipment } = filter;
 
@@ -107,11 +135,11 @@ export default function ExercisesScreen() {
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        data={blocks}
-        keyExtractor={(block) => block.key}
-        renderItem={renderBlock}
+        data={lines}
+        keyExtractor={(line) => line.key}
+        renderItem={renderLine}
         extraData={selected}
-        initialNumToRender={3}
+        initialNumToRender={15}
         ListEmptyComponent={
           <View style={styles.empty}>
             <Text style={styles.emptyText}>Geen oefening gevonden. Probeer een ander woord of wis de filters.</Text>
@@ -138,7 +166,22 @@ export default function ExercisesScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
   list: { flex: 1 },
-  content: { paddingHorizontal: layout.screenMargin, paddingVertical: space[2], gap: layout.cardGap },
+  content: { paddingHorizontal: layout.screenMargin, paddingVertical: space[2] },
+  spaced: { marginTop: layout.cardGap },
+  // Together these look like a ListSection, one line at a time.
+  groupTitle: { ...typography.eyebrow, color: colors.textMuted, paddingHorizontal: space[4], marginBottom: space[2] },
+  card: { ...surfaces.card, borderRadius: 0, borderTopWidth: 0, borderBottomWidth: 0, overflow: 'hidden' },
+  cardTop: {
+    borderTopWidth: surfaces.card.borderWidth,
+    borderTopLeftRadius: surfaces.card.borderRadius,
+    borderTopRightRadius: surfaces.card.borderRadius,
+  },
+  cardBottom: {
+    borderBottomWidth: surfaces.card.borderWidth,
+    borderBottomLeftRadius: surfaces.card.borderRadius,
+    borderBottomRightRadius: surfaces.card.borderRadius,
+  },
+  divider: { height: StyleSheet.hairlineWidth, marginLeft: space[4], backgroundColor: colors.borderDivider },
   top: { gap: space[3], paddingHorizontal: layout.screenMargin, paddingVertical: space[2] },
   filters: { flexDirection: 'row', gap: space[3] },
   empty: { gap: space[4], paddingVertical: space[8] },
