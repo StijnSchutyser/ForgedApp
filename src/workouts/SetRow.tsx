@@ -8,11 +8,10 @@ import { LARGE_HEIGHT } from '../components/PrimaryButton';
 import { Icon } from '../design-system/Icon';
 import { colors, icon, radius, space, touch, typography } from '../design-system/theme';
 import { AMOUNT_LABEL, type AmountUnit } from '../exercises/amount';
-import type { LogType } from '../exercises/types';
 import { amountText, type ExerciseTarget } from '../plans/targets';
 import type { UnitSystem } from '../profile/types';
 import { AMOUNT_STEP, completeSet, editSet, stepNumber, suggestion, weightStep } from './draft';
-import { setText, unitLabel } from './format';
+import { setText, shortSetText, unitLabel } from './format';
 import type { DraftSet, LoggedSet } from './types';
 
 const ios = Platform.OS === 'ios';
@@ -25,15 +24,15 @@ const SUFFIX: Record<AmountUnit, string> = { reps: 'reps', seconds: 'sec', minut
 const MAX_WEIGHT = 999.75;
 const MAX_AMOUNT: Record<AmountUnit, number> = { reps: 9999, seconds: 9999, minutes: 1440, steps: 9999 };
 
-type HeaderProps = { logType: LogType; unit: AmountUnit; units: UnitSystem; previous?: boolean };
+type HeaderProps = { weight: boolean; unit: AmountUnit; units: UnitSystem; previous?: boolean };
 
 /** Column titles above the first set. */
-export function SetHeader({ logType, unit, units, previous = true }: HeaderProps) {
+export function SetHeader({ weight, unit, units, previous = true }: HeaderProps) {
   return (
     <View style={styles.header} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Text style={[styles.headerText, styles.index]}>Set</Text>
       <Text style={[styles.headerText, styles.previous]}>{previous && 'Vorige keer'}</Text>
-      {logType === 'weight_reps' && <Text style={[styles.headerText, styles.weight]}>{unitLabel(units)}</Text>}
+      {weight && <Text style={[styles.headerText, styles.weight]}>{unitLabel(units)}</Text>}
       <Text style={[styles.headerText, styles.amount]}>{SHORT_LABEL[unit]}</Text>
       <View style={styles.checkHeader} />
     </View>
@@ -48,7 +47,8 @@ type Props = {
   set: DraftSet;
   previous: LoggedSet | undefined;
   target: ExerciseTarget;
-  logType: LogType;
+  /** Whether there is a weight to fill in. */
+  weight: boolean;
   unit: AmountUnit;
   units: UnitSystem;
   onChange: (set: DraftSet) => void;
@@ -77,6 +77,7 @@ function useSet({ number, set, previous, target, units, unit, onChange }: Props)
     amountField,
     toggle,
     previousText: previous ? setText(previous, units, unit) : null,
+    previousShort: previous ? shortSetText(previous, units, unit) : null,
     weightHint: hint.weight,
     amountHint: hint.amount || amountText(target, number - 1, unit),
     setWeight: (weight: string) => onChange(editSet(set, { weight }, units, unit)),
@@ -89,8 +90,8 @@ function useSet({ number, set, previous, target, units, unit, onChange }: Props)
  * plan's or last time's numbers in grey; ticking the set off without typing takes those over.
  */
 export default function SetRow(props: Props) {
-  const { name, number, set, logType, unit, units, onRemove, onFocus, onBlur } = props;
-  const { amountField, toggle, previousText, weightHint, amountHint, setWeight, setAmount } = useSet(props);
+  const { name, number, set, weight, unit, units, onRemove, onFocus, onBlur } = props;
+  const { amountField, toggle, previousText, previousShort, weightHint, amountHint, setWeight, setAmount } = useSet(props);
   const field = { size: onRemove ? ('normal' as const) : ('quiet' as const), onFocus, onBlur };
 
   return (
@@ -102,9 +103,9 @@ export default function SetRow(props: Props) {
         adjustsFontSizeToFit
         accessibilityLabel={previousText ? `Vorige keer ${previousText}` : 'Nog geen vorige keer'}
       >
-        {previousText ?? (onRemove ? '' : '–')}
+        {previousShort ?? (onRemove ? '' : '–')}
       </Text>
-      {logType === 'weight_reps' && (
+      {weight && (
         <NumberField
           {...field}
           style={styles.weight}
@@ -203,7 +204,7 @@ function Stepped({ name, unit, value, suggested, step, min, max, onChange, child
 
 /** The set the user is doing now: large fields, and the one amber button of the screen. */
 export function CurrentSet(props: Props) {
-  const { name, number, set, logType, unit, units } = props;
+  const { name, number, set, weight, unit, units } = props;
   const { amountField, toggle, previousText, weightHint, amountHint, setWeight, setAmount } = useSet(props);
   const label = `${name}, set ${number}`;
 
@@ -213,7 +214,7 @@ export function CurrentSet(props: Props) {
         <Text style={styles.currentTitle}>Set {number}</Text>
         {previousText && <Text style={styles.currentPrevious}>Vorige keer {previousText}</Text>}
       </View>
-      {logType === 'weight_reps' && (
+      {weight && (
         <Stepped
           name={label}
           unit={unitLabel(units)}

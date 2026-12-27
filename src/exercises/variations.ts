@@ -681,9 +681,9 @@ export const VARIATIONS: Partial<Record<GroupKey, Entry[]>> = {
     { id: 'triceps-extension-flat-triceps-bar-medium-grip-neutral', name: 'Skull crusher, triceps bar, middelbrede neutrale greep', logType: 'weight_reps', equipment: 'barbell', aliases: ['lying triceps extension', 'french press', 'Triceps Extension Flat Triceps Bar Medium Grip Neutral'] },
   ],
   forearms: [
-    { id: 'pinch-block-large-one-arm', name: 'Pinch block, groot, één arm', logType: 'time', equipment: 'other', aliases: ['grip', 'Pinch Block Large One-Arm'] },
-    { id: 'pinch-block-small-one-arm', name: 'Pinch block, klein, één arm', logType: 'time', equipment: 'other', aliases: ['grip', 'Pinch Block Small One-Arm'] },
-    { id: 'pinch-card-one-arm', name: 'Pinch card, één arm', logType: 'time', equipment: 'other', aliases: ['grip', 'Pinch Card One-Arm'] },
+    { id: 'pinch-block-large-one-arm', name: 'Pinch block, groot, één arm', logType: 'time', canAddWeight: true, equipment: 'other', aliases: ['grip', 'Pinch Block Large One-Arm'] },
+    { id: 'pinch-block-small-one-arm', name: 'Pinch block, klein, één arm', logType: 'time', canAddWeight: true, equipment: 'other', aliases: ['grip', 'Pinch Block Small One-Arm'] },
+    { id: 'pinch-card-one-arm', name: 'Pinch card, één arm', logType: 'time', canAddWeight: true, equipment: 'other', aliases: ['grip', 'Pinch Card One-Arm'] },
     { id: 'radial-flexion-thors-hammer-one-arm', name: "Radial flexion, Thor's hammer, één arm", logType: 'weight_reps', equipment: 'other', aliases: ['pols', "Radial Flexion Thor's Hammer One-Arm"] },
     { id: 'ulnar-flexion-thors-hammer-one-arm', name: "Ulnar flexion, Thor's hammer, één arm", logType: 'weight_reps', equipment: 'other', aliases: ['pols', "Ulnar Flexion Thor's Hammer One-Arm"] },
     { id: 'wrist-extension-bb', name: 'Reverse wrist curl, barbell', logType: 'weight_reps', equipment: 'barbell', aliases: ['pols', 'Wrist Extension BB'] },
@@ -1056,7 +1056,7 @@ export const VARIATIONS: Partial<Record<GroupKey, Entry[]>> = {
     { id: 'calf-raise-standing-duchaine-db-unilateral', name: 'Duchaine calf raise, dumbbells, één been', logType: 'weight_reps', equipment: 'dumbbell', aliases: ['Calf Raise Standing Duchaine DB Unilateral'] },
   ],
   fullbody: [
-    { id: 'sled-backwards', name: 'Sled drag achterwaarts', logType: 'time', equipment: 'other', aliases: ['slee', 'Sled Backwards'] },
+    { id: 'sled-backwards', name: 'Sled drag achterwaarts', logType: 'time', canAddWeight: true, equipment: 'other', aliases: ['slee', 'Sled Backwards'] },
   ],
   skill: [
     { id: 'front-lever-half-lay', name: 'Half lay front lever', logType: 'time', equipment: 'bar', aliases: ['Front Lever Half Lay'] },

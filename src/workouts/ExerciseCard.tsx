@@ -5,6 +5,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { openActionSheet } from '../components/ActionSheet';
 import { Icon } from '../design-system/Icon';
 import { colors, icon, radius, space, touch, typography } from '../design-system/theme';
+import { takesWeight } from '../exercises/amount';
 import { findExercise } from '../exercises/library';
 import ExerciseOptions, { type Partner } from '../plans/ExerciseOptions';
 import RepsFields from '../plans/RepsFields';
@@ -24,7 +25,7 @@ export function withExtraSet(exercise: DraftExercise, done = false): DraftExerci
 
 type Props = {
   exercise: DraftExercise;
-  /** The sets of the last time the user did this exercise. */
+  /** The sets of last time; see previousSets(). */
   previous: LoggedSet[];
   units: UnitSystem;
   /** The place of the set the user is doing now, when that is in this exercise. */
@@ -44,7 +45,8 @@ export default function ExerciseCard({ exercise, previous, units, current, onCha
   const [panel, setPanel] = useState<'options' | 'remove' | null>(null);
   // Emptying a field makes a set not done, but the row stays as it is while someone types in it.
   const [typing, setTyping] = useState<number | null>(null);
-  const { name, logType, sets } = exercise;
+  const { name, sets } = exercise;
+  const weight = takesWeight(exercise.exerciseId, exercise.logType);
   // A pyramid has a number of reps for every set, also for ones added during the workout.
   const asked = fullTarget(exercise.target);
   const target = asked.reps_per_set ? withSets(asked, sets.length) : asked;
@@ -119,7 +121,7 @@ export default function ExerciseCard({ exercise, previous, units, current, onCha
 
       <View style={styles.sets}>
         {/* The large set names its own numbers. */}
-        {(sets.length > 1 || current === null || removing) && <SetHeader logType={logType} unit={unit} units={units} />}
+        {(sets.length > 1 || current === null || removing) && <SetHeader weight={weight} unit={unit} units={units} />}
         {sets.map((set, i) => {
           const Row = i === current && typing !== i && !removing ? CurrentSet : SetRow;
           return (
@@ -130,7 +132,7 @@ export default function ExerciseCard({ exercise, previous, units, current, onCha
               set={set}
               previous={previous[i]}
               target={target}
-              logType={logType}
+              weight={weight}
               unit={unit}
               units={units}
               onChange={(next) => onChange({ ...exercise, sets: sets.map((s, j) => (j === i ? next : s)) })}

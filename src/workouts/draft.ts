@@ -1,4 +1,4 @@
-import { amountUnit, parseAmount, timeNumber, type AmountUnit } from '../exercises/amount';
+import { amountUnit, parseAmount, takesWeight, timeNumber, type AmountUnit } from '../exercises/amount';
 import { toCheckIn, toReview } from '../checkIns/answers';
 import type { Exercise, LogType } from '../exercises/types';
 import { tidyBlocks } from '../plans/blocks';
@@ -90,10 +90,11 @@ export function plannedText(exercise: DraftExercise, setIndex: number, previous:
   const hint = suggestion(previous, units, target, setIndex, unit);
   // Without a number of last time, a rep range is all there is to say: "8-12".
   const amount = set.amount || hint.amount || amountText(target, setIndex, unit);
-  const weight = exercise.logType === 'weight_reps' ? set.weight || hint.weight : '';
-  if (unit !== 'reps') return amount && `${amount} ${{ minutes: 'min', seconds: 's', steps: 'stappen' }[unit]}`;
-  if (!weight || weight === '0') return amount && `${amount} reps`;
-  return `${weight} ${unitLabel(units)}${amount && ` × ${amount}`}`;
+  const typed = takesWeight(exercise.exerciseId, exercise.logType) ? set.weight || hint.weight : '';
+  const weight = typed && typed !== '0' ? `${typed} ${unitLabel(units)}` : '';
+  // "75 kg × 8" says enough for reps.
+  const name = { reps: weight ? '' : ' reps', minutes: ' min', seconds: ' s', steps: ' stappen' }[unit];
+  return [weight, amount && `${amount}${name}`].filter(Boolean).join(' × ');
 }
 
 /** Ticks a set off, taking over the suggested numbers for fields left empty. null = no reps yet. */
@@ -141,9 +142,9 @@ export function countSets(draft: Draft) {
 }
 
 /** What the user typed, as it is saved. */
-function toLogged(set: DraftSet, logType: LogType, units: UnitSystem, unit: AmountUnit): LoggedSet {
+function toLogged(set: DraftSet, exerciseId: string, logType: LogType, units: UnitSystem, unit: AmountUnit): LoggedSet {
   return {
-    weight_kg: logType === 'weight_reps' ? parseWeight(set.weight, units) : null,
+    weight_kg: takesWeight(exerciseId, logType) ? parseWeight(set.weight, units) : null,
     reps: logType === 'time' ? null : parseAmount(set.amount, 'reps'),
     seconds: logType === 'time' && unit !== 'steps' ? parseAmount(set.amount, unit) : null,
     ...(unit === 'steps' && { steps: parseAmount(set.amount, unit) }),
@@ -204,7 +205,7 @@ export function fromEditable(exercises: DraftExercise[], units: UnitSystem): Log
           const before = set.saved && toFields(set.saved, units, unitOf(e));
           return before?.weight === set.weight && before.amount === set.amount
             ? set.saved!
-            : toLogged(set, e.logType, units, unitOf(e));
+            : toLogged(set, e.exerciseId, e.logType, units, unitOf(e));
         }),
       })),
   );
@@ -234,7 +235,7 @@ export function toWorkout(draft: Draft, now = draft.finishedAt ? new Date(draft.
             target: toLoggedTarget(asked),
             sets: sets
               .filter((s) => s.done)
-              .map((s) => toLogged(s, logType, draft.units, unitOf(exercise))),
+              .map((s) => toLogged(s, exerciseId, logType, draft.units, unitOf(exercise))),
           };
         })
         .filter((e) => e.sets.length > 0),

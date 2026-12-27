@@ -34,7 +34,7 @@ export function useStartWorkout() {
       phase: trainers.length ? 'checkIn' : 'training',
       exercises: planned.flatMap(({ part: _, exercise_id, block, ...target }) => {
         const exercise = findExercise(exercise_id);
-        return exercise ? [newExercise(exercise, previousSets(workouts ?? [], exercise_id), target, block)] : [];
+        return exercise ? [newExercise(exercise, previousSets(workouts ?? [], exercise_id, plan?.id), target, block)] : [];
       }),
     });
     router.push('/workout/active');

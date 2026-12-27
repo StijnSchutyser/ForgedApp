@@ -10,6 +10,7 @@ import TextField, { FieldMessage } from '../../../components/TextField';
 import { useUndo } from '../../../components/UndoBar';
 import { Icon } from '../../../design-system/Icon';
 import { colors, icon, layout, space, surfaces, touch, typography } from '../../../design-system/theme';
+import { takesWeight } from '../../../exercises/amount';
 import { useExercisePicker } from '../../../exercises/ExercisePickerProvider';
 import { findExercise } from '../../../exercises/library';
 import { putBack, tidyBlocks } from '../../../plans/blocks';
@@ -141,6 +142,7 @@ function Editor({ workout, units }: { workout: Workout; units: UnitSystem }) {
 
         {exercises.map((exercise, index) => {
           const { exerciseId, logType, sets } = exercise;
+          const weight = takesWeight(exerciseId, logType);
           const unit = unitOf(exercise);
           return (
             <View key={`${exerciseId}-${index}`} style={styles.card}>
@@ -158,7 +160,7 @@ function Editor({ workout, units }: { workout: Workout; units: UnitSystem }) {
                 </Pressable>
               </View>
               <View style={styles.sets}>
-                <SetHeader logType={logType} unit={unit} units={units} previous={false} />
+                <SetHeader weight={weight} unit={unit} units={units} previous={false} />
                 {sets.map((set, i) => (
                   <SetRow
                     key={i}
@@ -167,7 +169,7 @@ function Editor({ workout, units }: { workout: Workout; units: UnitSystem }) {
                     set={set}
                     previous={undefined}
                     target={fullTarget(undefined)}
-                    logType={logType}
+                    weight={weight}
                     unit={unit}
                     units={units}
                     onChange={(next) => changeSets(index, exerciseId, (all) => all.map((s, j) => (j === i ? next : s)))}

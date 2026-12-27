@@ -6,7 +6,7 @@ import SectionHeading from '../components/SectionHeading';
 import { colors, layout, space, surfaces, typography } from '../design-system/theme';
 import { amountUnit, stepsText, timeAmountText, timeNumber, type AmountUnit } from '../exercises/amount';
 import type { UnitSystem } from '../profile/types';
-import { dateText, setText, shortDate, unitLabel, weightNumber, weightText } from './format';
+import { dateText, setText, shortDate, shortSetText, unitLabel, weightNumber, weightText } from './format';
 import LineChart from './LineChart';
 import { exerciseSessions, personalRecords, sameCount, type ExerciseSession } from './stats';
 import type { LoggedSet, Workout } from './types';
@@ -90,7 +90,7 @@ export default function ExerciseProgress({ exerciseId, workouts, units, onOpen }
         <View style={styles.head}>
           <Text style={styles.eyebrow}>{measure.title}</Text>
           <Text style={styles.metric} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.3}>
-            {setText(record.best, units, unit)}
+            {shortSetText(record.best, units, unit)}
           </Text>
           <Text style={styles.body}>
             {gainText(comparable, measure) ?? `Gehaald op ${dateText(new Date(record.date))}`}
