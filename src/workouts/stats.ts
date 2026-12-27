@@ -58,8 +58,12 @@ export function volumePerWeek(workouts: Workout[], weeks: number, now = new Date
   });
 }
 
-/** Steps and time can't be compared. */
-export const sameCount = (a: LoggedSet, b: LoggedSet) => !a.steps === !b.steps;
+/**
+ * Steps and time can't be compared. Nor can a walk or hold with a weight and one without: before there was
+ * a field for the weight, it was just not written down.
+ */
+export const sameCount = (a: LoggedSet, b: LoggedSet) =>
+  !a.steps === !b.steps && (a.reps !== null || !a.weight_kg === !b.weight_kg);
 
 /** The better of two sets: heavier first, then more reps, then longer or more steps. */
 export function isBetter(set: LoggedSet, than: LoggedSet) {
@@ -85,13 +89,13 @@ export function personalRecords(workouts: Workout[]): PersonalRecord[] {
   const records = new Map<string, PersonalRecord>();
   for (const workout of newestFirst(workouts)) {
     for (const { exercise_id, name, sets } of workout.exercises) {
-      for (const set of sets) {
-        const record = records.get(exercise_id);
-        const date = workout.started_at;
-        if (!record) records.set(exercise_id, { exerciseId: exercise_id, name, best: set, date });
-        // Going back in time: an equal set was done earlier.
-        else if (sameCount(record.best, set) && !isBetter(record.best, set)) Object.assign(record, { best: set, date });
-      }
+      const set = bestOf(sets);
+      if (!set) continue;
+      const record = records.get(exercise_id);
+      const date = workout.started_at;
+      if (!record) records.set(exercise_id, { exerciseId: exercise_id, name, best: set, date });
+      // Going back in time: an equal set was done earlier.
+      else if (sameCount(record.best, set) && !isBetter(record.best, set)) Object.assign(record, { best: set, date });
     }
   }
   return [...records.values()];
@@ -103,8 +107,14 @@ export const newestRecords = (workouts: Workout[]) =>
 
 export type NewRecord = { exerciseId: string; name: string; best: LoggedSet; previous: LoggedSet };
 
-export const bestOf = (sets: LoggedSet[]) =>
-  sets.reduce<LoggedSet | null>((best, set) => (!best || isBetter(set, best) ? set : best), null);
+/** The best set of a workout. When only some have a weight, the ones without were a warm-up. */
+export function bestOf(sets: LoggedSet[]) {
+  const weighted = sets.filter((set) => set.weight_kg);
+  return (weighted.length ? weighted : sets).reduce<LoggedSet | null>(
+    (best, set) => (!best || isBetter(set, best) ? set : best),
+    null,
+  );
+}
 
 /** The exercises that went better than ever in this workout. The first time an exercise is done is no record. */
 export function newRecords(workout: Workout, workouts: Workout[]): NewRecord[] {
@@ -126,10 +136,15 @@ export function exerciseSessions(workouts: Workout[], exerciseId: string): Exerc
   });
 }
 
-/** The sets of the last time the user did this exercise. */
-export function previousSets(workouts: Workout[], exerciseId: string): LoggedSet[] {
+/**
+ * The sets of the last time the user did this exercise. With a plan that is the last time in that plan:
+ * another one may ask for other reps, and so another weight. Not done in it yet: the last time at all.
+ */
+export function previousSets(workouts: Workout[], exerciseId: string, planId: string | null = null): LoggedSet[] {
   const sameExercise = (e: LoggedExercise) => e.exercise_id === exerciseId && e.sets.length > 0;
-  for (const workout of newestFirst(workouts)) {
+  const newest = newestFirst(workouts);
+  const inPlan = planId ? newest.filter((w) => w.plan_id === planId) : [];
+  for (const workout of [...inPlan, ...newest]) {
     const found = workout.exercises.find(sameExercise);
     if (found) return found.sets;
   }

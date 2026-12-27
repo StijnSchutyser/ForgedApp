@@ -23,6 +23,10 @@ export function amountUnit(exerciseId: string, logType = findExercise(exerciseId
   return findExercise(exerciseId)?.inMinutes ? 'minutes' : 'seconds';
 }
 
+/** Whether a set has a weight to fill in. Asks the library too, so it also counts for workouts from before canAddWeight. */
+export const takesWeight = (exerciseId: string, logType: LogType) =>
+  logType === 'weight_reps' || !!findExercise(exerciseId)?.canAddWeight;
+
 /** Seconds as the number to show: 1800 is "30" minutes, 150 is "2,5". */
 export function timeNumber(seconds: number, unit: AmountUnit): string {
   return unit === 'minutes' ? String(roundTo(seconds / 60, 2)).replace('.', ',') : String(seconds);

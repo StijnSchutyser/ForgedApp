@@ -1,4 +1,4 @@
-import { stepsText, timeAmountText, type AmountUnit } from '../exercises/amount';
+import { stepsText, timeAmountText, timeNumber, type AmountUnit } from '../exercises/amount';
 import { roundTo } from '../onboarding/units';
 import { dayNumber } from '../lib/weeks';
 import type { UnitSystem } from '../profile/types';
@@ -56,11 +56,42 @@ export function parseWeight(text: string, units: UnitSystem): number | null {
   return roundTo(units === 'imperial' ? value / LB_PER_KG : value, 2);
 }
 
-/** "80 kg × 8", "12 reps", "45 s", "30 min" or "40 stappen". */
+/** "80 kg × 8", "12 reps", "45 s", "30 min", "40 stappen" or "24 kg × 40 stappen". */
 export function setText(set: LoggedSet, units: UnitSystem, unit: AmountUnit) {
-  if (set.steps) return stepsText(set.steps);
-  if (set.seconds !== null) return timeAmountText(set.seconds, unit);
-  return set.weight_kg ? `${weightText(set.weight_kg, units)} × ${set.reps}` : `${set.reps} reps`;
+  return setsSummary([set], units, unit);
+}
+
+/** The same in little room: "24 kg × 40", where it is clear that these are steps. */
+export function shortSetText(set: LoggedSet, units: UnitSystem, unit: AmountUnit) {
+  return set.steps && set.weight_kg ? `${weightText(set.weight_kg, units)} × ${set.steps}` : setText(set, units, unit);
+}
+
+/** All sets of an exercise on one line, the weight once as long as it stays the same: "60 kg × 8, 8 · 65 kg × 6". */
+export function setsSummary(sets: LoggedSet[], units: UnitSystem, unit: AmountUnit) {
+  const groups: LoggedSet[][] = [];
+  for (const set of sets) {
+    const last = groups.at(-1);
+    const fits = last && (last[0].weight_kg || null) === (set.weight_kg || null) && !last[0].steps === !set.steps;
+    if (fits) last.push(set);
+    else groups.push([set]);
+  }
+  return groups
+    .map((group) => {
+      const { weight_kg } = group[0];
+      const amounts = amountsText(group, unit, !weight_kg);
+      // "60 kg ×" stays together at the end of a line.
+      return weight_kg ? `${weightText(weight_kg, units)} ×`.replaceAll(' ', '\u00a0') + ` ${amounts}` : amounts;
+    })
+    .join(' · ');
+}
+
+/** "8, 8, 7 reps", "45, 40 s" or "40 stappen"; after a weight, reps go without their name. */
+function amountsText(sets: LoggedSet[], unit: AmountUnit, nameReps: boolean) {
+  const before = (numbers: (string | number | null)[]) => numbers.slice(0, -1).map((n) => `${n}, `).join('');
+  const last = sets.at(-1)!;
+  if (last.steps) return before(sets.map((s) => s.steps ?? 0)) + stepsText(last.steps);
+  if (last.seconds !== null) return before(sets.map((s) => timeNumber(s.seconds ?? 0, unit))) + timeAmountText(last.seconds, unit);
+  return `${before(sets.map((s) => s.reps))}${last.reps}${nameReps ? ' reps' : ''}`;
 }
 
 /** "di 22 dec" */

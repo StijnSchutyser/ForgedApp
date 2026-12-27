@@ -6,7 +6,7 @@ import { Icon } from '../design-system/Icon';
 import { colors, icon, radius, space, surfaces, typography } from '../design-system/theme';
 import { amountUnit } from '../exercises/amount';
 import type { UnitSystem } from '../profile/types';
-import { setText } from '../workouts/format';
+import { shortSetText } from '../workouts/format';
 import { isBetter } from '../workouts/stats';
 import type { ComparedExercise } from './compare';
 import { barLengths, differenceText } from './text';
@@ -30,7 +30,7 @@ export default function ExerciseComparisons({ exercises, units, onOpen }: Props)
         const up = isBetter(now, then);
         const down = isBetter(then, now);
         const [thenLength, nowLength] = barLengths(then, now);
-        const [thenText, nowText] = [setText(then, units, unit), setText(now, units, unit)];
+        const [thenText, nowText] = [shortSetText(then, units, unit), shortSetText(now, units, unit)];
         const spoken = `${name}: ${difference}. Toen ${thenText}, nu ${nowText}.`;
         const content = (
           <>

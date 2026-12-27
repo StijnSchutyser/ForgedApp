@@ -86,7 +86,7 @@ export default function ActiveWorkoutScreen() {
     router.push('/workout/rest');
   }, [rest, draft?.restSmall]);
 
-  const previousFor = (exerciseId: string) => previousSets(workouts ?? [], exerciseId);
+  const previousFor = (exerciseId: string) => previousSets(workouts ?? [], exerciseId, draft?.planId);
 
   function changeExercises(change: (exercises: DraftExercise[]) => DraftExercise[]) {
     setDraft((now) => now && { ...now, exercises: change(now.exercises) });

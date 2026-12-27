@@ -94,11 +94,13 @@ In een lopende workout is één set aan de beurt (`CurrentSet`): grote velden en
 
 De velden van die set zijn groot en wit, ook als het getal van het schema of de vorige keer komt: "klaar" neemt het over. De knoppen − en + ernaast doen 2,5 kg (5 lb), 1 rep, 5 seconden of 1 minuut, zodat het zonder toetsenbord kan. Tijdens de rust staat bij de volgende set ook het gewicht en het aantal reps, om alvast de juiste schijven te nemen.
 
+"Vorige keer" is de laatste keer in hetzelfde schema; stond de oefening daar nog niet in, dan de laatste keer in eender welke workout (`previousSets` in `src/workouts/stats.ts`). Op de pagina van een schema staan alle sets van toen op één regel, het gewicht één keer zolang het gelijk blijft: "60 kg × 8, 8 · 65 kg × 6". Die regel is wit, wat gevraagd wordt blijft grijs.
+
 Een lijst (`ListSection`) heeft op elk platform een dunne lijn tussen de rijen. Een rij met een pijltje opent iets, een rij zonder is alleen om te lezen.
 
 Een schema openen toont een rustige leespagina (`PlanDetails`) met "Start" onderaan; bewerken is een eigen pagina. Van volgorde wisselen kan door een oefening vast te houden en te slepen (`SortableList`), ook binnen een superset, én met pijltjes (`PartOrder`): iets wat enkel met een gebaar kan, bestaat niet. Tijdens het slepen toont dat onderdeel enkel de titels.
 
-Reps, tijd en rust kunnen vast zijn of van–tot (`src/plans/targets.ts`). Bij een rust van 1–3 minuten telt de timer af vanaf 3 minuten en zegt hij na 1 minuut "Je mag al verder"; het signaal komt pas op het einde. Een oefening met `canCountSteps` (de farmer's walk) kan ook in stappen. Stappen en tijd worden nooit met elkaar vergeleken, ook niet voor een record.
+Reps, tijd en rust kunnen vast zijn of van–tot (`src/plans/targets.ts`). Bij een rust van 1–3 minuten telt de timer af vanaf 3 minuten en zegt hij na 1 minuut "Je mag al verder"; het signaal komt pas op het einde. Een oefening met `canCountSteps` (de farmer's walk) kan ook in stappen. Stappen en tijd worden nooit met elkaar vergeleken, ook niet voor een record. Een oefening met `canAddWeight` (farmer's walk, slee, plank met gewicht, grip) heeft naast tijd of stappen ook een veld voor het gewicht. Leeg laten mag. Een keer met en een keer zonder gewicht worden ook niet vergeleken.
 
 "Client's choice" (`Plan.client_choice`, onderdeel `choice`) kan enkel een Personal Trainer toevoegen, in een schema voor een klant. De klant kiest er zelf oefeningen op de leespagina van het schema, en die blijven bewaard.
 

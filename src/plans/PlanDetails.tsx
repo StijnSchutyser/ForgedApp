@@ -8,7 +8,7 @@ import { Icon } from '../design-system/Icon';
 import { colors, icon, space, typography } from '../design-system/theme';
 import { exerciseName } from '../exercises/library';
 import type { UnitSystem } from '../profile/types';
-import { dateText, setsText, setText } from '../workouts/format';
+import { dateText, setsSummary, setsText } from '../workouts/format';
 import { previousSets } from '../workouts/stats';
 import type { Workout } from '../workouts/types';
 import { blockName, groupBlocks } from './blocks';
@@ -28,29 +28,31 @@ type Props = {
 
 const CHOICE_TEXT = 'Je Personal Trainer laat dit deel aan jou. Voeg hier zelf nog oefeningen toe.';
 
-/** A plan to read, just before training: only the parts that are filled in, with last time's weight. */
+/** A plan to read, just before training: only the parts that are filled in, with every set of last time. */
 export default function PlanDetails({ plan, workouts, units, onChoose, choosing = false }: Props) {
   const sets = plannedSets(plan);
-  const last = lastDone(plan, workouts);
-  const facts = [exercisesText(plan), sets > 0 && setsText(sets), last && `laatst op ${dateText(last)}`];
+  const lastTime = lastDone(plan, workouts);
+  const facts = [exercisesText(plan), sets > 0 && setsText(sets), lastTime && `laatst op ${dateText(lastTime)}`];
 
   function row(exercise: PlanExercise) {
     const { exercise_id, block, note } = exercise;
     const unit = targetUnit(exercise_id, exercise);
-    const best = previousSets(workouts, exercise_id)[0];
+    const previous = previousSets(workouts, exercise_id, plan.id);
     const { tempo } = tidyTarget(exercise);
-    const details = [
-      best && `Vorige keer ${best.weight_kg ? setText(best, units, unit).split(' × ')[0] : setText(best, units, unit)}`,
+    const options = [
       // The rest of a superset comes after the round, and is in its title.
       !block && (restText(exercise) === 'geen' ? 'geen rust' : `rust ${restText(exercise)}`),
       tempo && `tempo ${tempo}`,
-    ].filter(Boolean);
-    const line = details.join(' · ');
+    ]
+      .filter(Boolean)
+      .join(' · ');
+    const last = previous.length > 0 && `Vorige keer ${setsSummary(previous, units, unit)}`;
+    const about = [options && options[0].toUpperCase() + options.slice(1), note].filter(Boolean).join('\n');
     return (
       <ListRow
         key={exercise_id}
         label={exerciseName(exercise_id)}
-        detail={[line && line[0].toUpperCase() + line.slice(1), note].filter(Boolean).join('\n')}
+        detail={last ? <Details text={[last, about].filter(Boolean).join('\n')} last={last} about={about} /> : about}
         // "4 × 8" says enough for reps; the unit stays for time.
         value={targetText(exercise, unit).replace(/ reps$/, '') || undefined}
       />
@@ -111,11 +113,23 @@ export default function PlanDetails({ plan, workouts, units, onChoose, choosing 
   );
 }
 
+/** What was done last time stands out from what was asked. `text` is what a screen reader says. */
+function Details({ last, about }: { text: string; last: string; about: string }) {
+  return (
+    <>
+      <Text style={styles.last}>{last}</Text>
+      {!!about && <Text style={styles.about}>{about}</Text>}
+    </>
+  );
+}
+
 const styles = StyleSheet.create({
   head: { gap: space[3] },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
   facts: { ...typography.body, fontVariant: ['tabular-nums'], color: colors.textSecondary },
   description: { ...typography.body, color: colors.textPrimary },
+  last: { ...typography.caption, fontVariant: ['tabular-nums'], color: colors.textPrimary },
+  about: { ...typography.caption, color: colors.textMuted },
   part: { gap: space[3] },
   block: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingHorizontal: space[4], paddingVertical: space[3] },
   blockText: { ...typography.label, flex: 1, color: colors.textSecondary },

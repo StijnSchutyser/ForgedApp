@@ -18,7 +18,8 @@ export function useRest() {
   function nextNumbers() {
     if (!draft || !next) return '';
     const exercise = draft.exercises[next.exercise];
-    return plannedText(exercise, next.set, previousSets(workouts ?? [], exercise.exerciseId)[next.set], draft.units);
+    const previous = previousSets(workouts ?? [], exercise.exerciseId, draft.planId);
+    return plannedText(exercise, next.set, previous[next.set], draft.units);
   }
 
   const change = (update: (rest: Rest) => Rest | null) =>
