@@ -110,7 +110,7 @@ export default function ClientsScreen() {
       <ListRow
         key={client.client_id}
         label={nameOf(client)}
-        oneLine
+        oneLine="label"
         detail={
           newsOf(client).length > 0 ? (
             <Warning text={signalsText(newsOf(client))} />

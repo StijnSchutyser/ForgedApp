@@ -78,6 +78,7 @@ export default function ProAccountContent({ onStopped }: { onStopped?: () => voi
         <ListRow
           label="Praktijknaam"
           value={account.business_name ?? 'Toevoegen'}
+          oneLine="value"
           onPress={() => router.push('/business-name')}
         />
       </ListSection>

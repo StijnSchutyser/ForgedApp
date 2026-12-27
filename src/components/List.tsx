@@ -63,8 +63,11 @@ type RowProps = {
   onPress?: () => void;
   disabled?: boolean;
   destructive?: boolean;
-  /** Keeps the label and the value on one line and cuts a long one, e.g. a name or an email address. */
-  oneLine?: boolean;
+  /**
+   * Keeps the row on one line. Names the side that can get long and is then cut:
+   * the value (e.g. an email address after a fixed label) or the label (e.g. the name of a client).
+   */
+  oneLine?: 'value' | 'label';
   /** For a row that is ticked on and off; put the tick itself in trailing. */
   checked?: boolean;
   /** For a row that opens and closes something below it. */
@@ -87,7 +90,7 @@ export function ListRow({
   onPress,
   disabled = false,
   destructive = false,
-  oneLine = false,
+  oneLine,
   checked,
   expanded,
   accessibilityHint,
@@ -96,7 +99,7 @@ export function ListRow({
   const content = (
     <>
       {leading}
-      <View style={styles.text}>
+      <View style={oneLine === 'value' ? styles.fixedText : styles.text}>
         <Text style={[styles.label, destructive && styles.destructive, disabled && styles.muted]} numberOfLines={oneLine ? 1 : undefined}>
           {label}
         </Text>
@@ -107,7 +110,7 @@ export function ListRow({
           <Badge label={badge} />
         ) : (
           value !== undefined && (
-            <Text style={styles.value} numberOfLines={oneLine ? 1 : 2}>
+            <Text style={[styles.value, oneLine === 'value' && styles.cutValue]} numberOfLines={oneLine ? 1 : 2}>
               {value}
             </Text>
           )
@@ -176,6 +179,8 @@ const styles = StyleSheet.create({
   },
   pressed: { backgroundColor: colors.surfaceRaised },
   text: { flex: 1 },
+  // As wide as the label itself; the limit only matters with very large text.
+  fixedText: { flexShrink: 0, maxWidth: '70%' },
   label: { ...rowTitle, color: colors.textPrimary },
   detail: { ...typography.caption, color: colors.textMuted },
   value: {
@@ -185,6 +190,8 @@ const styles = StyleSheet.create({
     textAlign: 'right',
     color: colors.textMuted,
   },
+  // Takes what the label leaves.
+  cutValue: { flex: 1, maxWidth: undefined },
   destructive: { color: colors.danger, textAlign: 'center' },
   muted: { color: colors.disabledContent },
   badge: {
