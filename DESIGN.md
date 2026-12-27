@@ -122,6 +122,8 @@ Klanten van een trainer krijgen vragen vóór en na hun workout (`src/checkIns/`
 
 Een schema maken of aanpassen gebeurt altijd in `src/plans/PlanEditor.tsx`, voor je eigen schema's en voor die van een klant. Het toont Krachttraining en de onderdelen met oefeningen; de rest zit achter "Onderdeel toevoegen", en de tags zijn dichtgeklapt. Wat een trainer ziet en mag aanpassen, staat voor de klant in `src/app/link-trainer.tsx`; hou die lijst gelijk met de SQL-functies `client_details()`, `client_forms_of()`, `save_client_plan()`, `send_client_report()` en `reply_to_workout()`.
 
+Wie voor het eerst zelf een schema maakt, krijgt bovenaan de vraag of er hulp nodig is (`src/plans/PlanGuide.tsx`). De uitleg heeft vier stappen en staat telkens naast het deel van het scherm waarover het gaat; niets wordt afgedekt en alles blijft bruikbaar. Schema's van een Personal Trainer tellen niet mee, en in een schema voor een klant verschijnt de vraag nooit. Na weigeren, stoppen of opslaan komt ze niet terug.
+
 De PAR-Q en het intakeformulier staan in `src/forms/questions.ts`, het medische advies bij de PAR-Q in `src/forms/parqAdvice.ts`. De vragen en het advies komen uit de documenten van Stijn: verander de medische inhoud niet op eigen houtje, en verander nooit een `id`, want bewaarde antwoorden gebruiken die. Een formulier invullen gebeurt in delen, met één kaart per vraag en zonder gloed.
 
 Het profiel, de schema's en de workouts blijven op het toestel bewaard (`src/lib/saved.ts`), zodat de app zonder internet opent en een workout kan starten. Bij uitloggen verdwijnt die kopie. Lukt het laden niet en is er niets bewaard, toon dan altijd een uitleg met "Opnieuw proberen", nooit een spinner zonder einde.

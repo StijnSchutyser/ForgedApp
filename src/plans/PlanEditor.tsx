@@ -23,6 +23,7 @@ import { blockName, groupBlocks, linkToBlock, type Placed, putBack, tidyBlocks, 
 import { RestPicker, type Partner } from './ExerciseOptions';
 import PartOrder from './PartOrder';
 import SortableList, { type Sorting } from './SortableList';
+import PlanGuide, { GuideOffer, guideStep, type GuideStep } from './PlanGuide';
 import PlanExerciseRow, { SetsField } from './PlanExerciseRow';
 import TagPicker from './TagPicker';
 import { suggestTags } from './tags';
@@ -70,12 +71,23 @@ type Props = {
   onSave: (input: PlanInput) => Promise<void>;
   /** Without it, the plan can't be deleted here. */
   onDelete?: () => Promise<void>;
+  /** Offers help with a first plan. Called when the user turns that down or stops it. */
+  onGuideEnd?: () => void;
   /** After saving or deleting: leave the screen. */
   onDone: (kind: 'save' | 'delete') => void;
 };
 
 /** The page to make or change a plan, for the user's own plans and those of a trainer's client. */
-export default function PlanEditor({ plan: initial, ownTags, forClient = false, saveLabel, onSave, onDelete, onDone }: Props) {
+export default function PlanEditor({
+  plan: initial,
+  ownTags,
+  forClient = false,
+  saveLabel,
+  onSave,
+  onDelete,
+  onGuideEnd,
+  onDone,
+}: Props) {
   const [plan] = useState(initial);
   const [name, setName] = useState(plan?.name ?? '');
   const [description, setDescription] = useState(plan?.description ?? '');
@@ -91,11 +103,17 @@ export default function PlanEditor({ plan: initial, ownTags, forClient = false, 
   const [dragging, setDragging] = useState(false);
   const scroll = useRef<ScrollViewInstance>(null);
   const scrolled = useRef(0);
+  /** The step of the guide that was scrolled to, so typing in the page doesn't scroll again. */
+  const shownStep = useRef<GuideStep | null>(null);
   const { height } = useWindowDimensions();
   const [clientChoice, setClientChoice] = useState(plan?.client_choice ?? false);
   /** Shows the parts that aren't in the plan yet. */
   const [addingPart, setAddingPart] = useState(false);
   const [tagsOpen, setTagsOpen] = useState(false);
+  /** The steps of the guide the user went past; null when the guide isn't running. */
+  const [passed, setPassed] = useState<GuideStep[] | null>(null);
+  const step = onGuideEnd && passed ? guideStep(passed, exercises.length > 0) : null;
+  const pass = (finished: GuideStep) => setPassed((steps) => steps && [...steps, finished]);
 
   // Almost every plan has strength; the other parts are there once they have an exercise.
   const isUsed = ({ key }: (typeof PLAN_PARTS)[number]) =>
@@ -183,6 +201,12 @@ export default function PlanEditor({ plan: initial, ownTags, forClient = false, 
     scroll.current?.scrollTo({ y: Math.max(0, scrolled.current + top - EDGE), animated: true });
   }
 
+  /** A step of the guide, in the place it is about. */
+  function guide(at: GuideStep, action?: { label: string; onPress: () => void; disabled?: boolean }) {
+    if (step !== at || !onGuideEnd) return null;
+    return <PlanGuide key={at} step={at} action={action} onStop={onGuideEnd} />;
+  }
+
   function choose(part: PartKey) {
     pickExercises({
       // Everything fits Client's choice, so no exercises go first there.
@@ -268,6 +292,8 @@ export default function PlanEditor({ plan: initial, ownTags, forClient = false, 
         keyboardDismissMode="on-drag"
         scrollEnabled={!dragging}
       >
+        {onGuideEnd && !passed && <GuideOffer onStart={() => setPassed([])} onDecline={onGuideEnd} />}
+        {guide('name', { label: 'Volgende', onPress: () => pass('name'), disabled: !name.trim() })}
         <View style={styles.fields}>
           <TextField
             label="Naam"
@@ -289,6 +315,20 @@ export default function PlanEditor({ plan: initial, ownTags, forClient = false, 
           />
         </View>
 
+        {(step === 'exercises' || step === 'targets') && (
+          // Its place is only known here, once the step before it is gone from the page.
+          <View
+            key={step}
+            onLayout={({ nativeEvent }) => {
+              if (shownStep.current === step) return;
+              shownStep.current = step;
+              scroll.current?.scrollTo({ y: nativeEvent.layout.y - layout.screenMargin, animated: true });
+            }}
+          >
+            {guide('exercises', { label: 'Oefeningen kiezen', onPress: () => choose('strength') })}
+            {guide('targets', { label: 'Volgende', onPress: () => pass('targets') })}
+          </View>
+        )}
         <View style={styles.section}>
           <SectionHeading>Onderdelen</SectionHeading>
           <Linked>
@@ -421,6 +461,7 @@ export default function PlanEditor({ plan: initial, ownTags, forClient = false, 
       <View style={styles.footer}>
         {error && <FieldMessage text={error} />}
         {undoBar}
+        {guide('save')}
         <PrimaryButton
           label={saveLabel}
           onPress={save}
