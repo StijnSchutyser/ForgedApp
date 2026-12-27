@@ -115,6 +115,7 @@ const LIBRARY: Record<GroupKey, Entry[]> = {
     { id: 'side-plank', name: 'Zijwaartse plank', logType: 'time', equipment: 'none', aliases: ['side plank'] },
     { id: 'plank-shoulder-tap', name: 'Plank met schoudertik', logType: 'reps', equipment: 'none', aliases: ['shoulder taps'] },
     { id: 'weighted-plank', name: 'Plank met gewicht', logType: 'time', equipment: 'other', aliases: ['weighted plank'] },
+    { id: 'plank-pull-through', name: 'Plank pull-through', logType: 'weight_reps', equipment: 'dumbbell', aliases: ['plank drag', 'dumbbell drag', 'kettlebell', 'doortrekken'] },
     { id: 'hollow-hold', name: 'Hollow hold', logType: 'time', equipment: 'none' },
     { id: 'dead-bug', name: 'Dead bug', logType: 'reps', equipment: 'none', parts: ['strength', 'warmup'] },
     { id: 'crunch', name: 'Crunch', logType: 'reps', equipment: 'none' },
