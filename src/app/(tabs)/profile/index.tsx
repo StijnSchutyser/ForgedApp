@@ -71,10 +71,10 @@ function PersonalProfile() {
         <ListRow
           label="Naam"
           value={hasName ? name : 'Toevoegen'}
-          oneLine
+          oneLine="value"
           onPress={() => router.push('/profile-name')}
         />
-        <ListRow label="E-mailadres" value={email} oneLine />
+        <ListRow label="E-mailadres" value={email} oneLine="value" />
       </ListSection>
 
       <ListSection title="Over jou">
