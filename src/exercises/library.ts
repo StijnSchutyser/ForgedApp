@@ -232,6 +232,7 @@ const LIBRARY: Record<GroupKey, Entry[]> = {
     { id: 'single-leg-stand-eyes-closed', name: 'Op één been staan, ogen dicht', logType: 'time', equipment: 'none', aliases: ['single leg stand'] },
     { id: 'tandem-walk', name: 'Koorddanserspas', logType: 'time', equipment: 'none', aliases: ['tandem walk', 'heel to toe'] },
     { id: 'single-leg-reach', name: 'Reiken op één been', logType: 'reps', equipment: 'none', aliases: ['single leg reach'] },
+    { id: 'single-leg-lift-and-chop', name: 'Single-leg balance met lift & chop', logType: 'weight_reps', equipment: 'other', aliases: ['op één been staan', 'lift and chop', 'woodchop', 'houthakker', 'medicijnbal', 'dumbbell', 'kabel'] },
     { id: 'y-balance', name: 'Y-balans reiken', logType: 'reps', equipment: 'none', aliases: ['y-balance', 'star excursion'] },
     { id: 'balance-board', name: 'Balansbord', logType: 'time', equipment: 'other', aliases: ['balance board'] },
     { id: 'bosu-squat', name: 'Squat op bosu', logType: 'reps', equipment: 'other', aliases: ['kniebuiging'] },
