@@ -129,6 +129,9 @@ const styles = StyleSheet.create({
     minHeight: HEIGHT - BORDER * 2,
     paddingVertical: 0,
     color: colors.textPrimary,
+    // The edge around it already shows the focus; a browser would draw a second one.
+    outlineStyle: 'solid',
+    outlineWidth: 0,
   },
   // Text that wraps starts at the top; this centres the first line in the field.
   multiline: { paddingTop: space[3], paddingBottom: space[2], textAlignVertical: 'top' },

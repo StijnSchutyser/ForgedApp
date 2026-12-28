@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import EmptyState from '../../../components/EmptyState';
-import { colors, layout } from '../../../design-system/theme';
+import { layout } from '../../../design-system/theme';
 import ClientMissing from '../../../pro/ClientMissing';
 import { useClient } from '../../../pro/ClientsProvider';
 import { useProfile } from '../../../profile/ProfileProvider';
@@ -54,6 +54,6 @@ export default function ClientProgressScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  safe: { flex: 1 },
   content: { padding: layout.screenMargin, gap: layout.sectionGap },
 });

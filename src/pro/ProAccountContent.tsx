@@ -8,6 +8,7 @@ import { openActionSheet } from '../components/ActionSheet';
 import { Badge, ListRow, ListSection } from '../components/List';
 import ProfileHeader from '../components/ProfileHeader';
 import { FieldMessage } from '../components/TextField';
+import { useTabBarRoom } from '../design-system/tabBar';
 import { colors, layout, typography } from '../design-system/theme';
 import { displayName } from '../profile/format';
 import { useProfile } from '../profile/ProfileProvider';
@@ -23,6 +24,7 @@ export default function ProAccountContent({ onStopped }: { onStopped?: () => voi
   const { profile } = useProfile();
   const { account, refresh } = usePro();
   const photo = useProfilePhoto();
+  const room = useTabBarRoom();
   const [stopping, setStopping] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -59,8 +61,7 @@ export default function ProAccountContent({ onStopped }: { onStopped?: () => voi
 
   return (
     <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.container}
+      contentContainerStyle={[styles.container, { paddingBottom: layout.screenMargin + room }]}
       contentInsetAdjustmentBehavior="automatic"
     >
       <ProfileHeader
@@ -104,7 +105,6 @@ export default function ProAccountContent({ onStopped }: { onStopped?: () => voi
 }
 
 const styles = StyleSheet.create({
-  screen: { backgroundColor: colors.surfaceCanvas },
   container: { padding: layout.screenMargin, gap: layout.sectionGap },
   email: { ...typography.caption, color: colors.textMuted, textAlign: 'center' },
 });

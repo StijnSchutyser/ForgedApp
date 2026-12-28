@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import PageIntro from '../components/PageIntro';
-import { colors, layout } from '../design-system/theme';
+import { layout } from '../design-system/theme';
 import type { UnitSystem } from '../profile/types';
 import RecordRows from './RecordRows';
 import { newestRecords } from './stats';
@@ -33,6 +33,6 @@ export default function RecordsPage({ workouts, units, onOpen }: Props) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  safe: { flex: 1 },
   content: { padding: layout.screenMargin, gap: layout.sectionGap },
 });

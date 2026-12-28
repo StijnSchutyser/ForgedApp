@@ -4,7 +4,8 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { openActionSheet } from '../components/ActionSheet';
 import { Icon } from '../design-system/Icon';
-import { colors, icon, radius, space, touch, typography } from '../design-system/theme';
+import { linear } from '../design-system/gradient';
+import { colors, gradients, icon, radius, space, touch, typography } from '../design-system/theme';
 import { takesWeight } from '../exercises/amount';
 import { findExercise } from '../exercises/library';
 import ExerciseOptions, { type Partner } from '../plans/ExerciseOptions';
@@ -129,6 +130,7 @@ export default function ExerciseCard({ exercise, previous, units, current, onCha
               key={i}
               name={name}
               number={i + 1}
+              count={exercise.sets.length}
               set={set}
               previous={previous[i]}
               target={target}
@@ -236,6 +238,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.brandPrimary,
+    backgroundImage: linear(gradients.tile),
   },
 });

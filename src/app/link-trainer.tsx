@@ -204,7 +204,7 @@ export default function LinkTrainerScreen() {
                 key={trainer.trainer_id}
                 label={nameOf(trainer)}
                 detail={`Sinds ${shortDate(new Date(trainer.linked_at))}`}
-                leading={<Avatar uri={trainer.avatar_url} name={nameOf(trainer)} size={40} />}
+                leading={<Avatar uri={trainer.avatar_url} name={nameOf(trainer)} seed={trainer.trainer_id} size={40} />}
                 trailing={<Text style={styles.stop}>Stoppen</Text>}
                 accessibilityHint="Vraagt of je de koppeling wil stoppen"
                 onPress={() => confirmUnlink(trainer, session.user.id)}
@@ -283,7 +283,7 @@ function CodeCard({ code, onRenew, renewing }: { code: LinkCode; onRenew: () => 
 const QR_MAX = 300;
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  safe: { flex: 1 },
   content: { padding: layout.screenMargin, gap: layout.sectionGap },
   centered: { flexGrow: 1, justifyContent: 'center', padding: layout.screenMargin },
   footer: { paddingHorizontal: layout.screenMargin, paddingTop: space[3], paddingBottom: space[2], gap: space[2] },

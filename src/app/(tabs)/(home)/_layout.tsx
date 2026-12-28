@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router';
 
-import { mainScreenOptions, stackScreenOptions } from '../../../design-system/navigation';
+import { homeLayout, mainScreenOptions, stackScreenOptions } from '../../../design-system/navigation';
 
 /**
  * Native tabs have no header of their own, so the Home tab gets a native Stack.
@@ -9,7 +9,7 @@ import { mainScreenOptions, stackScreenOptions } from '../../../design-system/na
  */
 export default function HomeLayout() {
   return (
-    <Stack screenOptions={stackScreenOptions}>
+    <Stack screenOptions={stackScreenOptions} screenLayout={homeLayout}>
       <Stack.Screen name="index" options={{ title: 'Home', ...mainScreenOptions }} />
     </Stack>
   );

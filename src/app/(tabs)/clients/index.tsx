@@ -9,6 +9,7 @@ import GlassIconButton from '../../../components/GlassIconButton';
 import { ListRow, ListSection } from '../../../components/List';
 import ScreenScroll from '../../../components/ScreenScroll';
 import SearchField from '../../../components/SearchField';
+import StepMeter from '../../../components/StepMeter';
 import Warning from '../../../components/Warning';
 import { colors, layout, space, typography } from '../../../design-system/theme';
 import { matches } from '../../../lib/text';
@@ -32,7 +33,7 @@ const plural = (days: number) => (days === 1 ? 'dag' : 'dagen');
 function week({ recent_workouts, weekly_goal }: Client) {
   const days = trainedDaysThisWeek(recent_workouts.map((started_at) => ({ started_at }))).filter(Boolean).length;
   const text = weekly_goal ? `${days} van ${weekly_goal}` : `${days} ${plural(days)}`;
-  return { text, spoken: `deze week ${text}${weekly_goal ? ` ${plural(weekly_goal)}` : ''}` };
+  return { days, text, spoken: `deze week ${text}${weekly_goal ? ` ${plural(weekly_goal)}` : ''}` };
 }
 
 /** How many days ago the last workout was; null when there is none yet. */
@@ -104,7 +105,7 @@ export default function ClientsScreen() {
   const onTrack = found.filter((client) => !needsAttention(client));
 
   function row(client: Client) {
-    const { text, spoken } = week(client);
+    const { days: trained, text, spoken } = week(client);
     const away = days.get(client);
     return (
       <ListRow
@@ -121,8 +122,9 @@ export default function ClientsScreen() {
           )
         }
         value={text}
+        meter={client.weekly_goal ? <StepMeter done={trained} total={client.weekly_goal} /> : undefined}
         spokenValue={spoken}
-        leading={<Avatar uri={client.avatar_url} name={nameOf(client)} size={40} />}
+        leading={<Avatar uri={client.avatar_url} name={nameOf(client)} seed={client.client_id} size={40} />}
         accessibilityHint="Opent het profiel van je klant"
         onPress={() => router.push({ pathname: '/client/[id]', params: { id: client.client_id } })}
       />
@@ -162,7 +164,7 @@ export default function ClientsScreen() {
 }
 
 const styles = StyleSheet.create({
-  loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceCanvas },
+  loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   head: { gap: space[4] },
   top: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   title: { ...typography.display, flex: 1, color: colors.textPrimary },

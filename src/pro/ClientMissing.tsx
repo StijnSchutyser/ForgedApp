@@ -32,5 +32,5 @@ export default function ClientMissing({ loading, failed, onRetry }: Props) {
 }
 
 const styles = StyleSheet.create({
-  loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceCanvas },
+  loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 });

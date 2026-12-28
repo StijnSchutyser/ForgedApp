@@ -5,7 +5,7 @@ import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 import { useAuth } from '../auth/AuthProvider';
 import PrimaryButton from '../components/PrimaryButton';
 import TextField, { FieldMessage } from '../components/TextField';
-import { colors, layout, space } from '../design-system/theme';
+import { layout, space } from '../design-system/theme';
 import { saveBusinessName } from '../pro/proApi';
 import { usePro } from '../pro/ProProvider';
 import { BUSINESS_NAME_MAX } from '../pro/types';
@@ -60,7 +60,7 @@ export default function BusinessNameScreen() {
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  flex: { flex: 1 },
   container: { flex: 1, padding: layout.screenMargin, gap: space[4] },
   footer: { padding: layout.screenMargin, paddingBottom: space[8] },
 });

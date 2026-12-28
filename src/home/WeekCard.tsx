@@ -1,9 +1,10 @@
 import { Check, ChevronRight, CircleCheck, Clock, Flag, Flame, type LucideIcon } from 'lucide-react-native';
+import { useId } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import IconTile from '../components/IconTile';
-import Linked from '../components/Linked';
+import { stepColor } from '../design-system/gradient';
 import { Icon } from '../design-system/Icon';
 import { colors, icon, radius, space, surfaces, typography } from '../design-system/theme';
 import { weekLine, type WeekStatus } from '../workouts/weeklyGoal';
@@ -34,7 +35,7 @@ type Props = {
 
 /**
  * This week at a glance: your weekly goal, which days you trained, and your streak in weeks.
- * Day markers never rely on colour alone: trained = amber with a check,
+ * Day markers never rely on colour alone: trained = pink to amber with a check,
  * today = amber ring and a brighter letter.
  */
 export default function WeekCard({ trainedDays, goal, status, onSetGoal, streakWeeks, today = new Date() }: Props) {
@@ -44,9 +45,12 @@ export default function WeekCard({ trainedDays, goal, status, onSetGoal, streakW
   // The streak counts weeks with at least one workout; this week still needs its first.
   const streakAtStake = streakWeeks > 0 && trainedCount === 0;
 
+  // Each trained day is a step warmer, up to amber for the weekly goal.
+  const steps = Math.max(goal ?? 0, trainedCount);
+  const colorOf = (day: number) => stepColor(trainedDays.slice(0, day).filter(Boolean).length, steps);
+
   return (
-    <Linked>
-      <View style={styles.card}>
+    <View style={styles.card}>
         <View style={styles.header}>
           <Text style={styles.title} accessibilityRole="header">
             Deze week
@@ -67,8 +71,8 @@ export default function WeekCard({ trainedDays, goal, status, onSetGoal, streakW
                 accessibilityLabel={`${isToday ? 'Vandaag, ' : ''}${day.long}, ${status}`}
               >
                 {/* Days in a row are joined, like links in a chain. */}
-                {trained && trainedDays[i + 1] && <DayLink />}
-                <View style={[styles.dot, trained && styles.dotTrained, isToday && !trained && styles.dotToday]}>
+                {trained && trainedDays[i + 1] && <DayLink from={colorOf(i)} to={colorOf(i + 1)} />}
+                <View style={[styles.dot, trained && { backgroundColor: colorOf(i) }, isToday && !trained && styles.dotToday]}>
                   {trained && <Icon icon={Check} size={icon.sizeSmall} color={colors.onBrand} />}
                 </View>
                 <Text style={[styles.dayLabel, isToday && styles.dayLabelToday]}>{day.short}</Text>
@@ -96,10 +100,8 @@ export default function WeekCard({ trainedDays, goal, status, onSetGoal, streakW
           </Pressable>
         )}
 
-      </View>
-
       <View
-        style={[styles.card, styles.streak]}
+        style={styles.streak}
         accessible
         accessibilityLabel={`Streak: ${streakWeeks} ${streakWeeks === 1 ? 'week' : 'weken'} op rij${streakAtStake ? `. ${STREAK_HINT}` : ''}`}
       >
@@ -112,7 +114,7 @@ export default function WeekCard({ trainedDays, goal, status, onSetGoal, streakW
           {streakWeeks}
         </Text>
       </View>
-    </Linked>
+    </View>
   );
 }
 
@@ -128,11 +130,18 @@ const STATUS_ICON: Record<WeekStatus['kind'], { icon: LucideIcon; color: string 
 };
 
 /** The neck between two trained days; it stretches to whatever space the row leaves. */
-function DayLink() {
+function DayLink({ from, to }: { from: string; to: string }) {
+  const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   return (
     <View style={styles.dayLink} pointerEvents="none">
       <Svg width="100%" height="100%" viewBox="0 0 20 20" preserveAspectRatio="none">
-        <Path d="M0 0 C5 3 6 6 10 6 C14 6 15 3 20 0 V20 C15 17 14 14 10 14 C6 14 5 17 0 20 Z" fill={colors.brandPrimary} />
+        <Defs>
+          <LinearGradient id={id} x1="0" y1="0" x2="1" y2="0">
+            <Stop offset={0} stopColor={from} />
+            <Stop offset={1} stopColor={to} />
+          </LinearGradient>
+        </Defs>
+        <Path d="M0 0 C5 3 6 6 10 6 C14 6 15 3 20 0 V20 C15 17 14 14 10 14 C6 14 5 17 0 20 Z" fill={`url(#${id})`} />
       </Svg>
     </View>
   );
@@ -168,7 +177,6 @@ const styles = StyleSheet.create({
     right: '-50%',
     marginHorizontal: DOT / 2 - LINK_INSET,
   },
-  dotTrained: { backgroundColor: colors.brandPrimary },
   dotToday: { borderWidth: 1, borderColor: colors.brandPrimary },
   dayLabel: { ...typography.caption, color: colors.textMuted },
   dayLabelToday: { color: colors.textPrimary },
@@ -178,7 +186,7 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.5 },
   streakTexts: { flex: 1 },
   streakHint: { ...typography.caption, color: colors.textMuted },
-  streak: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[4] },
+  streak: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingTop: space[4], borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.borderDivider },
   streakNumber: { ...typography.display, fontVariant: ['tabular-nums'], color: colors.textPrimary },
   streakText: { ...typography.headline, color: colors.textPrimary },
 });

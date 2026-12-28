@@ -14,7 +14,6 @@ import {
   signUpWithEmail,
 } from '../auth/authActions';
 import FloatingPanel from '../components/FloatingPanel';
-import Glow from '../components/Glow';
 import GoogleSignInButton from '../components/GoogleSignInButton';
 import { ListRow, ListSection } from '../components/List';
 import IconTile from '../components/IconTile';
@@ -134,9 +133,6 @@ export default function LoginScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <View style={StyleSheet.absoluteFill}>
-        <Glow tone="hero" />
-      </View>
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -284,7 +280,7 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  safe: { flex: 1 },
   flex: { flex: 1 },
   container: { flexGrow: 1, justifyContent: 'center', padding: layout.screenMargin, gap: space[6] },
   header: { alignItems: 'center', gap: space[2] },

@@ -63,7 +63,7 @@ export default function ReportView({ report: { message, content }, units, eyebro
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  safe: { flex: 1 },
   content: { padding: layout.screenMargin, gap: layout.sectionGap },
   message: { ...typography.body, color: colors.textPrimary },
   card: { ...surfaces.card, padding: space[4] },

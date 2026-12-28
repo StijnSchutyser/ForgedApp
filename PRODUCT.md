@@ -52,7 +52,7 @@ Gewoon Nederlands zoals in Vlaanderen, met "je". Kort en concreet: een knop zegt
 
 Deze keuzes zijn van Stijn. Een algemene designregel of een hulpmiddel is geen reden om ze te veranderen; stel het hooguit voor.
 
-- **Stijl:** donkere achtergrond, amber en oranje, een zachte gloed, naar het voorbeeld van calendly.com. Inter in Regular en Medium, nooit vet. Iconen van 2px. De stijl is gelijk op iOS en Android, het gedrag volgt het platform.
+- **Stijl:** donkere achtergrond, matglazen kaarten op een zachte gloed van lila, roze en koper, amber voor de knop die telt. Inter in Regular en Medium, nooit vet. Iconen van 2px. De stijl is gelijk op iOS en Android, het gedrag volgt het platform.
 - **Nooit twee sheets over elkaar**, en geen systeemmeldingen: bevestigen gaat met ons eigen paneel.
 - **Medische inhoud** van de PAR-Q, de intake en het advies komt uit de documenten van Stijn en verandert niet zonder Stijn.
 - **Oefeningen en vragen** houden hun `id`, want bewaarde gegevens gebruiken die.

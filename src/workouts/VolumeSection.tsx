@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { GradientFill } from '../components/Glow';
 import SectionHeading from '../components/SectionHeading';
-import { colors, radius, space, surfaces, typography } from '../design-system/theme';
+import { linear } from '../design-system/gradient';
+import { colors, gradients, radius, space, surfaces, typography } from '../design-system/theme';
 import type { UnitSystem } from '../profile/types';
 import { shortDate, volumeText } from './format';
 import { volumePerWeek } from './stats';
@@ -42,9 +42,7 @@ export default function VolumeSection({ workouts, units }: { workouts: Workout[]
             >
               <View style={styles.track}>
                 {week.kg > 0 && (
-                  <View style={[styles.bar, { height: `${(week.kg / highest) * 100}%` }]}>
-                    {i === selected && <GradientFill />}
-                  </View>
+                  <View style={[styles.bar, i === selected && styles.chosen, { height: `${(week.kg / highest) * 100}%` }]} />
                 )}
               </View>
               {/* Every other week, so the dates never touch. Day above month: that always fits a column. */}
@@ -82,8 +80,8 @@ const styles = StyleSheet.create({
     minHeight: space[1],
     borderTopLeftRadius: radius.xs * 2,
     borderTopRightRadius: radius.xs * 2,
-    overflow: 'hidden',
     backgroundColor: colors.borderControl,
   },
+  chosen: { backgroundImage: linear(gradients.tile, 180) },
   label: { ...typography.caption, textAlign: 'center', color: colors.textMuted },
 });

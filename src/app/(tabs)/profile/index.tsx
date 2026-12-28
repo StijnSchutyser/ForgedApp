@@ -26,7 +26,8 @@ import {
 } from '../../../profile/format';
 import { useProfile } from '../../../profile/ProfileProvider';
 import { useProfilePhoto } from '../../../profile/useProfilePhoto';
-import { colors, layout } from '../../../design-system/theme';
+import { useTabBarRoom } from '../../../design-system/tabBar';
+import { layout } from '../../../design-system/theme';
 
 /** Profile tab: the account of the side that is open. The switch between them is at the top of both. */
 export default function ProfileScreen() {
@@ -42,6 +43,7 @@ function PersonalProfile() {
   const { forms } = useForms();
   const { trainers: linked } = useTrainers();
   const photo = useProfilePhoto();
+  const room = useTabBarRoom();
   const email = session?.user.email ?? '';
   const name = displayName(profile, email);
 
@@ -53,8 +55,7 @@ function PersonalProfile() {
 
   return (
     <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.container}
+      contentContainerStyle={[styles.container, { paddingBottom: layout.screenMargin + room }]}
       contentInsetAdjustmentBehavior="automatic"
     >
       <ProfileHeader
@@ -104,7 +105,7 @@ function PersonalProfile() {
               key={trainer.trainer_id}
               label={trainerName(trainer)}
               detail="Volgt je workouts en stuurt je schema’s"
-              leading={<Avatar uri={trainer.avatar_url} name={trainerName(trainer)} size={40} />}
+              leading={<Avatar uri={trainer.avatar_url} name={trainerName(trainer)} seed={trainer.trainer_id} size={40} />}
               accessibilityHint="Toont wat je deelt, en waar je de koppeling stopt"
               onPress={() => router.push('/link-trainer')}
             />
@@ -141,6 +142,5 @@ function PersonalProfile() {
 }
 
 const styles = StyleSheet.create({
-  screen: { backgroundColor: colors.surfaceCanvas },
   container: { padding: layout.screenMargin, gap: layout.sectionGap },
 });

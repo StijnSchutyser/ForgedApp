@@ -6,7 +6,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { openActionSheet } from '../components/ActionSheet';
 import IconTile from '../components/IconTile';
-import Linked from '../components/Linked';
 import { ListRow, ListSection } from '../components/List';
 import PrimaryButton from '../components/PrimaryButton';
 import SectionHeading from '../components/SectionHeading';
@@ -331,7 +330,7 @@ export default function PlanEditor({
         )}
         <View style={styles.section}>
           <SectionHeading>Onderdelen</SectionHeading>
-          <Linked>
+          <View style={styles.parts}>
             {PLAN_PARTS.filter(isUsed).map((part) => {
               const chosen = exercisesInPart(exercises, part.key);
               const groups = groupBlocks(chosen);
@@ -393,7 +392,7 @@ export default function PlanEditor({
                 </ListSection>
               );
             })}
-          </Linked>
+          </View>
           {unused.length > 0 && (
             <ListSection>
               <ListRow
@@ -477,10 +476,11 @@ export default function PlanEditor({
 const EDGE = 120;
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  safe: { flex: 1 },
   content: { padding: layout.screenMargin, gap: layout.sectionGap },
   fields: { gap: space[4] },
   section: { gap: space[3] },
+  parts: { gap: layout.linkGap },
   hint: { ...typography.caption, flex: 1, color: colors.textMuted },
   order: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingHorizontal: space[4], paddingVertical: space[3] },
   block: { gap: space[2], paddingHorizontal: space[4], paddingBottom: space[2] },

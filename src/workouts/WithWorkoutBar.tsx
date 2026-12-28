@@ -4,7 +4,9 @@ import type { ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import Backdrop from '../components/Backdrop';
 import { Icon } from '../design-system/Icon';
+import { useTabBarRoom } from '../design-system/tabBar';
 import { colors, icon, layout, radius, space, touch, typography } from '../design-system/theme';
 import { countSets } from './draft';
 import { useDraft } from './DraftProvider';
@@ -16,6 +18,7 @@ import { useDraft } from './DraftProvider';
 export default function WithWorkoutBar({ children }: { children: ReactNode }) {
   const { draft } = useDraft();
   const { bottom } = useSafeAreaInsets();
+  const room = useTabBarRoom();
   // Nothing is going on yet during the check-in.
   const active = draft && draft.phase !== 'checkIn' ? draft : null;
   const { done = 0, all = 0 } = active ? countSets(active) : {};
@@ -23,10 +26,12 @@ export default function WithWorkoutBar({ children }: { children: ReactNode }) {
 
   return (
     <View style={styles.screen}>
+      {/* The same picture as behind the tab above it, so it runs on under the bar. */}
+      <Backdrop />
       <View style={styles.screen}>{children}</View>
       {active && (
-        // On iOS the tab bar lies over the screen, elsewhere the screen ends above it.
-        <View style={[styles.place, Platform.OS === 'ios' && { paddingBottom: bottom + space[2] }]}>
+        // On iOS and the web the tab bar lies over the screen, on Android the screen ends above it.
+        <View style={[styles.place, Platform.OS === 'ios' && { paddingBottom: bottom + space[2] }, room > 0 && { paddingBottom: room + space[2] }]}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Workout bezig: ${active.name}, ${state}`}
@@ -51,7 +56,7 @@ export default function WithWorkoutBar({ children }: { children: ReactNode }) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  screen: { flex: 1 },
   place: { paddingHorizontal: layout.screenMargin, paddingVertical: space[2] },
   bar: {
     flexDirection: 'row',
@@ -62,7 +67,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.edge,
-    backgroundColor: colors.surfaceRaised,
+    backgroundColor: colors.surfaceFloat,
     overflow: 'hidden',
   },
   pressed: { opacity: 0.7 },

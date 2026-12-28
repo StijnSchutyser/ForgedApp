@@ -2,7 +2,7 @@ import { FlatList, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ListRow, ListSection } from '../components/List';
-import { colors, layout } from '../design-system/theme';
+import { layout } from '../design-system/theme';
 import { dateText, monthText, setsText } from './format';
 import { setCount } from './stats';
 import type { Workout } from './types';
@@ -55,6 +55,6 @@ export default function WorkoutList({ workouts, note, onOpen }: Props) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  safe: { flex: 1 },
   content: { padding: layout.screenMargin, gap: layout.sectionGap },
 });

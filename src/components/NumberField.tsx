@@ -106,13 +106,16 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
     borderWidth: 1,
     borderColor: colors.borderControl,
+    // The edge shows the focus; a browser would draw a second one.
+    outlineStyle: 'solid',
+    outlineWidth: 0,
   },
   quiet: { backgroundColor: 'transparent', borderColor: 'transparent' },
   large: {
     ...typography.title,
     lineHeight: undefined,
     height: space[12] + space[2],
-    backgroundColor: colors.surfaceCard,
+    backgroundColor: colors.surfaceCanvas,
   },
   hero: { ...typography.metric, lineHeight: undefined, height: space[12] + space[8], borderRadius: radius.md },
   unit: { position: 'absolute', right: 0, top: 0, bottom: 0, justifyContent: 'center' },

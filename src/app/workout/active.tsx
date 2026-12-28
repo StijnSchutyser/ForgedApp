@@ -9,11 +9,11 @@ import ReviewForm from '../../checkIns/ReviewForm';
 import { openActionSheet } from '../../components/ActionSheet';
 import HeaderTextButton from '../../components/HeaderTextButton';
 import IconTile from '../../components/IconTile';
-import Linked from '../../components/Linked';
 import PrimaryButton from '../../components/PrimaryButton';
 import { FieldMessage } from '../../components/TextField';
 import { useUndo } from '../../components/UndoBar';
-import { colors, layout, radius, space, surfaces, typography } from '../../design-system/theme';
+import { linear } from '../../design-system/gradient';
+import { colors, gradients, layout, radius, space, surfaces, typography } from '../../design-system/theme';
 import { useExercisePicker } from '../../exercises/ExercisePickerProvider';
 import { findExercise } from '../../exercises/library';
 import { NOT_NOW } from '../../lib/errors';
@@ -309,7 +309,7 @@ export default function ActiveWorkoutScreen() {
               </View>
             )}
 
-            <Linked>
+            <View style={styles.exercises}>
               {groups.map((group, place) => {
                 const [first, ...others] = group.map(({ item }) => item);
                 const { block, target } = first;
@@ -360,7 +360,7 @@ export default function ActiveWorkoutScreen() {
                   </View>
                 );
               })}
-            </Linked>
+            </View>
 
             {clientChoice && (
               <View style={styles.choice}>
@@ -398,14 +398,15 @@ export default function ActiveWorkoutScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  safe: { flex: 1 },
   content: { padding: layout.screenMargin, paddingTop: 0, gap: layout.cardGap },
+  exercises: { gap: layout.linkGap },
   card: { ...surfaces.card, overflow: 'hidden' },
   progress: { gap: space[2], paddingHorizontal: layout.screenMargin, paddingTop: space[1], paddingBottom: space[3] },
   progressTexts: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: space[3] },
   progressText: { ...typography.body, fontVariant: ['tabular-nums'], color: colors.textSecondary },
-  track: { height: space[1], borderRadius: radius.pill, backgroundColor: colors.borderDivider, overflow: 'hidden' },
-  trackDone: { height: '100%', borderRadius: radius.pill, backgroundColor: colors.brandPrimary },
+  track: { height: space[1], borderRadius: radius.pill, backgroundColor: colors.ring, overflow: 'hidden' },
+  trackDone: { height: '100%', borderRadius: radius.pill, backgroundImage: linear(gradients.progress, 90) },
   empty: { alignItems: 'center', gap: space[4], paddingBottom: space[2] },
   emptyText: { ...typography.body, color: colors.textSecondary, textAlign: 'center' },
   choice: { gap: space[1], paddingTop: space[2] },

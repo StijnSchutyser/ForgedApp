@@ -3,18 +3,19 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChartLine, ClipboardList, House, User, Users, type LucideIcon } from 'lucide-react-native';
 
 import { Icon } from '../../design-system/Icon';
-import { colors, space, touch, typography } from '../../design-system/theme';
+import { TAB_BAR_HEIGHT, tabBarBottom } from '../../design-system/tabBar.web';
+import { colors, layout, radius, space, typography } from '../../design-system/theme';
 import { usePro } from '../../pro/ProProvider';
 
 const tab = (title: string, icon: LucideIcon) => ({
   title,
   tabBarIcon: ({ focused }: { focused: boolean }) => (
-    <Icon icon={icon} color={focused ? colors.brandPrimary : colors.textMuted} />
+    <Icon icon={icon} color={focused ? colors.brandPrimary : colors.textPrimary} />
   ),
 });
 
-/** Room for the icon with its label. */
-const BAR_HEIGHT = touch.android + space[2];
+/** Only a browser knows this style, so the types of React Native don't. */
+const BLUR = { backdropFilter: 'blur(28px) saturate(1.4)', WebkitBackdropFilter: 'blur(28px) saturate(1.4)' } as object;
 
 /** The tab bar of the web version. A browser has no system tab bar; the tabs are those of _layout.tsx. */
 export default function TabLayout() {
@@ -25,12 +26,26 @@ export default function TabLayout() {
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.brandPrimary,
-        tabBarInactiveTintColor: colors.textMuted,
+        tabBarInactiveTintColor: colors.textPrimary,
+        // A frosted bar that floats over the screen, like the one iOS draws.
         tabBarStyle: {
-          height: BAR_HEIGHT + bottom,
-          backgroundColor: colors.surfaceCard,
-          borderTopColor: colors.borderDivider,
+          position: 'absolute',
+          left: layout.screenMargin,
+          right: layout.screenMargin,
+          bottom: tabBarBottom(bottom),
+          height: TAB_BAR_HEIGHT,
+          paddingBottom: 0,
+          paddingHorizontal: space[1],
+          borderRadius: radius.pill,
+          borderWidth: 1,
+          borderTopWidth: 1,
+          borderColor: colors.edge,
+          borderTopColor: colors.edgeLight,
+          backgroundColor: colors.glassBar,
+          ...BLUR,
         },
+        tabBarItemStyle: { marginVertical: space[1], borderRadius: radius.pill, overflow: 'hidden' },
+        tabBarActiveBackgroundColor: colors.surfaceRaised,
         tabBarLabelStyle: { fontFamily: typography.label.fontFamily },
         tabBarLabelPosition: 'below-icon',
         sceneStyle: { backgroundColor: colors.surfaceCanvas },

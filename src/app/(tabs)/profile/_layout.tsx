@@ -2,14 +2,14 @@ import { router, Stack } from 'expo-router';
 import { Settings } from 'lucide-react-native';
 
 import HeaderIconButton from '../../../components/HeaderIconButton';
-import { stackScreenOptions } from '../../../design-system/navigation';
+import { screenLayout, stackScreenOptions } from '../../../design-system/navigation';
 import WithWorkoutBar from '../../../workouts/WithWorkoutBar';
 
 /** The Profile tab: no title, only the settings button at the top right. */
 export default function ProfileLayout() {
   return (
     <WithWorkoutBar>
-      <Stack screenOptions={stackScreenOptions}>
+      <Stack screenOptions={stackScreenOptions} screenLayout={screenLayout}>
         <Stack.Screen
           name="index"
           options={{

@@ -61,7 +61,7 @@ export default function ComparisonPage({ workouts, units, onOpen, initial, foote
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  safe: { flex: 1 },
   content: { padding: layout.screenMargin, gap: layout.sectionGap },
   card: { ...surfaces.card, padding: space[4] },
   section: { gap: space[3] },

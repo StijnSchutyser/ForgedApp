@@ -5,8 +5,9 @@ import { Platform, Pressable, StyleSheet, Text, View, type TextInputInstance } f
 
 import NumberField from '../components/NumberField';
 import { LARGE_HEIGHT } from '../components/PrimaryButton';
+import { linear, stepColor } from '../design-system/gradient';
 import { Icon } from '../design-system/Icon';
-import { colors, icon, radius, space, touch, typography } from '../design-system/theme';
+import { colors, gradients, icon, radius, space, touch, typography } from '../design-system/theme';
 import { AMOUNT_LABEL, type AmountUnit } from '../exercises/amount';
 import { amountText, type ExerciseTarget } from '../plans/targets';
 import type { UnitSystem } from '../profile/types';
@@ -44,6 +45,8 @@ type Props = {
   name: string;
   /** 1 for the first set. */
   number: number;
+  /** How many sets there are, for the colour of the check: pink for the first, amber for the last. */
+  count: number;
   set: DraftSet;
   previous: LoggedSet | undefined;
   target: ExerciseTarget;
@@ -90,7 +93,8 @@ function useSet({ number, set, previous, target, units, unit, onChange }: Props)
  * plan's or last time's numbers in grey; ticking the set off without typing takes those over.
  */
 export default function SetRow(props: Props) {
-  const { name, number, set, weight, unit, units, onRemove, onFocus, onBlur } = props;
+  const { name, number, count, set, weight, unit, units, onRemove, onFocus, onBlur } = props;
+  const color = stepColor(number - 1, count);
   const { amountField, toggle, previousText, previousShort, weightHint, amountHint, setWeight, setAmount } = useSet(props);
   const field = { size: onRemove ? ('normal' as const) : ('quiet' as const), onFocus, onBlur };
 
@@ -143,7 +147,7 @@ export default function SetRow(props: Props) {
           onPress={toggle}
           style={styles.checkCell}
         >
-          <View style={[styles.check, set.done && styles.checkDone]}>
+          <View style={[styles.check, set.done && { backgroundColor: color, borderColor: color }]}>
             {set.done && <Icon icon={Check} size={ios ? icon.sizeSmall : CHECK - 4} color={colors.onBrand} />}
           </View>
         </Pressable>
@@ -209,66 +213,68 @@ export function CurrentSet(props: Props) {
   const label = `${name}, set ${number}`;
 
   return (
-    <View style={styles.current}>
-      <View style={styles.currentHead}>
-        <Text style={styles.currentTitle}>Set {number}</Text>
-        {previousText && <Text style={styles.currentPrevious}>Vorige keer {previousText}</Text>}
-      </View>
-      {weight && (
+    <View style={styles.currentEdge}>
+      <View style={styles.current}>
+        <View style={styles.currentHead}>
+          <Text style={styles.currentTitle}>Set {number}</Text>
+          {previousText && <Text style={styles.currentPrevious}>Vorige keer {previousText}</Text>}
+        </View>
+        {weight && (
+          <Stepped
+            name={label}
+            unit={unitLabel(units)}
+            value={set.weight}
+            suggested={weightHint}
+            step={weightStep(units)}
+            min={0}
+            max={MAX_WEIGHT}
+            onChange={setWeight}
+          >
+            <NumberField
+              size="large"
+              unit={unitLabel(units)}
+              style={styles.largeField}
+              label={`${label}, gewicht in ${unitLabel(units)}`}
+              value={set.weight}
+              placeholder={weightHint}
+              decimal
+              onChangeText={setWeight}
+            />
+          </Stepped>
+        )}
         <Stepped
           name={label}
-          unit={unitLabel(units)}
-          value={set.weight}
-          suggested={weightHint}
-          step={weightStep(units)}
-          min={0}
-          max={MAX_WEIGHT}
-          onChange={setWeight}
+          unit={SUFFIX[unit]}
+          value={set.amount}
+          suggested={amountHint}
+          step={AMOUNT_STEP[unit]}
+          min={1}
+          max={MAX_AMOUNT[unit]}
+          onChange={setAmount}
         >
           <NumberField
+            ref={amountField}
             size="large"
-            unit={unitLabel(units)}
+            unit={SUFFIX[unit]}
             style={styles.largeField}
-            label={`${label}, gewicht in ${unitLabel(units)}`}
-            value={set.weight}
-            placeholder={weightHint}
-            decimal
-            onChangeText={setWeight}
+            label={`${label}, ${AMOUNT_LABEL[unit].toLowerCase()}`}
+            value={set.amount}
+            placeholder={amountHint}
+            decimal={unit === 'minutes'}
+            onChangeText={setAmount}
           />
         </Stepped>
-      )}
-      <Stepped
-        name={label}
-        unit={SUFFIX[unit]}
-        value={set.amount}
-        suggested={amountHint}
-        step={AMOUNT_STEP[unit]}
-        min={1}
-        max={MAX_AMOUNT[unit]}
-        onChange={setAmount}
-      >
-        <NumberField
-          ref={amountField}
-          size="large"
-          unit={SUFFIX[unit]}
-          style={styles.largeField}
-          label={`${label}, ${AMOUNT_LABEL[unit].toLowerCase()}`}
-          value={set.amount}
-          placeholder={amountHint}
-          decimal={unit === 'minutes'}
-          onChangeText={setAmount}
-        />
-      </Stepped>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${name}, set ${number} klaar`}
-        onPress={toggle}
-        android_ripple={{ color: colors.disabledFill }}
-        style={({ pressed }) => [styles.done, pressed && styles.donePressed]}
-      >
-        <Icon icon={Check} size={icon.sizeInline} color={colors.onBrand} />
-        <Text style={styles.doneText}>Set {number} klaar</Text>
-      </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${name}, set ${number} klaar`}
+          onPress={toggle}
+          android_ripple={{ color: colors.disabledFill }}
+          style={({ pressed }) => [styles.done, pressed && styles.donePressed]}
+        >
+          <Icon icon={Check} size={icon.sizeInline} color={colors.onBrand} />
+          <Text style={styles.doneText}>Set {number} klaar</Text>
+        </Pressable>
+      </View>
     </View>
   );
 }
@@ -277,6 +283,8 @@ export function CurrentSet(props: Props) {
 const CHECK = ios ? 24 : 20;
 /** As high as the large field in between. */
 const STEP = space[12] + space[2];
+const CURRENT = radius.md + space[1];
+const EDGE = 1.5;
 const ROW = ios ? touch.ios + space[1] : touch.android + space[1];
 
 const styles = StyleSheet.create({
@@ -295,7 +303,7 @@ const styles = StyleSheet.create({
   },
   checkHeader: { width: ios ? touch.ios : touch.android },
   indexText: { ...typography.headline, fontVariant: ['tabular-nums'], color: colors.textSecondary },
-  indexDone: { color: colors.brandPrimary },
+  indexDone: { color: colors.textPrimary },
   previousText: { ...typography.labelLg, fontVariant: ['tabular-nums'], color: colors.textSecondary },
   check: {
     width: CHECK,
@@ -306,16 +314,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  checkDone: { backgroundColor: colors.brandPrimary, borderColor: colors.brandPrimary },
   pressed: { opacity: 0.6 },
+  // A thin edge from pink to amber.
+  currentEdge: { marginVertical: space[1], padding: EDGE, borderRadius: CURRENT + EDGE, backgroundImage: linear(gradients.progress) },
   current: {
     gap: space[3],
-    marginVertical: space[1],
     padding: space[3],
-    borderRadius: radius.md + space[1],
-    borderWidth: 1,
-    borderColor: colors.brandPrimary,
-    backgroundColor: colors.surfaceRaised,
+    borderRadius: CURRENT,
+    backgroundColor: colors.surfaceFloat,
   },
   currentHead: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: space[3] },
   currentTitle: { ...typography.headline, color: colors.textPrimary },
@@ -330,6 +336,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.borderControl,
+    backgroundColor: colors.surfaceRaised,
     overflow: 'hidden',
   },
   stepPressed: { backgroundColor: colors.borderDivider },

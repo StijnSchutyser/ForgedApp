@@ -120,7 +120,7 @@ function countText(count: number) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  screen: { flex: 1 },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   content: { padding: layout.screenMargin, gap: layout.sectionGap },
   options: { gap: space[3] },

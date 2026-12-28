@@ -17,7 +17,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, layout, radius, space, surfaces, typography } from '../design-system/theme';
+import { colors, layout, radius, space, typography } from '../design-system/theme';
 import IconTile from './IconTile';
 import PrimaryButton, { type ButtonVariant } from './PrimaryButton';
 
@@ -216,8 +216,11 @@ const styles = StyleSheet.create({
   scrim: { ...StyleSheet.absoluteFill, backgroundColor: colors.scrim },
   place: { flex: 1, justifyContent: 'flex-end' },
   sheet: {
-    ...surfaces.card,
     borderRadius: radius.frame,
+    borderWidth: 1,
+    borderColor: colors.edge,
+    borderTopColor: colors.edgeLight,
+    backgroundColor: colors.surfaceCard,
     marginHorizontal: space[2],
     paddingHorizontal: layout.screenMargin,
     paddingTop: space[2],

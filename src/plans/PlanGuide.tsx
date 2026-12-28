@@ -115,7 +115,7 @@ export default function PlanGuide({ step, action, onStop }: Props) {
 
 const styles = StyleSheet.create({
   // Lighter than the cards of the editor, so it reads as help and not as one more thing to fill in.
-  card: { ...surfaces.card, gap: space[4], padding: space[4], backgroundColor: colors.surfaceRaised },
+  card: { ...surfaces.card, gap: space[4], padding: space[4] },
   text: { gap: space[1] },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[3] },
   count: { ...typography.label, fontVariant: ['tabular-nums'], color: colors.brandPrimary },

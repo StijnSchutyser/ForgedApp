@@ -36,7 +36,7 @@ import LockScreen from '../security/LockScreen';
 import { keepApp } from '../web/keepApp';
 import WebExtras from '../web/WebExtras';
 import { fonts } from '../design-system/fonts';
-import { navigationTheme, stackScreenOptions } from '../design-system/navigation';
+import { navigationTheme, screenLayout, stackScreenOptions } from '../design-system/navigation';
 import { colors, layout, space, typography } from '../design-system/theme';
 import { DraftProvider } from '../workouts/DraftProvider';
 import { WorkoutsProvider } from '../workouts/WorkoutsProvider';
@@ -83,7 +83,7 @@ function RootNavigator() {
   return (
     <>
       {openPart && (
-        <Stack screenOptions={{ ...stackScreenOptions, headerShown: false }}>
+        <Stack screenOptions={{ ...stackScreenOptions, headerShown: false }} screenLayout={screenLayout}>
           <Stack.Protected guard={openPart === 'login'} redirectTo={home}>
             <Stack.Screen name="login" />
             <Stack.Screen

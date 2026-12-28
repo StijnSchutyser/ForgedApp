@@ -181,7 +181,7 @@ const SLACK = 8;
 const WEB_HANDLE = { cursor: 'grab', userSelect: 'none', WebkitTouchCallout: 'none' } as object;
 
 const styles = StyleSheet.create({
-  held: { zIndex: 1, borderRadius: radius.sm, backgroundColor: colors.surfaceRaised },
+  held: { zIndex: 1, borderRadius: radius.sm, backgroundColor: colors.surfaceFloat },
   divider: {
     position: 'absolute',
     top: 0,

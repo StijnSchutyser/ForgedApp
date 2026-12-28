@@ -115,7 +115,7 @@ const TARGET = Platform.OS === 'ios' ? touch.ios : touch.android;
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', height: ROW, paddingRight: space[2] },
-  held: { zIndex: 1, borderRadius: radius.sm, backgroundColor: colors.surfaceRaised },
+  held: { zIndex: 1, borderRadius: radius.sm, backgroundColor: colors.surfaceFloat },
   handle: { width: TARGET, height: ROW, alignItems: 'center', justifyContent: 'center' },
   name: { ...typography.body, flex: 1, color: colors.textPrimary },
   arrow: { width: TARGET, height: TARGET, alignItems: 'center', justifyContent: 'center' },

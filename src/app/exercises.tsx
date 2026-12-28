@@ -164,7 +164,7 @@ export default function ExercisesScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  safe: { flex: 1 },
   list: { flex: 1 },
   content: { paddingHorizontal: layout.screenMargin, paddingVertical: space[2] },
   spaced: { marginTop: layout.cardGap },

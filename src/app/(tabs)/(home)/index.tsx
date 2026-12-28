@@ -63,36 +63,30 @@ export default function HomeScreen() {
   }
 
   return (
-    <ScreenScroll
-      onRefresh={refresh}
-      hero={
-        <>
-          <View style={styles.introRow}>
-            <View style={styles.intro}>
-              <Text style={styles.title} accessibilityRole="header">
-                {firstName ? `${greetingFor(now)}, ${firstName}` : greetingFor(now)}
-              </Text>
-            </View>
-            <GlassIconButton
-              icon={Bell}
-              accessibilityLabel="Meldingen"
-              badge={unreadCount > 0}
-              onPress={() => router.push('/notifications')}
-            />
-          </View>
+    <ScreenScroll onRefresh={refresh}>
+      <View style={styles.introRow}>
+        <View style={styles.intro}>
+          <Text style={styles.title} accessibilityRole="header">
+            {firstName ? `${greetingFor(now)}, ${firstName}` : greetingFor(now)}
+          </Text>
+        </View>
+        <GlassIconButton
+          icon={Bell}
+          accessibilityLabel="Meldingen"
+          badge={unreadCount > 0}
+          onPress={() => router.push('/notifications')}
+        />
+      </View>
 
-          <NextWorkoutCard
-            active={draft}
-            onContinue={() => router.push('/workout/active')}
-            next={next}
-            onStart={startWorkout}
-            onChoosePlan={() => router.push('/plans')}
-            onNewPlan={() => router.push('/plan/new')}
-            now={now}
-          />
-        </>
-      }
-    >
+      <NextWorkoutCard
+        active={draft}
+        onContinue={() => router.push('/workout/active')}
+        next={next}
+        onStart={startWorkout}
+        onChoosePlan={() => router.push('/plans')}
+        onNewPlan={() => router.push('/plan/new')}
+        now={now}
+      />
       {failed && <FieldMessage text="Je workouts konden niet geladen worden. Trek omlaag om het opnieuw te proberen." />}
       {session && <TodoCard userId={session.user.id} />}
       <WeekCard
@@ -110,7 +104,7 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  introRow: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  introRow: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingBottom: space[2] },
   intro: { flex: 1 },
   title: { ...typography.display, color: colors.textPrimary },
 });
