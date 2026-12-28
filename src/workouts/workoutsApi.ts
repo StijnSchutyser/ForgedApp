@@ -17,6 +17,24 @@ export async function fetchWorkouts(): Promise<Workout[]> {
   return data;
 }
 
+/** Supabase returns at most this many rows at once. */
+export const PAGE_SIZE = 1000;
+
+/** Really all of the user's own workouts, newest first, also when there are more than fit in one answer. */
+export async function fetchAllWorkouts(): Promise<Workout[]> {
+  const all: Workout[] = [];
+  for (;;) {
+    const { data, error } = await supabase
+      .from('workouts')
+      .select(COLUMNS)
+      .order('started_at', { ascending: false })
+      .range(all.length, all.length + PAGE_SIZE - 1);
+    if (error) throw error;
+    all.push(...data);
+    if (data.length < PAGE_SIZE) return all;
+  }
+}
+
 /** Saves a finished workout. Safe to repeat: the same start time never makes a second workout. */
 export async function saveWorkout(input: WorkoutInput): Promise<Workout> {
   const { data, error } = await supabase

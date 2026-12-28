@@ -22,6 +22,7 @@ export default function SettingsLayout() {
           ),
         }}
       />
+      <Stack.Screen name="export" options={{ title: '' }} />
     </Stack>
   );
 }

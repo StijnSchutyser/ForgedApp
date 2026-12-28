@@ -31,6 +31,7 @@ Een Nederlandstalige app om krachttraining te plannen, te loggen en op te volgen
 5. Toen en nu naast elkaar zetten: de laatste 4 weken tegenover een vroegere periode van dezelfde persoon.
 6. Als trainer: een rapport met die vergelijking en een eigen boodschap naar een klant sturen.
 7. Als trainer: klanten opvolgen, schema's sturen en aanpassen, formulieren lezen.
+8. De eigen gelogde workouts exporteren als csv-bestand, voor een periode naar keuze. Gebruikers moeten zelf aan de slag kunnen met hun gegevens (Stijn, 28 december 2026).
 
 ## Product Principles (aanname, afgeleid uit eerdere keuzes)
 
