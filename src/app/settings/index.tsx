@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import { router } from 'expo-router';
 import { BellOff, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, Platform, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
@@ -166,6 +167,10 @@ export default function SettingsScreen() {
           disabled
         />
         <ListRow label="Strava" trailing={<Badge label="Binnenkort" />} disabled />
+      </ListSection>
+
+      <ListSection>
+        <ListRow label="Gegevens exporteren" onPress={() => router.push('/settings/export')} />
       </ListSection>
 
       <ListSection>
