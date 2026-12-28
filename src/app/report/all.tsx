@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, layout } from '../../design-system/theme';
+import { layout } from '../../design-system/theme';
 import ReportRows from '../../reports/ReportRows';
 import { useReports } from '../../reports/ReportsProvider';
 import { senderName } from '../../reports/types';
@@ -24,6 +24,6 @@ export default function ReportsScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  safe: { flex: 1 },
   content: { padding: layout.screenMargin },
 });

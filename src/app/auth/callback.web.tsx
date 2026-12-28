@@ -46,6 +46,6 @@ export default function AuthCallback() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, padding: layout.screenMargin, backgroundColor: colors.surfaceCanvas },
+  safe: { flex: 1, padding: layout.screenMargin },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 });

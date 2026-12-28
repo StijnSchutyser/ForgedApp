@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { openActionSheet } from '../components/ActionSheet';
 import PrimaryButton from '../components/PrimaryButton';
 import { FieldMessage } from '../components/TextField';
+import { stepColor } from '../design-system/gradient';
 import { colors, layout, radius, space, typography } from '../design-system/theme';
 import { clearFormDraft, readFormDraft, saveFormDraft } from './formDraft';
 import { useForms } from './FormsProvider';
@@ -96,7 +97,7 @@ export default function FormFill({ form, userId, initial, trainer, onSent }: Pro
           accessibilityLabel={`Deel ${step + 1} van ${form.sections.length}`}
         >
           {form.sections.map((s, i) => (
-            <View key={s.title} style={[styles.segment, i <= step && styles.segmentDone]} />
+            <View key={s.title} style={[styles.segment, i <= step && { backgroundColor: stepColor(i, form.sections.length) }]} />
           ))}
         </View>
       )}
@@ -168,10 +169,9 @@ export default function FormFill({ form, userId, initial, trainer, onSent }: Pro
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  safe: { flex: 1 },
   progress: { flexDirection: 'row', gap: space[1], paddingHorizontal: layout.screenMargin, paddingVertical: space[2] },
   segment: { flex: 1, height: space[1], borderRadius: radius.pill, backgroundColor: colors.ring },
-  segmentDone: { backgroundColor: colors.brandPrimary },
   content: { padding: layout.screenMargin, gap: layout.cardGap },
   intro: { gap: space[3], paddingBottom: space[2] },
   body: { ...typography.body, color: colors.textSecondary },

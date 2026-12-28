@@ -11,6 +11,10 @@ type Props = {
   /** Quieter line under the name, e.g. what a client works on. */
   detail?: string;
   avatarUrl?: string | null;
+  /** The id of the person, for the colours behind their initials. */
+  seed?: string;
+  /** Large and in the middle, for the page of someone else. */
+  centered?: boolean;
   /** Makes the photo a button, with a camera on its edge. Leave out when it can't be changed here. */
   onPhotoPress?: () => void;
   /** The photo is being saved or deleted. */
@@ -19,12 +23,12 @@ type Props = {
   children?: ReactNode;
 };
 
-/** Photo and name of a person, on one line: Profiel, the professional account and a client. */
-export default function ProfileHeader({ name, detail, avatarUrl, onPhotoPress, photoBusy = false, children }: Props) {
-  const avatar = <Avatar uri={avatarUrl} name={name} size={64} />;
+/** Photo and name of a person: on one line for Profiel and the professional account, large for a client. */
+export default function ProfileHeader({ name, detail, avatarUrl, seed, centered = false, onPhotoPress, photoBusy = false, children }: Props) {
+  const avatar = <Avatar uri={avatarUrl} name={name} seed={seed} size={centered ? 88 : 64} />;
   return (
     <View style={styles.header}>
-      <View style={styles.person}>
+      <View style={centered ? styles.centered : styles.person}>
         {onPhotoPress ? (
           <Pressable
             style={({ pressed }) => pressed && styles.pressed}
@@ -46,11 +50,11 @@ export default function ProfileHeader({ name, detail, avatarUrl, onPhotoPress, p
         ) : (
           avatar
         )}
-        <View style={styles.texts}>
-          <Text style={styles.name} accessibilityRole="header">
+        <View style={centered ? styles.centeredTexts : styles.texts}>
+          <Text style={[styles.name, centered && styles.centeredName]} accessibilityRole="header">
             {name}
           </Text>
-          {!!detail && <Text style={styles.detail}>{detail}</Text>}
+          {!!detail && <Text style={[styles.detail, centered && styles.centeredText]}>{detail}</Text>}
         </View>
       </View>
       {children}
@@ -61,6 +65,10 @@ export default function ProfileHeader({ name, detail, avatarUrl, onPhotoPress, p
 const styles = StyleSheet.create({
   header: { gap: space[4] },
   person: { flexDirection: 'row', alignItems: 'center', gap: space[4] },
+  centered: { alignItems: 'center', gap: space[3] },
+  centeredTexts: { alignItems: 'center', gap: space[1] },
+  centeredName: { ...typography.display, textAlign: 'center' },
+  centeredText: { textAlign: 'center' },
   texts: { flex: 1, gap: space[1] },
   pressed: { opacity: 0.8 },
   camera: {
@@ -74,7 +82,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     borderWidth: 2,
     borderColor: colors.surfaceCanvas,
-    backgroundColor: colors.surfaceRaised,
+    backgroundColor: colors.surfaceFloat,
   },
   name: { ...typography.title, color: colors.textPrimary },
   detail: { ...typography.body, color: colors.textSecondary },

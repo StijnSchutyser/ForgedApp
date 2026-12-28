@@ -22,14 +22,12 @@ type Props = {
   parq?: SubmittedForm;
   /** What the trainer wrote back. */
   replies?: Reply[];
-  /** "2 van 3 dagen" */
-  week: string;
   onOpenWorkout: (id: string) => void;
   onOpenParq: () => void;
 };
 
 /** What a trainer wants to know first about a client: pain, remarks, and how the last workout went. */
-export default function LastWorkout({ workouts, parq, replies = [], week, onOpenWorkout, onOpenParq }: Props) {
+export default function LastWorkout({ workouts, parq, replies = [], onOpenWorkout, onOpenParq }: Props) {
   const last = workouts.at(0);
   const recent = recentWorkouts(workouts);
   const yes = parq ? parqYesCount(parq.answers) : 0;
@@ -93,7 +91,6 @@ export default function LastWorkout({ workouts, parq, replies = [], week, onOpen
           <ListRow label="Nog geen workout" disabled />
         )}
         {typeof review?.effort === 'number' && <ListRow label="Zwaarte" value={`${review.effort} op ${EFFORT_MAX}`} />}
-        <ListRow label="Deze week getraind" value={week} />
       </ListSection>
     </>
   );

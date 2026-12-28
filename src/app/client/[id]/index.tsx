@@ -1,7 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Link2Off } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAuth } from '../../../auth/AuthProvider';
@@ -9,9 +9,10 @@ import { openActionSheet } from '../../../components/ActionSheet';
 import { ListRow, ListSection } from '../../../components/List';
 import PrimaryButton from '../../../components/PrimaryButton';
 import ProfileHeader from '../../../components/ProfileHeader';
+import StepMeter from '../../../components/StepMeter';
 import Warning from '../../../components/Warning';
 import { FieldMessage } from '../../../components/TextField';
-import { colors, layout, space } from '../../../design-system/theme';
+import { colors, layout, space, surfaces, typography } from '../../../design-system/theme';
 import { parqYesCount, yesText } from '../../../forms/parqAdvice';
 import { FORM_KEYS, FORMS } from '../../../forms/questions';
 import { exercisesText } from '../../../plans/types';
@@ -103,12 +104,18 @@ export default function ClientScreen() {
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={pullToRefresh} tintColor={colors.textMuted} />}
       >
-        <ProfileHeader name={name} detail={goalsText(profile)} avatarUrl={profile.avatar_url} />
+        <ProfileHeader name={name} detail={goalsText(profile)} avatarUrl={profile.avatar_url} seed={id} centered />
+        <View style={styles.week} accessible accessibilityLabel={`Deze week ${weekText} getraind`}>
+          <View style={styles.weekTexts}>
+            <Text style={styles.weekTitle}>Deze week</Text>
+            <Text style={styles.weekValue}>{weekText}</Text>
+          </View>
+          {!!goal && <StepMeter done={days} total={goal} large />}
+        </View>
         <LastWorkout
           replies={client.replies}
           workouts={client.workouts}
           parq={client.forms?.find((f) => f.form === 'parq')}
-          week={weekText}
           onOpenWorkout={(workoutId) =>
             router.push({ pathname: '/client/[id]/workout/[workoutId]', params: { id, workoutId } })
           }
@@ -215,7 +222,11 @@ export default function ClientScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  safe: { flex: 1 },
   content: { padding: layout.screenMargin, gap: layout.sectionGap },
+  week: { ...surfaces.card, padding: space[4], gap: space[3] },
+  weekTexts: { flexDirection: 'row', justifyContent: 'space-between', gap: space[3] },
+  weekTitle: { ...typography.headline, color: colors.textPrimary },
+  weekValue: { ...typography.body, fontVariant: ['tabular-nums'], color: colors.textSecondary },
   actions: { gap: space[3] },
 });

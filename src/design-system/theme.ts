@@ -1,7 +1,7 @@
 /**
  * Forged — design tokens for React Native (Expo).
- * Generated from the Forged design system (tokens.json, version 4). Do not edit by hand:
- * change the design system and export again.
+ * Started from the Forged design system (tokens.json, version 4). The colours, gradients and surfaces of
+ * the frosted style (2026-12-28) were changed here first; the design system still has to follow.
  *
  * Usage:
  *   import { colors, gradients, surfaces, typography, space, radius, icon, touch, layout } from '../design-system/theme';
@@ -18,20 +18,22 @@
 export const darkColors = {
   /** Carbon. App-achtergrond van elk scherm, en tekst op amber. */
   surfaceCanvas: "#101211",
-  /** Graphite. Kaarten en lijstrijen (een oefening, een set, een schema), en de achtergrond achter het logo. */
-  surfaceCard: "#171918",
-  /** Iron. Verhoogde vlakken: invoervelden, bottom sheets, actieve rij. */
-  surfaceRaised: "#242825",
-  /** Scale. Subtiele, decoratieve scheidingen tussen rijen. Haalt geen 3:1: niet voor randen van bedieningselementen. */
-  borderDivider: "#363C37",
-  /** Steel. Randen van invoervelden, checkboxen en secundaire knoppen. 3.7:1 op surface-card, 3.2:1 op surface-raised. */
-  borderControl: "#6C766E",
+  /** Graphite. Dichte vlakken: bottom sheets, dialogen en de tabbalk op Android. Kaarten in een scherm zijn matglas: `surfaces.card`. */
+  surfaceCard: "#1A191B",
+  /** Matglas op een kaart of op de achtergrond: invoervelden, icoontegels, badges, ingedrukte rij. Doorschijnend. */
+  surfaceRaised: "rgba(255, 246, 244, 0.1)",
+  /** Iron. Dicht vlak dat boven andere inhoud ligt: de set die aan de beurt is, een versleepte rij, een balk over een lijst. */
+  surfaceFloat: "#262325",
+  /** Subtiele, decoratieve scheidingen tussen rijen. Haalt geen 3:1: niet voor randen van bedieningselementen. */
+  borderDivider: "rgba(255, 244, 240, 0.13)",
+  /** Steel. Randen van invoervelden, checkboxen en secundaire knoppen. Minstens 3:1 op een kaart. */
+  borderControl: "#8A8482",
   /** Chalk. Koppen, cijfers en essentiële tekst. 15.8:1 op surface-card. */
   textPrimary: "#F4F2EC",
-  /** Ash. Ondersteunende tekst en beschrijvingen. 9.7:1 op surface-card. */
-  textSecondary: "#B9C3BA",
-  /** Cinder. Tijdstempels, eenheden (kg, reps) en stille labels. 6.3:1 op surface-card, 5.4:1 op surface-raised. */
-  textMuted: "#929E94",
+  /** Ash. Ondersteunende tekst en beschrijvingen. 10.5:1 op surface-card. */
+  textSecondary: "#CBC8C6",
+  /** Cinder. Tijdstempels, eenheden (kg, reps) en stille labels. 7.3:1 op surface-card. */
+  textMuted: "#ABA7A6",
   /** Billet Amber. Primaire acties en geselecteerde staten: één amber knop per scherm. Tekst erop: on-brand. */
   brandPrimary: "#FFB43F",
   /** Hot Copper. Ingedrukte primaire actie. */
@@ -54,9 +56,15 @@ export const darkColors = {
   disabledFill: "rgba(244, 242, 236, 0.12)",
   /** Tekst en iconen van uitgeschakelde elementen (38%). Uitgezonderd van de contrastnorm, maar nooit voor iets dat bruikbaar is. */
   disabledContent: "rgba(244, 242, 236, 0.38)",
-  /** Lichte rand rond kaarten en panelen, zodat ze loskomen van het canvas. Decoratief: niet voor bedieningselementen. */
-  edge: "rgba(244, 242, 236, 0.1)",
-  /** Doorschijnende ring rond een paneel dat op de gloed zweeft. */
+  /** Dunne lichte rand rond matglas. Decoratief: niet voor bedieningselementen. */
+  edge: "rgba(255, 244, 240, 0.12)",
+  /** De bovenrand van matglas, waar het licht op valt. */
+  edgeLight: "rgba(255, 244, 240, 0.24)",
+  /** Zwevende tabbalk van de webversie, met vervaging erachter. */
+  glassBar: "rgba(34, 30, 33, 0.72)",
+  /** Rand van de kleurenbol achter de rusttimer. */
+  shine: "rgba(255, 255, 255, 0.35)",
+  /** Het deel van een voortgangsbalk of ring dat nog leeg is. */
   ring: "rgba(244, 242, 236, 0.16)",
   /** Donkere laag achter bottom sheets, dialogen en menu's op beide platformen. */
   scrim: "rgba(0, 0, 0, 0.6)",
@@ -68,21 +76,34 @@ export type ThemeName = keyof typeof themes;
 /** The active colours. For now always dark. */
 export const colors = themes.dark;
 
-/**
- * De gloed ("ember"): van carbon via gloeiend staal naar amber. Alleen gebruikt door Glow en
- * GradientFill, nooit los in een scherm. Lichte tekst staat alleen op de donkere bovenkant.
- */
+/** Kleurverlopen, altijd van koel naar warm. Gebruik ze via src/design-system/gradient.ts. */
 export const gradients = {
-  /** Van donker naar licht: de kleuren van het logo en de warme gloed. */
-  ember: { carbon: "#101211", coal: "#351910", iron: "#AC481D", copper: "#CF681E", hot: "#F89F39", amber: "#FFB43F", gold: "#FFE3A3" },
-  /** Vlakken van amber naar koper, van linksboven naar rechtsonder. Tekst en iconen erop: on-brand. */
-  tile: ["#FFE3A3", "#FFB43F", "#F89F39"],
+  /** Voortgang: van roze naar amber. Voor wat gedaan is: sets, dagen, balken, de lijn van een grafiek. */
+  progress: ["#F59DB4", "#FF9F7A", "#FFB43F"],
+  /** De ring van de rusttimer. */
+  rest: ["#A99BF5", "#F59DB4", "#FFC56B"],
+  /** Icoontegels en de gekozen staaf in een grafiek. Tekst en iconen erop: on-brand. */
+  tile: ["#F7ACBB", "#FFA682", "#FFC065"],
+  /** Vulling van matglas: linksboven iets lichter. */
+  glass: ["rgba(255, 246, 244, 0.105)", "rgba(255, 246, 244, 0.055)"],
+} as const;
+
+/** De kleuren waaruit elke persoon een eigen gedempt verloop krijgt (zie `personGradient`). */
+export const personColors = {
+  lila: "#A99BF5",
+  roos: "#F59DB4",
+  perzik: "#FF9F7A",
+  amber: "#FFB43F",
+  koper: "#E8702A",
+  pruim: "#964878",
 } as const;
 
 /** Text styles. Sizes in pt (iOS) / sp (Android). */
 export const typography = {
-  /** Grote cijfers: gewicht, rusttimer, totaal volume. Medium, strak gespatieerd. Gebruik tabular figures zodat cijfers niet verspringen. */
+  /** Grote cijfers: gewicht, totaal volume. Medium, strak gespatieerd. Gebruik tabular figures zodat cijfers niet verspringen. */
   metric: { fontFamily: 'Inter-Display', fontSize: 48, lineHeight: 52, letterSpacing: -1.34, fontVariant: ['tabular-nums'] },
+  /** De tijd in de grote rusttimer. */
+  timer: { fontFamily: 'Inter-Display', fontSize: 72, lineHeight: 78, letterSpacing: -2.6, fontVariant: ['tabular-nums'] },
   /** Schermtitel bovenaan: groot, medium en strak gespatieerd. */
   display: { fontFamily: 'Inter-Display', fontSize: 34, lineHeight: 38, letterSpacing: -0.95 },
   /** Titel van een sectie, paneel of kaart. */
@@ -129,20 +150,30 @@ export const radius = {
   md: 16,
   /** Kaarten en lijsten. */
   lg: 24,
-  /** Panelen op de gloed; Android-dialogen en -sheets. */
+  /** Panelen; Android-dialogen en -sheets. */
   xl: 28,
-  /** Kaders rond de gloed zelf. */
+  /** Beeldkaders en sheets. */
   frame: 36,
   /** Chips, dagbolletjes, voortgangsbalken. */
   pill: 999,
 } as const;
 
-/** The two kinds of surface content sits on. Spread into a style; never rebuild one in a screen. */
+const glass = {
+  borderWidth: 1,
+  borderColor: colors.edge,
+  borderTopColor: colors.edgeLight,
+  backgroundImage: `linear-gradient(160deg, ${gradients.glass.join(', ')})`,
+} as const;
+
+/**
+ * Frosted glass, the surface content sits on. Spread into a style; never rebuild one in a screen.
+ * The backdrop behind it is already soft, so it needs no real blur, which costs battery in a list.
+ */
 export const surfaces = {
-  /** Kaart op het canvas. */
-  card: { borderRadius: radius.lg, borderWidth: 1, borderColor: colors.edge, backgroundColor: colors.surfaceCard },
-  /** Paneel dat op de gloed zweeft (zie FloatingPanel). */
-  panel: { borderRadius: radius.xl, backgroundColor: colors.surfaceCard },
+  /** Kaart op de achtergrond. */
+  card: { borderRadius: radius.lg, ...glass },
+  /** Het belangrijkste paneel van een scherm. */
+  panel: { borderRadius: radius.xl, ...glass },
 } as const;
 
 /** Lucide icons: always strokeWidth 2 with absoluteStrokeWidth. */
@@ -169,7 +200,7 @@ export const layout = {
   screenMargin: 16,
   /** Gap between cards in a list. */
   cardGap: 16,
-  /** Gap between cards that belong together in order; Linked fills it with a neck. */
+  /** Gap between cards that belong together in order. */
   linkGap: 12,
   /** Gap between sections. */
   sectionGap: 24,

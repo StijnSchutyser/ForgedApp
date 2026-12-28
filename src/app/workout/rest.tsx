@@ -59,16 +59,16 @@ function Timer({ rest }: { rest: Rest }) {
         Rust
       </Text>
 
-      <RestRing rest={rest} seconds={seconds} size={size} ticks>
+      <RestRing rest={rest} seconds={seconds} size={size} orb>
         {done ? (
           <View style={styles.done}>
-            <Icon icon={Check} color={colors.success} />
+            <Icon icon={Check} color={colors.onBrand} />
             <Text style={styles.doneText}>Tijd voor je volgende set</Text>
           </View>
         ) : (
           <View accessible accessibilityRole="timer" accessibilityLabel={`Nog ${wait ? 'hoogstens ' : ''}${seconds} seconden rust${ready ? '. Je mag al verder' : ''}`}>
             <Text style={styles.time}>{clockText(seconds)}</Text>
-            <Text style={[styles.caption, ready && styles.ready]}>
+            <Text style={styles.caption}>
               {ready ? 'Je mag al verder' : wait ? `Nog minstens ${clockText(wait)}` : 'tot je volgende set'}
             </Text>
           </View>
@@ -127,7 +127,7 @@ const RING_MAX = 300;
 const STEP = 72;
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  safe: { flex: 1 },
   top: { flexDirection: 'row', paddingHorizontal: layout.screenMargin, paddingVertical: space[3] },
   content: {
     flex: 1,
@@ -137,17 +137,18 @@ const styles = StyleSheet.create({
     paddingBottom: space[4],
   },
   title: { ...typography.title, color: colors.textPrimary },
-  time: { ...typography.metric, color: colors.textPrimary, textAlign: 'center' },
-  caption: { ...typography.label, color: colors.textSecondary, textAlign: 'center' },
-  ready: { color: colors.success },
+  time: { ...typography.timer, color: colors.onBrand, textAlign: 'center' },
+  caption: { ...typography.body, color: colors.onBrand, textAlign: 'center' },
   done: { alignItems: 'center', gap: space[2], paddingHorizontal: space[12] },
-  doneText: { ...typography.title, color: colors.success, textAlign: 'center' },
+  doneText: { ...typography.title, color: colors.onBrand, textAlign: 'center' },
   steps: { alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: space[4] },
   step: {
     width: STEP,
     height: STEP,
     borderRadius: radius.pill,
     backgroundColor: colors.surfaceRaised,
+    borderWidth: 1,
+    borderColor: colors.edge,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',

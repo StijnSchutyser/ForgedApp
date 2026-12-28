@@ -136,7 +136,7 @@ function Editor({ field, profile }: { field: Field; profile: Profile }) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  safe: { flex: 1 },
   topBar: { paddingHorizontal: layout.screenMargin, paddingTop: space[2], alignItems: 'flex-start' },
   content: { flexGrow: 1, padding: layout.screenMargin, paddingTop: space[4] },
   footer: { paddingHorizontal: layout.screenMargin, paddingTop: space[3], paddingBottom: space[2], gap: space[2] },

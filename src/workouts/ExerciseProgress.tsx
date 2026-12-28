@@ -133,7 +133,7 @@ export default function ExerciseProgress({ exerciseId, workouts, units, onOpen }
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  safe: { flex: 1 },
   content: { padding: layout.screenMargin, gap: layout.sectionGap },
   head: { gap: space[1] },
   eyebrow: { ...typography.eyebrow, color: colors.textSecondary },

@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import IconTile from '../../../components/IconTile';
 import { ListRow, ListSection } from '../../../components/List';
-import { colors, layout } from '../../../design-system/theme';
+import { layout } from '../../../design-system/theme';
 import { usePlans } from '../../../plans/PlansProvider';
 import { exercisesText } from '../../../plans/types';
 
@@ -43,6 +43,6 @@ export default function SendPlanScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  safe: { flex: 1 },
   content: { padding: layout.screenMargin, gap: layout.sectionGap },
 });

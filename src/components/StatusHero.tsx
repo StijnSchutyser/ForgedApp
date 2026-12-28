@@ -10,7 +10,7 @@ type Props = {
   title: string;
   body: string;
   hint?: string;
-  /** Shows the icon on the glow. Only for signing in and unlocking (DESIGN.md, rule 12). */
+  /** Shows the icon on the ball of colour. Only for signing in and unlocking (DESIGN.md, rule 12). */
   glow?: boolean;
 };
 

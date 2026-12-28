@@ -9,30 +9,34 @@ Lees bij twijfel daar de README en de richtlijn van de component. Dit bestand is
 | --- | --- |
 | `src/design-system/theme.ts` | alle tokens: `colors`, `gradients`, `surfaces`, `typography`, `space`, `radius`, `icon`, `touch`, `layout` |
 | `src/design-system/fonts.ts` | de Inter-bestanden voor `useFonts()` |
+| `src/design-system/gradient.ts` | kleurverlopen: `linear()`, `stepColor()` voor vooruitgang, `personGradient()` voor een kleur per persoon |
+| `src/design-system/navigation.tsx` | de achtergrond achter elk scherm en de doorschijnende bovenbalk |
+| `assets/backdrop/` | de achtergronden (`page`, `home`, `rest`) en de bol van de rusttimer, als beeld met wat korrel zodat er geen strepen in het verloop komen |
 | `assets/fonts/` | Inter (statische bestanden, zie `assets/fonts/README.md`) en de licentie `OFL.txt` |
 | `assets/icon/` | app-icoon iOS, Android adaptive icon (voorgrond, achtergrond, monochroom), meldingsicoon |
 | `assets/splash/` | het teken "Molten Glass" voor het opstartscherm |
 
-## De stijl: gloeiend staal
+## De stijl: matglas op een zachte gloed
 
-De stijl is afgeleid van calendly.com (voorbeeld van Stijn, 2026-12-23), vertaald naar de donkere achtergrond en de amber en oranje tinten van Forged. Hij is op iOS en Android gelijk.
+Gekozen door Stijn op 2026-12-28, uit een reeks voorstellen: de matglazen kaarten en zwevende menubalk van het ene, de zachte achtergrond, de rusttimer en de overgang van roze naar amber van het andere. Hij is op iOS en Android gelijk. De basis van daarvoor (rustige koppen, tegels met een icoon, ruime hoeken) blijft.
 
-| Wat Calendly doet | Hoe Forged het doet | Component |
+| Wat | Hoe | Component |
 | --- | --- | --- |
-| Eén groot vlak met een zacht kleurverloop, de rest rustig | De gloed: van carbon via koper naar amber. Eén per scherm, alleen op de schermen van regel 12; de rest is effen carbon | `Glow`, `Scene`, `hero` van `ScreenScroll` |
-| De inhoud zweeft in een effen paneel op dat verloop | Een donker paneel op de gloed, met een doorschijnende ring of een tab met icoon | `FloatingPanel` |
-| Kaarten en tegels zijn met een halsje aan elkaar gekoppeld | Schakels van een ketting, alleen voor dingen in een volgorde: onderdelen van een schema, oefeningen in een workout, trainingsdagen na elkaar | `Linked`, `WeekCard` |
-| Amberen lijn langs oefeningen die samen horen | Alleen voor een superset of circuit: na elkaar zonder rust | `BlockFrame` |
-| Grote, strak gespatieerde koppen in medium gewicht | `metric`, `display` en `title` in Inter Medium met negatieve spatiëring, nooit vet | `typography` |
+| Achtergrond | Bijna zwart met zachte vlekken lila, roze en koper, vooral aan de randen. Elk scherm krijgt hem vanzelf via `screenLayout`; zet er nooit zelf een kleur over. Een sheet is effen `surfaceCard` | `Backdrop` |
+| Kaarten | Matglas: doorschijnend wit met een lichte rand. Zonder echte vervaging, want de achtergrond is zelf al zacht | `surfaces.card`, `surfaces.panel`, `FloatingPanel` |
+| Vooruitgang | Van roze (begin) naar amber (doel): balken, stapjes, vinkjes, dagen van de week en de lijn van een grafiek | `gradients.progress`, `stepColor`, `StepMeter` |
+| Rust | Een zachte bol van lila naar amber met de tijd erop, in een dunne ring | `Orb`, `RestRing` |
+| Personen | Elke klant en trainer houdt altijd hetzelfde gedempte verloop uit het palet (`personColors`), gekozen op basis van zijn id | `Avatar` met `seed` |
+| Tegel met een icoon | Roze naar amber voor wat gekozen is of telt, anders `surfaceRaised` | `IconTile` |
+| Superset of circuit | Een amberen lijn langs oefeningen die na elkaar zonder rust gaan | `BlockFrame` |
+| Koppen | `metric`, `display` en `title` in Inter Medium met negatieve spatiëring, nooit vet | `typography` |
 | Kleine labels in hoofdletters | `eyebrow`, boven een kleine lijst (regel 21) | `ListSection` |
-| Producticonen in gekleurde tegeltjes | Een tegel met een icoon; amber verloop voor wat gekozen is of telt, anders `surfaceRaised` | `IconTile` |
-| Fijne verticale strepen in het verloop | Staven als schijven op een halter, alleen in een `Scene` met icoon | `Glow` met `bars` |
-| Ruime ronde hoeken | knop 16, kaart 24, paneel 28, kader 36 | `radius` |
+| Ruime ronde hoeken | knop 16, kaart 24, paneel 28 | `radius` |
 
 ## Regels
 
 1. **Nooit een waarde intypen.** Kleuren, tekstgroottes, marges en hoeken komen altijd uit `theme.ts`. Er komt later een licht thema met dezelfde namen.
-2. **Native eerst.** Merk (kleuren, gloed, Inter, logo, toon) is gelijk op iOS en Android; vormen en hoeken ook. Gedrag en systeemonderdelen volgen het platform: Apple Human Interface Guidelines op iOS, Material 3 op Android. Gebruik systeemcomponenten waar ze bestaan (native stack, NativeTabs, Switch, pickers) en geef ze alleen de merkkleur. Uitzondering: zoeken gebruikt `SearchField`, zodat icoon en tekst bij de rest van de app passen.
+2. **Native eerst.** Merk (kleuren, achtergrond, Inter, logo, toon) is gelijk op iOS en Android; vormen en hoeken ook. Gedrag en systeemonderdelen volgen het platform: Apple Human Interface Guidelines op iOS, Material 3 op Android. Gebruik systeemcomponenten waar ze bestaan (native stack, NativeTabs, Switch, pickers) en geef ze alleen de merkkleur. Uitzondering: zoeken gebruikt `SearchField`, zodat icoon en tekst bij de rest van de app passen.
 3. **Eén amber knop per scherm** (`colors.brandPrimary`, tekst `colors.onBrand`). Andere knoppen zijn een omlijning (`secondary`) of alleen tekst (`plain`), in `textPrimary`.
 4. **Tekst:** Inter Regular en Medium, nooit vetter. Eén `fontFamily` per gewicht, nooit `fontWeight` op Inter. Cijfers met `fontVariant: ['tabular-nums']`.
 5. **Iconen:** Lucide (`lucide-react-native`), altijd `strokeWidth={2}` met `absoluteStrokeWidth`. Groottes 24 / 20 / 16. Uitzondering: de tabbalk gebruikt systeemiconen (SF Symbols op iOS, Material Symbols op Android), net als andere elementen die het systeem tekent (terugpijl).
@@ -42,8 +46,8 @@ De stijl is afgeleid van calendly.com (voorbeeld van Stijn, 2026-12-23), vertaal
 9. **Eenheden:** kg standaard, lb instelbaar. Sla gewicht altijd op in kg.
 10. **Thema:** voorlopig alleen donker.
 11. **Nooit twee sheets over elkaar.** Een scherm dat zelf een sheet kan openen, is een gewone pagina met een terugpijl. Een sheet is er alleen voor een korte keuze, zoals de filters.
-12. **De gloed is voor de momenten die tellen:** inloggen (met onboarding, wachtwoord en ontgrendelen), Home, het eindscherm van een workout en een rapport. Overal elders is het scherm effen, ook op profielen, Voortgang en lege schermen. Hoogstens één gloed per scherm, nooit in een lijst of achter invoervelden zonder paneel.
-13. **Tekst op de gloed** staat alleen op de donkere bovenkant, in `textPrimary`. Al de rest staat op een paneel.
+12. **De achtergrond blijft achtergrond.** `home` (iets meer kleur) is voor de momenten die tellen: inloggen, onboarding, ontgrendelen, Home en het eindscherm van een workout. De rusttimer heeft `rest`, al de rest `page`. Voeg er in een scherm geen tweede gloed aan toe.
+13. **Leesbaarheid gaat voor sfeer.** Tekst haalt overal een contrast van 4,5 op 1, ook op het lichtste stuk van de achtergrond en op glas. Op de bol en op amber of roze is tekst donker (`onBrand`). Wat over andere inhoud ligt, zoals een balk die blijft staan, is effen (`surfaceFloat`), want door glas zou die inhoud heen schijnen.
 14. **Vlakken** komen uit `surfaces.card` en `surfaces.panel`; bouw ze niet na in een scherm.
 15. **Bevestigen en kiezen** gaat met `openActionSheet` (`src/components/ActionSheet.tsx`), nooit met `Alert.alert`. De knop zegt wat er gebeurt ("Schema verwijderen", niet "OK") en de onderste knop verandert niets ("Bewaren"). `danger`, de volle rode knop, staat alleen hier. Open hem nooit vanuit een scherm dat zelf een sheet is (regel 11).
 16. **Terugzetten in plaats van vragen.** Een oefening of set verwijderen gebeurt meteen, met een balk "Zet terug" (`useUndo` in `src/components/UndoBar.tsx`). Een bevestiging is er alleen voor wat echt weg is, zoals een schema of een workout.
@@ -80,13 +84,15 @@ Tabs (via `NativeTabs`, `tintColor={colors.brandPrimary}`):
 | Voortgang | `chart.line.uptrend.xyaxis` | `show_chart` |
 | Profiel | `person` / `person.fill` | `person` |
 
+In een browser bestaat geen tabbalk van het systeem. Daar tekent `_layout.web.tsx` een zwevende balk van matglas; `useTabBarRoom()` houdt er onderaan elk tabscherm plaats voor vrij.
+
 Beide kanten van de app gebruiken dezelfde tabbalk (`src/app/(tabs)/_layout.tsx`). Aan de professionele kant staan er twee tabs: Klanten en Profiel. Wisselen gaat met `AccountSwitch`, bovenaan Profiel. Wie wisselt, blijft op Profiel; enkel de gegevens en de andere tabs veranderen.
 
 | Tab | iOS `sf` (normaal / gekozen) | Android `md` |
 | --- | --- | --- |
 | Klanten | `person.2` / `person.2.fill` | `group` |
 
-De rusttimer (`src/rest/`) start na elke afgevinkte set, en bij een superset of circuit na de ronde. Hij opent groot (`src/app/workout/rest.tsx`, naar het voorbeeld van Stijn in Figma) en kan klein (`RestBar`, onderaan de workout); de volgende keer opent hij zoals de gebruiker hem het laatst had. De knoppen doen 30 seconden, zoals in het voorbeeld, en niet 15 zoals in het design system. De ring is amber en wordt groen, met vinkje en tekst, als de rust voorbij is. Als de rust voorbij is, zeggen de timer, de melding en het Dynamic Island dat het tijd is om aan de slag te gaan, telkens met "+30 s" en "Sluiten" (in de grote timer heet dat "Verder"). Op een iPhone met iOS 26 of hoger gaat dan het grote alarm van iOS af, zoals bij de Klok-app (keuze van Stijn); op een oudere iOS of zonder toestemming voor alarmen komt er een gewone melding. Bij de eerste rust vraagt een paneel om dat aan te zetten. Buiten de app: `RestActivity.tsx` (Dynamic Island) en `modules/rest-timer` (alarm op iPhone, melding op Android).
+De rusttimer (`src/rest/`) start na elke afgevinkte set, en bij een superset of circuit na de ronde. Hij opent groot (`src/app/workout/rest.tsx`, naar het voorbeeld van Stijn in Figma) en kan klein (`RestBar`, onderaan de workout); de volgende keer opent hij zoals de gebruiker hem het laatst had. De knoppen doen 30 seconden, zoals in het voorbeeld, en niet 15 zoals in het design system. De ring loopt van lila naar amber en wordt groen, met vinkje en tekst, als de rust voorbij is. Als de rust voorbij is, zeggen de timer, de melding en het Dynamic Island dat het tijd is om aan de slag te gaan, telkens met "+30 s" en "Sluiten" (in de grote timer heet dat "Verder"). Op een iPhone met iOS 26 of hoger gaat dan het grote alarm van iOS af, zoals bij de Klok-app (keuze van Stijn); op een oudere iOS of zonder toestemming voor alarmen komt er een gewone melding. Bij de eerste rust vraagt een paneel om dat aan te zetten. Buiten de app: `RestActivity.tsx` (Dynamic Island) en `modules/rest-timer` (alarm op iPhone, melding op Android).
 
 Home (`NextWorkoutCard`) toont de volgende workout: het schema dat nog nooit of het langst geleden gedaan is (`src/plans/nextPlan.ts`). Beloof er niets wat de app niet weet, zoals een planning per dag.
 
@@ -104,9 +110,9 @@ Reps, tijd en rust kunnen vast zijn of van–tot (`src/plans/targets.ts`). Bij e
 
 "Client's choice" (`Plan.client_choice`, onderdeel `choice`) kan enkel een Personal Trainer toevoegen, in een schema voor een klant. De klant kiest er zelf oefeningen op de leespagina van het schema, en die blijven bewaard.
 
-Een oefening in de tijd (`ExerciseProgress`) is één amberen lijn van 2px met een punt op het einde, zonder gloed. De lijst eronder zegt dezelfde getallen.
+Een oefening in de tijd (`ExerciseProgress`) is één vloeiende lijn van 2px van roze naar amber, met een kleine punt op het einde. De lijn gaat door elk punt en nooit hoger of lager dan de cijfers. De lijst eronder zegt dezelfde getallen.
 
-Toen en nu (`src/progress/`) zet de laatste 4 weken naast 4 vroegere weken van dezelfde persoon, voor de gebruiker zelf en voor hun trainer. Per oefening twee staven op een eigen schaal: grijs voor toen, amber voor nu, altijd met de getallen erbij. Achteruitgang staat er rustig bij, in `textMuted` met een pijl omlaag en nooit in `danger`. Totalen naast elkaar worden vanaf tienduizend kort geschreven, "13,0 ton" (`shortVolumes`), want op het web krimpt tekst niet mee.
+Toen en nu (`src/progress/`) zet de laatste 4 weken naast 4 vroegere weken van dezelfde persoon, voor de gebruiker zelf en voor hun trainer. Per oefening twee staven op een eigen schaal: grijs voor toen, roze naar amber voor nu, altijd met de getallen erbij. Achteruitgang staat er rustig bij, in `textMuted` met een pijl omlaag en nooit in `danger`. Totalen naast elkaar worden vanaf tienduizend kort geschreven, "13,0 ton" (`shortVolumes`), want op het web krimpt tekst niet mee.
 
 Voortgang begint met wat sterker werd, dan de drie nieuwste records met een rij "Alle records" naar een eigen pagina, en onderaan pas het volume. Voor een klant ziet de Personal Trainer hetzelfde.
 
@@ -126,7 +132,7 @@ Een schema maken of aanpassen gebeurt altijd in `src/plans/PlanEditor.tsx`, voor
 
 Wie voor het eerst zelf een schema maakt, krijgt bovenaan de vraag of er hulp nodig is (`src/plans/PlanGuide.tsx`). De uitleg heeft vier stappen en staat telkens naast het deel van het scherm waarover het gaat; niets wordt afgedekt en alles blijft bruikbaar. Schema's van een Personal Trainer tellen niet mee, en in een schema voor een klant verschijnt de vraag nooit. Na weigeren, stoppen of opslaan komt ze niet terug.
 
-De PAR-Q en het intakeformulier staan in `src/forms/questions.ts`, het medische advies bij de PAR-Q in `src/forms/parqAdvice.ts`. De vragen en het advies komen uit de documenten van Stijn: verander de medische inhoud niet op eigen houtje, en verander nooit een `id`, want bewaarde antwoorden gebruiken die. Een formulier invullen gebeurt in delen, met één kaart per vraag en zonder gloed.
+De PAR-Q en het intakeformulier staan in `src/forms/questions.ts`, het medische advies bij de PAR-Q in `src/forms/parqAdvice.ts`. De vragen en het advies komen uit de documenten van Stijn: verander de medische inhoud niet op eigen houtje, en verander nooit een `id`, want bewaarde antwoorden gebruiken die. Een formulier invullen gebeurt in delen, met één kaart per vraag.
 
 Het profiel, de schema's en de workouts blijven op het toestel bewaard (`src/lib/saved.ts`), zodat de app zonder internet opent en een workout kan starten. Bij uitloggen verdwijnt die kopie. Lukt het laden niet en is er niets bewaard, toon dan altijd een uitleg met "Opnieuw proberen", nooit een spinner zonder einde.
 

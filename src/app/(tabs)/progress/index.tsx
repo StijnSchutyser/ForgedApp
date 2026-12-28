@@ -110,6 +110,6 @@ export default function ProgressScreen() {
 }
 
 const styles = StyleSheet.create({
-  loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceCanvas },
+  loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   section: { gap: space[3] },
 });

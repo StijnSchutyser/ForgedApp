@@ -38,7 +38,7 @@ export default function ClientFormScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  safe: { flex: 1 },
   content: { padding: layout.screenMargin, gap: layout.sectionGap },
   sent: { ...typography.body, color: colors.textSecondary },
   missing: { ...typography.body, color: colors.textSecondary, textAlign: 'center', padding: space[8] },

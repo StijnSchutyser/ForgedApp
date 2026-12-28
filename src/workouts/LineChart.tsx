@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle, Line, Polyline } from 'react-native-svg';
+import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from 'react-native-svg';
 
-import { colors, space, typography } from '../design-system/theme';
+import { colors, gradients, space, typography } from '../design-system/theme';
 import { shortDate } from './format';
 
 type Props = {
@@ -24,7 +24,25 @@ function ticksFor(values: number[]) {
   return Array.from({ length: Math.round((last - first) / step) + 1 }, (_, i) => first + i * step);
 }
 
-/** One value over time, as a single amber line. The dates are spaced as they were in real life. */
+type Dot = { x: number; y: number };
+
+/** A smooth line through all points that never swings above or below them, so it shows no value that wasn't there. */
+function smooth(dots: Dot[]) {
+  const slopes = dots.slice(1).map((dot, i) => (dot.y - dots[i].y) / (dot.x - dots[i].x || 1));
+  const tangent = (i: number) => {
+    const [before, after] = [slopes[i - 1], slopes[i]];
+    if (before === undefined || after === undefined) return before ?? after;
+    return before * after <= 0 ? 0 : (2 * before * after) / (before + after);
+  };
+  return dots.reduce((path, { x, y }, i) => {
+    if (i === 0) return `M${x} ${y}`;
+    const from = dots[i - 1];
+    const third = (x - from.x) / 3;
+    return `${path} C${from.x + third} ${from.y + tangent(i - 1) * third} ${x - third} ${y - tangent(i) * third} ${x} ${y}`;
+  }, '');
+}
+
+/** One value over time, as a single thin line from pink to amber. The dates are spaced as they were in real life. */
 export default function LineChart({ points, label }: Props) {
   const [width, setWidth] = useState(0);
   const ticks = ticksFor(points.map((p) => p.value));
@@ -35,24 +53,32 @@ export default function LineChart({ points, label }: Props) {
   const y = (value: number) =>
     bottom - ((value - ticks[0]) / (ticks[ticks.length - 1] - ticks[0])) * (bottom - LABEL / 2);
   const end = points[points.length - 1];
+  const id = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const line = smooth(points.map((p) => ({ x: x(p.at), y: y(p.value) })));
 
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={label}>
       <View style={styles.plot} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         {width > 0 && (
           <Svg width={width} height={HEIGHT}>
+            <Defs>
+              {/* In points of the drawing: a flat line has no height to stretch a gradient over. */}
+              <LinearGradient id={`${id}line`} gradientUnits="userSpaceOnUse" x1={AXIS} y1={0} x2={right} y2={0}>
+                {gradients.progress.map((color, i) => (
+                  <Stop key={color} offset={i / (gradients.progress.length - 1)} stopColor={color} />
+                ))}
+              </LinearGradient>
+              <LinearGradient id={`${id}area`} gradientUnits="userSpaceOnUse" x1={0} y1={0} x2={0} y2={bottom}>
+                <Stop offset={0} stopColor={gradients.progress[1]} stopOpacity={0.16} />
+                <Stop offset={1} stopColor={gradients.progress[1]} stopOpacity={0} />
+              </LinearGradient>
+            </Defs>
             {ticks.map((tick) => (
               <Line key={tick} x1={AXIS} x2={width} y1={y(tick)} y2={y(tick)} stroke={colors.borderDivider} strokeWidth={1} />
             ))}
-            <Polyline
-              points={points.map((p) => `${x(p.at)},${y(p.value)}`).join(' ')}
-              fill="none"
-              stroke={colors.brandPrimary}
-              strokeWidth={2}
-              strokeLinejoin="round"
-              strokeLinecap="round"
-            />
-            <Circle cx={x(end.at)} cy={y(end.value)} r={DOT} fill={colors.brandPrimary} stroke={colors.surfaceCard} strokeWidth={2} />
+            <Path d={`${line} V${bottom} H${AXIS} Z`} fill={`url(#${id}area)`} />
+            <Path d={line} fill="none" stroke={`url(#${id}line)`} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+            <Circle cx={x(end.at)} cy={y(end.value)} r={DOT} fill={colors.brandPrimary} />
           </Svg>
         )}
         {ticks.map((tick) => (
@@ -72,7 +98,7 @@ export default function LineChart({ points, label }: Props) {
 const HEIGHT = space[12] * 3 + space[4];
 /** Room at the left for the numbers of the axis. */
 const AXIS = space[8] + space[2];
-const DOT = 5;
+const DOT = 4;
 const LABEL = typography.caption.lineHeight;
 
 const styles = StyleSheet.create({

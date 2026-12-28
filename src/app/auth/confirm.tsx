@@ -71,7 +71,7 @@ export default function ConfirmEmailScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  safe: { flex: 1 },
   center: { flex: 1, padding: layout.screenMargin, alignItems: 'center', justifyContent: 'center', gap: space[3] },
   body: { ...typography.body, color: colors.textSecondary, textAlign: 'center' },
   footer: { paddingHorizontal: layout.screenMargin, paddingTop: space[3], paddingBottom: space[2] },

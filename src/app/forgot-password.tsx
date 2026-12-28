@@ -90,7 +90,7 @@ export default function ForgotPasswordScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  safe: { flex: 1 },
   flex: { flex: 1 },
   content: { padding: layout.screenMargin, gap: space[4] },
   center: { flex: 1, padding: layout.screenMargin, justifyContent: 'center' },

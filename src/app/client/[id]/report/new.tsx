@@ -149,7 +149,7 @@ function Mentions({ title, mentions }: { title: string; mentions: Mention[] }) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  safe: { flex: 1 },
   content: { padding: layout.screenMargin, gap: layout.sectionGap },
   section: { gap: space[3] },
   card: { ...surfaces.card, padding: space[4], gap: space[3] },

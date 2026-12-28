@@ -56,6 +56,8 @@ type RowProps = {
   spokenValue?: string;
   /** Second, quieter line under the label; or an element whose `text` says the same for screen readers. */
   detail?: string | ReactElement<{ text: string }>;
+  /** Small drawing under the value that says the same, e.g. a week as little bars. */
+  meter?: ReactNode;
   /** Element on the left, e.g. an avatar. */
   leading?: ReactNode;
   /** Element on the right instead of the value, e.g. a switch or badge. */
@@ -85,6 +87,7 @@ export function ListRow({
   badge,
   spokenValue = badge ?? value,
   detail,
+  meter,
   leading,
   trailing,
   onPress,
@@ -110,9 +113,12 @@ export function ListRow({
           <Badge label={badge} />
         ) : (
           value !== undefined && (
-            <Text style={[styles.value, oneLine === 'value' && styles.cutValue]} numberOfLines={oneLine ? 1 : 2}>
-              {value}
-            </Text>
+            <View style={[styles.valueSide, oneLine === 'value' && styles.cutValue]}>
+              <Text style={styles.value} numberOfLines={oneLine ? 1 : 2}>
+                {value}
+              </Text>
+              {meter}
+            </View>
           )
         ))}
       {/* A chevron means "opens a screen"; red actions don't get one. */}
@@ -185,13 +191,12 @@ const styles = StyleSheet.create({
   detail: { ...typography.caption, color: colors.textMuted },
   value: {
     ...typography.body,
-    flexShrink: 1,
-    maxWidth: '60%',
     textAlign: 'right',
     color: colors.textMuted,
   },
+  valueSide: { flexShrink: 1, maxWidth: '60%', gap: space[1] },
   // Takes what the label leaves.
-  cutValue: { flex: 1, maxWidth: undefined },
+  cutValue: { flex: 1, maxWidth: '100%' },
   destructive: { color: colors.danger, textAlign: 'center' },
   muted: { color: colors.disabledContent },
   badge: {

@@ -4,10 +4,10 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import FloatingPanel from '../../components/FloatingPanel';
-import Glow from '../../components/Glow';
 import IconTile from '../../components/IconTile';
 import PrimaryButton from '../../components/PrimaryButton';
-import { colors, layout, radius, space, surfaces, typography } from '../../design-system/theme';
+import { linear } from '../../design-system/gradient';
+import { colors, gradients, layout, radius, space, surfaces, typography } from '../../design-system/theme';
 import { amountUnit } from '../../exercises/amount';
 import { useProfile } from '../../profile/ProfileProvider';
 import { longDate, setText } from '../../workouts/format';
@@ -32,9 +32,6 @@ export default function WorkoutDoneScreen() {
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content} contentInsetAdjustmentBehavior="never">
         <View style={[styles.hero, { paddingTop: top + space[8] }]}>
-          <View style={styles.glow}>
-            <Glow tone="hero" />
-          </View>
           <IconTile icon={Check} size={56} tone="ember" />
           <View style={styles.titles}>
             <Text style={styles.title} accessibilityRole="header">
@@ -106,6 +103,11 @@ function WeekSummary({ workouts, goal }: { workouts: Workout[]; goal: number | n
         <Text style={styles.cardTitle}>{goal && left <= 0 ? 'Weekdoel gehaald' : 'Deze week'}</Text>
         <Text style={styles.counter}>{counter}</Text>
       </View>
+      {goal && (
+        <View style={styles.track}>
+          <View style={[styles.trackDone, { width: `${Math.min(1, days / goal) * 100}%` }]} />
+        </View>
+      )}
       <Text style={styles.body}>
         {left > 0 ? `Nog ${left} ${left === 1 ? 'workout' : 'workouts'} tot je weekdoel.` : streak}
       </Text>
@@ -114,23 +116,19 @@ function WeekSummary({ workouts, goal }: { workouts: Workout[]; goal: number | n
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  screen: { flex: 1 },
   content: { paddingBottom: space[6] },
-  hero: { paddingHorizontal: layout.screenMargin, paddingBottom: space[6], gap: space[4] },
-  glow: {
-    ...StyleSheet.absoluteFill,
-    borderBottomLeftRadius: radius.frame,
-    borderBottomRightRadius: radius.frame,
-    overflow: 'hidden',
-  },
+  hero: { paddingHorizontal: layout.screenMargin, paddingBottom: layout.linkGap, gap: space[4] },
   titles: { gap: space[1], marginBottom: space[2] },
   title: { ...typography.display, color: colors.textPrimary },
   subtitle: { ...typography.headline, fontFamily: typography.body.fontFamily, color: colors.textPrimary },
-  cards: { padding: layout.screenMargin, gap: layout.linkGap },
+  cards: { paddingHorizontal: layout.screenMargin, gap: layout.linkGap },
   card: { ...surfaces.card, padding: space[4], gap: space[3] },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   cardTitle: { ...typography.title, flex: 1, color: colors.textPrimary },
   counter: { ...typography.label, fontVariant: ['tabular-nums'], color: colors.textSecondary },
+  track: { height: space[2], borderRadius: radius.pill, backgroundColor: colors.ring, overflow: 'hidden' },
+  trackDone: { height: '100%', borderRadius: radius.pill, backgroundImage: linear(gradients.progress, 90) },
   body: { ...typography.body, color: colors.textSecondary },
   record: {
     flexDirection: 'row',

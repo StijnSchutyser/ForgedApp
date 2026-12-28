@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, layout } from '../../../design-system/theme';
+import { layout } from '../../../design-system/theme';
 import ClientMissing from '../../../pro/ClientMissing';
 import { useClient } from '../../../pro/ClientsProvider';
 import ReportRows from '../../../reports/ReportRows';
@@ -25,6 +25,6 @@ export default function SentReportsScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  safe: { flex: 1 },
   content: { padding: layout.screenMargin },
 });

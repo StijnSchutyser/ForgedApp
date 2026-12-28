@@ -15,7 +15,7 @@ export default function ShareCard({ trainers, shared, onChange }: Props) {
     <View style={styles.card}>
       {trainers.map((trainer) => (
         <View key={trainer.trainer_id} style={styles.row} accessible>
-          <Avatar uri={trainer.avatar_url} name={trainerName(trainer)} size={48} />
+          <Avatar uri={trainer.avatar_url} name={trainerName(trainer)} seed={trainer.trainer_id} size={48} />
           <View style={styles.text}>
             <Text style={styles.name}>{trainerName(trainer)}</Text>
             <Text style={styles.detail}>Personal Trainer</Text>

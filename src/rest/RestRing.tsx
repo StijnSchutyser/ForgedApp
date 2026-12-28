@@ -1,8 +1,9 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, View } from 'react-native';
-import Svg, { Circle, Line } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 
-import { colors } from '../design-system/theme';
+import Orb from '../components/Orb';
+import { colors, gradients } from '../design-system/theme';
 import type { Rest } from '../workouts/types';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -12,20 +13,19 @@ type Props = {
   /** Seconds left; 0 turns the ring green. */
   seconds: number;
   size: number;
-  /** Little lines inside the ring, like on a stopwatch. */
-  ticks?: boolean;
+  /** With the ball of colour inside the ring; what stands on it is dark. */
+  orb?: boolean;
   children?: ReactNode;
 };
 
-const TICKS = 60;
-
 /** The ring that runs empty during a rest. Decorative: the time next to it says the same. */
-export default function RestRing({ rest, seconds, size, ticks = false, children }: Props) {
+export default function RestRing({ rest, seconds, size, orb = false, children }: Props) {
   const done = seconds === 0;
-  const width = ticks ? (Platform.OS === 'ios' ? 8 : 6) : 4;
+  const width = orb ? 5 : 4;
   const r = (size - width) / 2;
   const round = 2 * Math.PI * r;
   const center = size / 2;
+  const id = useId().replace(/[^a-zA-Z0-9]/g, '');
 
   const { endsAt, total } = rest;
   const [offset] = useState(() => new Animated.Value(0));
@@ -51,6 +51,7 @@ export default function RestRing({ rest, seconds, size, ticks = false, children 
 
   return (
     <View style={[styles.ring, { width: size, height: size }]}>
+      {orb && <Orb size={size - GAP * 2} />}
       <Svg
         width={size}
         height={size}
@@ -58,11 +59,19 @@ export default function RestRing({ rest, seconds, size, ticks = false, children 
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       >
+        <Defs>
+          {/* The ring is turned a quarter, so this runs from the top right to the bottom left. */}
+          <LinearGradient id={id} x1="1" y1="1" x2="0" y2="0">
+            {gradients.rest.map((color, i) => (
+              <Stop key={color} offset={i / (gradients.rest.length - 1)} stopColor={color} />
+            ))}
+          </LinearGradient>
+        </Defs>
         <Circle
           cx={center}
           cy={center}
           r={r}
-          stroke={done ? colors.success : colors.surfaceRaised}
+          stroke={done ? colors.success : colors.ring}
           strokeWidth={width}
           fill="none"
         />
@@ -71,7 +80,7 @@ export default function RestRing({ rest, seconds, size, ticks = false, children 
             cx={center}
             cy={center}
             r={r}
-            stroke={colors.brandPrimary}
+            stroke={`url(#${id})`}
             strokeWidth={width}
             strokeLinecap={Platform.OS === 'ios' ? 'round' : 'butt'}
             strokeDasharray={[round, round]}
@@ -81,29 +90,16 @@ export default function RestRing({ rest, seconds, size, ticks = false, children 
             transform={`rotate(-90 ${center} ${center})`}
           />
         )}
-        {ticks &&
-          Array.from({ length: TICKS }, (_, i) => {
-            const long = i % 5 === 0;
-            const outer = r - width * 1.5;
-            return (
-              <Line
-                key={i}
-                x1={center}
-                x2={center}
-                y1={center - outer}
-                y2={center - outer + (long ? 10 : 6)}
-                stroke={long ? colors.borderControl : colors.borderDivider}
-                strokeWidth={long ? 2 : 1}
-                transform={`rotate(${(i * 360) / TICKS} ${center} ${center})`}
-              />
-            );
-          })}
       </Svg>
-      {children}
+      {orb ? <View style={styles.onOrb}>{children}</View> : children}
     </View>
   );
 }
 
+/** Between the edge of the ring and the ball. */
+const GAP = 18;
+
 const styles = StyleSheet.create({
+  onOrb: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   ring: { alignItems: 'center', justifyContent: 'center' },
 });

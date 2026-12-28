@@ -100,7 +100,7 @@ function ReadPlan({ id }: { id: string }) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  safe: { flex: 1 },
   content: { padding: layout.screenMargin, paddingTop: space[2], gap: layout.sectionGap },
   footer: { paddingHorizontal: layout.screenMargin, paddingTop: space[3], paddingBottom: space[2] },
   missing: { ...typography.body, color: colors.textSecondary, textAlign: 'center', padding: space[8] },

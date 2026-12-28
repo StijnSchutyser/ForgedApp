@@ -166,6 +166,7 @@ function Editor({ workout, units }: { workout: Workout; units: UnitSystem }) {
                     key={i}
                     name={exercise.name}
                     number={i + 1}
+                    count={exercise.sets.length}
                     set={set}
                     previous={undefined}
                     target={fullTarget(undefined)}
@@ -204,7 +205,7 @@ function Editor({ workout, units }: { workout: Workout; units: UnitSystem }) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  safe: { flex: 1 },
   content: { padding: layout.screenMargin, gap: layout.cardGap },
   card: { ...surfaces.card, overflow: 'hidden' },
   head: { flexDirection: 'row', alignItems: 'center', gap: space[3], padding: space[4], paddingBottom: space[3] },

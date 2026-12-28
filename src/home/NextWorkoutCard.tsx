@@ -24,7 +24,6 @@ type Props = {
 
 /**
  * The workout that is going on, or the one that comes next. Holds the screen's one amber button.
- * It sits on the glow of the Home screen.
  */
 export default function NextWorkoutCard({ active, onContinue, next, onStart, onChoosePlan, onNewPlan, now }: Props) {
   // Nothing is going on yet during the check-in.

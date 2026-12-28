@@ -141,8 +141,8 @@ function FormPage({ formKey }: { formKey: FormKey }) {
 const sentence = (text: string) => text[0].toUpperCase() + text.slice(1);
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
-  loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceCanvas },
+  safe: { flex: 1 },
+  loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   content: { padding: layout.screenMargin, gap: layout.sectionGap },
   sent: { ...typography.body, color: colors.textSecondary },
   footer: { paddingHorizontal: layout.screenMargin, paddingTop: space[3], paddingBottom: space[2], gap: space[2] },

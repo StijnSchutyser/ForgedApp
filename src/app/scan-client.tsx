@@ -117,7 +117,7 @@ export default function ScanClientScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  safe: { flex: 1 },
   content: { padding: layout.screenMargin, gap: space[6] },
   camera: {
     ...surfaces.card,

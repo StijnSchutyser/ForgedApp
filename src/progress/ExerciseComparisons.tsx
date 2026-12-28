@@ -1,9 +1,9 @@
 import { ArrowDown, ArrowUp, ChevronRight } from 'lucide-react-native';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { GradientFill } from '../components/Glow';
 import { Icon } from '../design-system/Icon';
-import { colors, icon, radius, space, surfaces, typography } from '../design-system/theme';
+import { linear } from '../design-system/gradient';
+import { colors, gradients, icon, radius, space, surfaces, typography } from '../design-system/theme';
 import { amountUnit } from '../exercises/amount';
 import type { UnitSystem } from '../profile/types';
 import { shortSetText } from '../workouts/format';
@@ -80,7 +80,7 @@ function Bar({ label, length, value, now = false }: { label: string; length: num
         {label}
       </Text>
       <View style={styles.track}>
-        <View style={[styles.fill, { width: `${length * 100}%` }]}>{now && <GradientFill />}</View>
+        <View style={[styles.fill, now && styles.fillNow, { width: `${length * 100}%` }]} />
       </View>
       <Text style={[styles.barValue, now && styles.now]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
         {value}
@@ -107,9 +107,9 @@ const styles = StyleSheet.create({
     height: space[3],
     borderTopRightRadius: radius.xs,
     borderBottomRightRadius: radius.xs,
-    overflow: 'hidden',
     backgroundColor: colors.borderControl,
   },
+  fillNow: { backgroundImage: linear(gradients.progress, 90) },
   barValue: { ...typography.caption, width: space[12] * 2, textAlign: 'right', fontVariant: ['tabular-nums'], color: colors.textMuted },
   now: { color: colors.textPrimary },
 });

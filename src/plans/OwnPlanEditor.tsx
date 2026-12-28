@@ -67,6 +67,6 @@ export default function OwnPlanEditor({ id, onSaved, onDeleted }: Props) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.surfaceCanvas },
+  screen: { flex: 1 },
   missing: { ...typography.body, color: colors.textSecondary, textAlign: 'center', padding: space[8] },
 });
