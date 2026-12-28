@@ -54,7 +54,7 @@ const LIBRARY: Record<GroupKey, Entry[]> = {
     { id: 'cable-lat-pullover', name: 'Cable lat pullover', logType: 'weight_reps', equipment: 'cable', aliases: ['lats', 'pullover kabelmachine'] },
     { id: 'barbell-shrug', name: 'Barbell shrug', logType: 'weight_reps', equipment: 'barbell', aliases: ['traps', 'monnikskap'] },
     { id: 'dumbbell-shrug', name: 'Dumbbell shrug', logType: 'weight_reps', equipment: 'dumbbell', aliases: ['traps', 'monnikskap'] },
-    { id: 'back-extension', name: 'Back extension', logType: 'reps', equipment: 'other', aliases: ['onderrug', 'hyperextension'] },
+    { id: 'back-extension', name: 'Back extension', logType: 'reps', canAddWeight: true, equipment: 'other', aliases: ['onderrug', 'hyperextension'] },
     { id: 'superman', name: 'Superman', logType: 'reps', equipment: 'none', aliases: ['onderrug'] },
   ],
   shoulders: [
@@ -122,6 +122,8 @@ const LIBRARY: Record<GroupKey, Entry[]> = {
     { id: 'sit-up', name: 'Sit-up', logType: 'reps', equipment: 'none' },
     { id: 'bicycle-crunch', name: 'Bicycle crunch', logType: 'reps', equipment: 'none', aliases: ['fietscrunch'] },
     { id: 'reverse-crunch', name: 'Reverse crunch', logType: 'reps', equipment: 'none' },
+    { id: 'suitcase-crunch', name: 'Suitcase crunch', logType: 'reps', equipment: 'none', aliases: ['suitcase'] },
+    { id: 'heel-tap', name: 'Heel taps', logType: 'reps', equipment: 'none', aliases: ['heel touches', 'hielen tikken', 'schuine buikspieren'] },
     { id: 'cable-crunch', name: 'Cable crunch', logType: 'weight_reps', equipment: 'cable' },
     { id: 'machine-crunch', name: 'Machine crunch', logType: 'weight_reps', equipment: 'machine' },
     { id: 'lying-leg-raise', name: 'Lying leg raise', logType: 'reps', equipment: 'none', aliases: ['benen heffen'] },
