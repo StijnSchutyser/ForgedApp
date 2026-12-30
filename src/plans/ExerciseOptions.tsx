@@ -5,7 +5,7 @@ import Chip, { ChipGroup } from '../components/Chip';
 import NumberField from '../components/NumberField';
 import TextField from '../components/TextField';
 import { colors, space, typography } from '../design-system/theme';
-import type { AmountUnit } from '../exercises/amount';
+import { AMOUNT_LABEL, type AmountUnit } from '../exercises/amount';
 import {
   DEFAULT_REST,
   NOTE_MAX,
@@ -14,8 +14,8 @@ import {
   repsMode,
   restText,
   withRepsMode,
-  withSteps,
   withTimeRange,
+  withUnit,
   type ExerciseTarget,
   type RepsMode,
   type RestTarget,
@@ -40,8 +40,8 @@ type Props = {
   /** Name of the exercise, for screen readers. */
   name: string;
   unit: AmountUnit;
-  /** The exercise can also go in steps. */
-  canCountSteps: boolean;
+  /** What it can be counted in; see countUnits(). There is only a choice with more than one. */
+  units: AmountUnit[];
   target: ExerciseTarget;
   onChange: (target: ExerciseTarget) => void;
   /** The rest belongs to the block then, so it isn't here. */
@@ -52,10 +52,27 @@ type Props = {
 };
 
 /** Everything about an exercise besides its sets and reps. Same for a plan and a workout. */
-export default function ExerciseOptions({ name, unit, canCountSteps, target, onChange, inBlock, partners, reps }: Props) {
+export default function ExerciseOptions({ name, unit, units, target, onChange, inBlock, partners, reps }: Props) {
   const timed = unit !== 'reps';
   return (
     <View style={styles.options}>
+      {units.length > 1 && (
+        <Option title="Tellen in">
+          <ChipGroup label={`${name}, tellen in`}>
+            {units.map((choice) => (
+              <Chip
+                key={choice}
+                single
+                label={AMOUNT_LABEL[choice]}
+                selected={unit === choice}
+                onPress={() => {
+                  if (unit !== choice) onChange(withUnit(target, choice));
+                }}
+              />
+            ))}
+          </ChipGroup>
+        </Option>
+      )}
       {!timed && (
         <Option title="Herhalingen">
           <ChipGroup label={`${name}, herhalingen`}>
@@ -74,23 +91,6 @@ export default function ExerciseOptions({ name, unit, canCountSteps, target, onC
           {repsMode(target) === 'pyramid' && (
             <Text style={styles.hint}>Elke set minder reps, met telkens wat meer gewicht.</Text>
           )}
-        </Option>
-      )}
-      {canCountSteps && (
-        <Option title="Tellen in">
-          <ChipGroup label={`${name}, tellen in`}>
-            {[false, true].map((steps) => (
-              <Chip
-                key={String(steps)}
-                single
-                label={steps ? 'Stappen' : 'Seconden'}
-                selected={(unit === 'steps') === steps}
-                onPress={() => {
-                  if ((unit === 'steps') !== steps) onChange(withSteps(target, steps));
-                }}
-              />
-            ))}
-          </ChipGroup>
         </Option>
       )}
       {timed && unit !== 'steps' && (

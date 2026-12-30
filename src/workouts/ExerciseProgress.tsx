@@ -6,6 +6,7 @@ import SectionHeading from '../components/SectionHeading';
 import { colors, layout, space, surfaces, typography } from '../design-system/theme';
 import { amountUnit, stepsText, timeAmountText, timeNumber, type AmountUnit } from '../exercises/amount';
 import type { UnitSystem } from '../profile/types';
+import { loggedUnit } from './draft';
 import { dateText, setText, shortDate, shortSetText, unitLabel, weightNumber, weightText } from './format';
 import LineChart from './LineChart';
 import { exerciseSessions, personalRecords, sameCount, type ExerciseSession } from './stats';
@@ -78,8 +79,8 @@ export default function ExerciseProgress({ exerciseId, workouts, units, onOpen }
   const record = personalRecords(workouts).find((r) => r.exerciseId === exerciseId);
   if (!record) return <Text style={styles.missing}>Deze oefening heb je nog niet gelogd.</Text>;
 
-  const unit = record.best.steps ? 'steps' : amountUnit(exerciseId);
-  // A line of only times or only steps: they don't fit on one scale.
+  const unit = loggedUnit([record.best], amountUnit(exerciseId));
+  // A line of only times, only steps or only reps: they don't fit on one scale.
   const comparable = sessions.filter(({ best }) => sameCount(best, record.best));
   const measure = measureOf(comparable, units, unit);
   const recent = comparable.slice(0, MAX_SESSIONS).reverse();

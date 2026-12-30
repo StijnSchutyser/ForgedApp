@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabase';
-import { DEFAULT_REST, tidyTarget } from './targets';
+import { DEFAULT_REST, plannedTarget } from './targets';
 import type { Plan, PlanExercise, PlanInput } from './types';
 
 /** The user's own plans (row level security), newest first. */
@@ -35,7 +35,7 @@ export function toPlanExercise(e: Partial<PlanExercise> & Pick<PlanExercise, 'pa
 }
 
 /** The exercises the way save_own_plan() and save_client_plan() want them. */
-export const exerciseRows = (exercises: PlanExercise[]) => exercises.map((e) => ({ ...e, ...tidyTarget(e) }));
+export const exerciseRows = (exercises: PlanExercise[]) => exercises.map((e) => ({ ...e, ...plannedTarget(e.exercise_id, e) }));
 
 /** Creates a plan, or changes the existing one when an id is given. Its exercises are saved in the same step. */
 export async function savePlan(input: PlanInput, id?: string) {

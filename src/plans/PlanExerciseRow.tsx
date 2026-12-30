@@ -6,6 +6,7 @@ import NumberField from '../components/NumberField';
 import TextLink from '../components/TextLink';
 import { Icon } from '../design-system/Icon';
 import { colors, icon, space, touch, typography } from '../design-system/theme';
+import { countUnits } from '../exercises/amount';
 import { exerciseName, findExercise } from '../exercises/library';
 import ExerciseOptions, { type Partner } from './ExerciseOptions';
 import RepsFields from './RepsFields';
@@ -71,7 +72,7 @@ export default function PlanExerciseRow({ exercise, onChange, onRemove, partners
           <ExerciseOptions
             name={name}
             unit={unit}
-            canCountSteps={!!findExercise(exercise.exercise_id)?.canCountSteps}
+            units={countUnits(findExercise(exercise.exercise_id))}
             target={exercise}
             onChange={change}
             inBlock={inBlock}

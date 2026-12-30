@@ -83,7 +83,7 @@ export default function RepsFields({ name, unit, target, onChange }: Props) {
               value={text(target.reps_min)}
               placeholder="–"
               maxLength={3}
-              onChangeText={(value) => onChange({ ...target, reps_min: Number(value) || null })}
+              onChangeText={(value) => onChange({ ...target, reps_min: Number(value) })}
             />
             {mode === 'range' && (
               <>

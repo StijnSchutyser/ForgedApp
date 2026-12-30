@@ -64,7 +64,7 @@ export type DraftExercise = {
   exerciseId: string;
   name: string;
   logType: LogType;
-  /** What the amounts are typed in, unless the target says steps; see unitOf(). Workouts started with an older version miss it: reps or seconds. */
+  /** What the amounts are typed in, unless the target says steps or reps; see unitOf(). Workouts started with an older version miss it: reps or seconds. */
   unit?: AmountUnit;
   /** What to aim for. Workouts started with an older version of the app miss it, or some of it. */
   target?: Partial<ExerciseTarget>;

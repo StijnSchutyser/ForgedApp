@@ -6,7 +6,7 @@ import SectionHeading from '../components/SectionHeading';
 import { colors, space, surfaces, typography } from '../design-system/theme';
 import { amountUnit } from '../exercises/amount';
 import { blockName } from '../plans/blocks';
-import { targetText } from '../plans/targets';
+import { targetText, targetUnit } from '../plans/targets';
 import type { UnitSystem } from '../profile/types';
 import { fullTarget } from './draft';
 import { dateText, setText, timeText } from './format';
@@ -51,7 +51,8 @@ export default function WorkoutDetails({ workout, units, reply }: Props) {
 function Exercise({ exercise, blockSize, units }: { exercise: LoggedExercise; blockSize: number; units: UnitSystem }) {
   const { name, tempo, note, sets, exercise_id, log_type } = exercise;
   const unit = amountUnit(exercise_id, log_type);
-  const asked = exercise.target ? targetText(fullTarget(exercise.target), exercise.target.steps == null ? unit : 'steps') : '';
+  const target = exercise.target && fullTarget(exercise.target);
+  const asked = target ? targetText(target, targetUnit(exercise_id, target, unit)) : '';
   const details = [asked && `Doel ${asked}`, blockSize > 0 && blockName(blockSize), tempo && `Tempo ${tempo}`];
   return (
     <View style={styles.card}>
