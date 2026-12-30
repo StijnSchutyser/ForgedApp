@@ -12,7 +12,7 @@ import { NOT_NOW } from '../lib/errors';
 
 /** Postgres: the row already exists. */
 const UNIQUE_VIOLATION = '23505';
-/** The errors redeem_link_code() and save_client_plan() raise. */
+/** The errors redeem_link_code() and the functions for plans of a client raise. */
 const RAISED_ERRORS: Record<string, string> = {
   invalid_code: 'Deze code is verlopen of al gebruikt. Vraag je klant om een nieuwe QR-code.',
   own_code: 'Dit is je eigen code. Scan de code op de telefoon van je klant.',
@@ -122,6 +122,20 @@ export async function saveClientPlan(clientId: string, input: PlanInput, id?: st
     p_client_choice: input.client_choice ?? false,
   });
   if (error) throw readable(error, 'Het schema kon niet opgeslagen worden. Probeer het opnieuw.');
+}
+
+/** For the trainer: hides a plan from the client, or gives it back. The trainer keeps seeing it. */
+export async function archiveClientPlan(clientId: string, id: string, archived: boolean) {
+  const { error } = await supabase.rpc('archive_client_plan', { p_client_id: clientId, p_id: id, p_archived: archived });
+  if (error) {
+    throw readable(error, `Het schema kon niet ${archived ? 'gearchiveerd' : 'teruggezet'} worden. Probeer het opnieuw.`);
+  }
+}
+
+/** For the trainer: deletes a plan of a client for good, for both of them. */
+export async function deleteClientPlan(clientId: string, id: string) {
+  const { error } = await supabase.rpc('delete_client_plan', { p_client_id: clientId, p_id: id });
+  if (error) throw readable(error, 'Het schema kon niet verwijderd worden. Probeer het opnieuw.');
 }
 
 export async function unlink(trainerId: string, clientId: string) {

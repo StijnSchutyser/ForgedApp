@@ -39,6 +39,9 @@ export type ActionSheetRequest = {
   cancel?: string;
 };
 
+/** iOS can't show a next sheet, or the photo library, while the action sheet is still going away: wait this long. */
+export const SHEET_GONE_MS = 100;
+
 let present: ((request: ActionSheetRequest) => void) | null = null;
 
 /**

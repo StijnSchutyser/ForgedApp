@@ -52,7 +52,13 @@ with files (file, done) as (
       and to_regprocedure('public.save_client_plan(uuid, uuid, text, text, text[], jsonb, boolean)') is not null
       and exists (
         select 1 from information_schema.columns
-        where table_schema = 'public' and table_name = 'workout_plans' and column_name = 'client_choice'))
+        where table_schema = 'public' and table_name = 'workout_plans' and column_name = 'client_choice')),
+    ('20261230180000_client_plan_archive.sql',
+      to_regprocedure('public.archive_client_plan(uuid, uuid, boolean)') is not null
+      and to_regprocedure('public.delete_client_plan(uuid, uuid)') is not null
+      and exists (
+        select 1 from pg_policies
+        where schemaname = 'public' and tablename = 'workout_plans' and qual like '%archived_at%'))
 )
 select file as bestand, case when done then 'in orde' else 'NOG UITVOEREN' end as status
 from files

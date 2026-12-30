@@ -3,12 +3,9 @@ import { Camera } from 'lucide-react-native';
 import { useState } from 'react';
 
 import { useAuth } from '../auth/AuthProvider';
-import { openActionSheet } from '../components/ActionSheet';
+import { openActionSheet, SHEET_GONE_MS } from '../components/ActionSheet';
 import { removeAvatar, uploadAvatar } from './profileApi';
 import { useProfile } from './ProfileProvider';
-
-/** iOS can't show the photo library while the action sheet is still going away. */
-const SHEET_GONE_MS = 100;
 
 /** Adding, changing and deleting the profile photo. Uses an action sheet, so not for screens that are a sheet. */
 export function useProfilePhoto() {

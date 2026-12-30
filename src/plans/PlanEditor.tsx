@@ -1,10 +1,11 @@
-import { usePreventRemove } from 'expo-router';
-import { ChevronDown, ChevronUp, PencilOff, Plus, Trash2, X } from 'lucide-react-native';
+import { Stack, usePreventRemove } from 'expo-router';
+import { Archive, ChevronDown, ChevronUp, ClipboardList, Ellipsis, PencilOff, Plus, Trash2, X } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { openActionSheet } from '../components/ActionSheet';
+import { openActionSheet, SHEET_GONE_MS } from '../components/ActionSheet';
+import HeaderIconButton from '../components/HeaderIconButton';
 import IconTile from '../components/IconTile';
 import { ListRow, ListSection } from '../components/List';
 import PrimaryButton from '../components/PrimaryButton';
@@ -70,11 +71,20 @@ type Props = {
   onSave: (input: PlanInput) => Promise<void>;
   /** Without it, the plan can't be deleted here. */
   onDelete?: () => Promise<void>;
+  /** For a plan a client has: archiving and deleting are then in a menu in the top bar. */
+  clientMenu?: {
+    clientName: string;
+    archived: boolean;
+    /** Archives the plan, or gives it back to the client. Throws like onSave. */
+    onArchive: (archived: boolean) => Promise<void>;
+  };
   /** Offers help with a first plan. Called when the user turns that down or stops it. */
   onGuideEnd?: () => void;
-  /** After saving or deleting: leave the screen. */
-  onDone: (kind: 'save' | 'delete') => void;
+  /** After saving, deleting or archiving: leave the screen. */
+  onDone: (kind: Action) => void;
 };
+
+type Action = 'save' | 'delete' | 'archive';
 
 /** The page to make or change a plan, for the user's own plans and those of a trainer's client. */
 export default function PlanEditor({
@@ -84,6 +94,7 @@ export default function PlanEditor({
   saveLabel,
   onSave,
   onDelete,
+  clientMenu,
   onGuideEnd,
   onDone,
 }: Props) {
@@ -93,7 +104,7 @@ export default function PlanEditor({
   const [tags, setTags] = useState<string[]>(plan?.tags ?? []);
   const [exercises, setExercises] = useState<PlanExercise[]>(plan?.exercises ?? []);
   const pickExercises = useExercisePicker();
-  const [busy, setBusy] = useState<'save' | 'delete' | null>(null);
+  const [busy, setBusy] = useState<Action | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const { offer, bar: undoBar } = useUndo();
@@ -146,7 +157,7 @@ export default function PlanEditor({
     });
   });
 
-  async function run(kind: 'save' | 'delete', action: () => Promise<void>) {
+  async function run(kind: Action, action: () => Promise<void>) {
     setBusy(kind);
     setError(null);
     try {
@@ -156,8 +167,13 @@ export default function PlanEditor({
       setBusy(null);
       return;
     }
-    setDone(true);
-    allowLeaving();
+    if (kind === 'archive') {
+      // Changes that aren't saved yet are still asked about on the way out.
+      setBusy(null);
+    } else {
+      setDone(true);
+      allowLeaving();
+    }
     onDone(kind);
   }
 
@@ -170,7 +186,9 @@ export default function PlanEditor({
     openActionSheet({
       icon: Trash2,
       title: 'Schema verwijderen?',
-      body: `"${plan?.name}" wordt definitief verwijderd.`,
+      body: clientMenu
+        ? `Weet je zeker dat je “${plan?.name}” wil verwijderen voor ${clientMenu.clientName}? Het schema verdwijnt definitief, voor jullie allebei. Workouts die al gedaan zijn, blijven bewaard.`
+        : `"${plan?.name}" wordt definitief verwijderd.`,
       actions: [
         {
           label: 'Schema verwijderen',
@@ -179,6 +197,32 @@ export default function PlanEditor({
         },
       ],
       cancel: 'Bewaren',
+    });
+  }
+
+  function openClientMenu({ clientName, archived, onArchive }: NonNullable<Props['clientMenu']>) {
+    openActionSheet({
+      icon: archived ? Archive : ClipboardList,
+      title: plan?.name ?? '',
+      body: archived
+        ? `Dit schema is gearchiveerd. ${clientName} ziet het niet, jij wel.`
+        : `Een gearchiveerd schema zie jij nog wel, maar ${clientName} niet meer.`,
+      actions: [
+        {
+          label: archived ? 'Schema terugzetten' : 'Schema archiveren',
+          variant: 'secondary',
+          onPress: () => run('archive', () => onArchive(!archived)),
+        },
+        ...(onDelete
+          ? [
+              {
+                label: 'Schema verwijderen',
+                variant: 'destructive' as const,
+                onPress: () => setTimeout(() => confirmDelete(onDelete), SHEET_GONE_MS),
+              },
+            ]
+          : []),
+      ],
     });
   }
 
@@ -281,6 +325,19 @@ export default function PlanEditor({
 
   return (
     <SafeAreaView style={styles.safe} edges={['bottom']}>
+      {clientMenu && (
+        <Stack.Screen
+          options={{
+            headerRight: () => (
+              <HeaderIconButton
+                icon={Ellipsis}
+                accessibilityLabel="Schema archiveren of verwijderen"
+                onPress={() => !busy && openClientMenu(clientMenu)}
+              />
+            ),
+          }}
+        />
+      )}
       <ScrollView
         ref={scroll}
         onScroll={({ nativeEvent }) => (scrolled.current = nativeEvent.contentOffset.y)}
@@ -446,7 +503,7 @@ export default function PlanEditor({
           )}
         </View>
 
-        {onDelete && (
+        {onDelete && !clientMenu && (
           <PrimaryButton
             label="Schema verwijderen"
             variant="destructive"
@@ -465,7 +522,7 @@ export default function PlanEditor({
           label={saveLabel}
           onPress={save}
           loading={busy === 'save'}
-          disabled={!name.trim() || busy === 'delete'}
+          disabled={!name.trim() || busy === 'delete' || busy === 'archive'}
         />
       </View>
     </SafeAreaView>
