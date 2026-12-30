@@ -1,8 +1,7 @@
-import { Play } from 'lucide-react-native';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Badge } from '../components/List';
-import { Icon } from '../design-system/Icon';
+import PlayIcon from '../components/PlayIcon';
 import { colors, radius, space, surfaces, touch, typography } from '../design-system/theme';
 import { exercisesText, type Plan } from './types';
 
@@ -59,7 +58,7 @@ export default function PlanCard({ plan, running = false, onPress, onStart }: Pr
         android_ripple={{ color: colors.disabledFill, borderless: true }}
         style={({ pressed }) => [styles.start, ios && pressed && styles.startPressed]}
       >
-        <Icon icon={Play} color={colors.brandPrimary} />
+        <PlayIcon />
       </Pressable>
     </View>
   );
