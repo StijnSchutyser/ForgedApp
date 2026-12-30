@@ -1,10 +1,11 @@
 import { X } from 'lucide-react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAuth } from '../../auth/AuthProvider';
+import GlassIconButton from '../../components/GlassIconButton';
 import PrimaryButton from '../../components/PrimaryButton';
 import AgeStep from '../../onboarding/steps/AgeStep';
 import BodyStep from '../../onboarding/steps/BodyStep';
@@ -16,8 +17,7 @@ import { experienceChange, updateProfile } from '../../profile/profileApi';
 import { useProfile } from '../../profile/ProfileProvider';
 import type { Profile, ProfileUpdate } from '../../profile/types';
 import { FieldMessage } from '../../components/TextField';
-import { Icon } from '../../design-system/Icon';
-import { colors, icon, layout, space, touch } from '../../design-system/theme';
+import { layout, space } from '../../design-system/theme';
 import { errorText } from '../../lib/errors';
 
 type Field = 'gender' | 'age' | 'body' | 'experience' | 'goals' | 'weekly-goal';
@@ -85,14 +85,7 @@ function Editor({ field, profile }: { field: Field; profile: Profile }) {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <View style={styles.topBar}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Sluiten zonder opslaan"
-          onPress={() => router.back()}
-          hitSlop={(touch.ios - icon.size) / 2}
-        >
-          <Icon icon={X} color={colors.textPrimary} />
-        </Pressable>
+        <GlassIconButton icon={X} accessibilityLabel="Sluiten zonder opslaan" onPress={() => router.back()} />
       </View>
 
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
@@ -137,7 +130,7 @@ function Editor({ field, profile }: { field: Field; profile: Profile }) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  topBar: { paddingHorizontal: layout.screenMargin, paddingTop: space[2], alignItems: 'flex-start' },
-  content: { flexGrow: 1, padding: layout.screenMargin, paddingTop: space[4] },
+  topBar: { paddingHorizontal: layout.screenMargin, paddingTop: space[4], alignItems: 'flex-end' },
+  content: { flexGrow: 1, padding: layout.screenMargin, paddingTop: space[2] },
   footer: { paddingHorizontal: layout.screenMargin, paddingTop: space[3], paddingBottom: space[2], gap: space[2] },
 });

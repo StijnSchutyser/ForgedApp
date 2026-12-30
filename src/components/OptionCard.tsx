@@ -71,7 +71,8 @@ const styles = StyleSheet.create({
     paddingVertical: space[3],
     ...surfaces.card,
   },
-  cardSelected: { borderColor: colors.brandPrimary },
+  // The glass has a colour of its own for the top edge, which would otherwise stay grey.
+  cardSelected: { borderColor: colors.brandPrimary, borderTopColor: colors.brandPrimary },
   pressed: { backgroundColor: colors.surfaceRaised },
   text: { flex: 1, gap: space[1] },
   label: { ...typography.headline, color: colors.textPrimary },

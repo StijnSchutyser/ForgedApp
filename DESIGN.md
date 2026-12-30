@@ -26,6 +26,7 @@ Gekozen door Stijn op 2026-12-28, uit een reeks voorstellen: de matglazen kaarte
 | Kaarten | Matglas: doorschijnend wit met een lichte rand. Zonder echte vervaging, want de achtergrond is zelf al zacht | `surfaces.card`, `surfaces.panel`, `FloatingPanel` |
 | Vooruitgang | Van roze (begin) naar amber (doel): balken, stapjes, vinkjes, dagen van de week en de lijn van een grafiek | `gradients.progress`, `stepColor`, `StepMeter` |
 | Rust | Een zachte bol van lila naar amber met de tijd erop, in een dunne ring | `Orb`, `RestRing` |
+| Een workout starten | Een vol play-icoon van roze naar amber | `PlayIcon` |
 | Personen | Elke klant en trainer houdt altijd hetzelfde gedempte verloop uit het palet (`personColors`), gekozen op basis van zijn id | `Avatar` met `seed` |
 | Tegel met een icoon | Roze naar amber voor wat gekozen is of telt, anders `surfaceRaised` | `IconTile` |
 | Superset of circuit | Een amberen lijn langs oefeningen die na elkaar zonder rust gaan | `BlockFrame` |
@@ -45,10 +46,10 @@ Gekozen door Stijn op 2026-12-28, uit een reeks voorstellen: de matglazen kaarte
 8. **Taal:** voorlopig alleen Nederlands, ook in foutmeldingen (`src/lib/errors.ts` vertaalt ze). Getallen en datums op zijn Nederlands (82,5). Een workout heet overal "workout", niet "training" of "sessie". De trainer heet overal "Personal Trainer", met hoofdletters, niet "trainer" (keuzes van Stijn).
 9. **Eenheden:** kg standaard, lb instelbaar. Sla gewicht altijd op in kg.
 10. **Thema:** voorlopig alleen donker.
-11. **Nooit twee sheets over elkaar.** Een scherm dat zelf een sheet kan openen, is een gewone pagina met een terugpijl. Een sheet is er alleen voor een korte keuze, zoals de filters.
+11. **Nooit twee sheets over elkaar.** Een scherm dat zelf een sheet kan openen, is een gewone pagina met een terugpijl. Een sheet is er alleen voor een korte keuze, zoals de filters. Heeft een sheet een kruisje, dan staat dat rechtsboven, in een `GlassIconButton`.
 12. **De achtergrond blijft achtergrond.** `home` (iets meer kleur) is voor de momenten die tellen: inloggen, onboarding, ontgrendelen, Home en het eindscherm van een workout. De rusttimer heeft `rest`, al de rest `page`. Voeg er in een scherm geen tweede gloed aan toe.
 13. **Leesbaarheid gaat voor sfeer.** Tekst haalt overal een contrast van 4,5 op 1, ook op het lichtste stuk van de achtergrond en op glas. Op de bol en op amber of roze is tekst donker (`onBrand`). Wat over andere inhoud ligt, zoals een balk die blijft staan, is effen (`surfaceFloat`), want door glas zou die inhoud heen schijnen.
-14. **Vlakken** komen uit `surfaces.card` en `surfaces.panel`; bouw ze niet na in een scherm.
+14. **Vlakken** komen uit `surfaces.card` en `surfaces.panel`; bouw ze niet na in een scherm. Een gekozen kaart heeft een amberen rand helemaal rond: zet naast `borderColor` ook `borderTopColor`, want glas heeft een eigen kleur voor de bovenrand.
 15. **Bevestigen en kiezen** gaat met `openActionSheet` (`src/components/ActionSheet.tsx`), nooit met `Alert.alert`. De knop zegt wat er gebeurt ("Schema verwijderen", niet "OK") en de onderste knop verandert niets ("Bewaren"). `danger`, de volle rode knop, staat alleen hier. Open hem nooit vanuit een scherm dat zelf een sheet is (regel 11).
 16. **Terugzetten in plaats van vragen.** Een oefening of set verwijderen gebeurt meteen, met een balk "Zet terug" (`useUndo` in `src/components/UndoBar.tsx`). Een bevestiging is er alleen voor wat echt weg is, zoals een schema of een workout.
 17. **Velden** hebben altijd een zichtbare rand (`borderControl`), en een fout kleurt de rand rood met de uitleg eronder.
