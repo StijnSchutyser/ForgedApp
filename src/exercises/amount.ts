@@ -1,6 +1,6 @@
 import { roundTo } from '../onboarding/units';
 import { findExercise } from './library';
-import type { LogType } from './types';
+import type { Exercise, LogType } from './types';
 
 /** What the amount of a set is counted in. Time is always saved in seconds. */
 export type AmountUnit = 'reps' | 'seconds' | 'minutes' | 'steps';
@@ -15,12 +15,22 @@ export const AMOUNT_LABEL: Record<AmountUnit, string> = {
 const MAX_MINUTES = 24 * 60;
 
 /**
- * Steady cardio such as walking goes in minutes; short efforts and holds in seconds. Steps are a choice in
- * the plan: see targetUnit() in plans/targets.ts.
+ * Steady cardio such as walking goes in minutes; short efforts and holds in seconds. Steps, or reps for
+ * an exercise on time, are a choice in the plan: see targetUnit() in plans/targets.ts.
  */
 export function amountUnit(exerciseId: string, logType = findExercise(exerciseId)?.logType): AmountUnit {
   if (logType !== 'time') return 'reps';
   return findExercise(exerciseId)?.inMinutes ? 'minutes' : 'seconds';
+}
+
+/** What the user can choose to count the exercise in; one unit when there is no choice. */
+export function countUnits(exercise: Exercise | undefined): AmountUnit[] {
+  if (!exercise) return [];
+  return [
+    amountUnit(exercise.id),
+    ...(exercise.canCountSteps ? ['steps' as const] : []),
+    ...(exercise.canCountReps ? ['reps' as const] : []),
+  ];
 }
 
 /** Whether a set has a weight to fill in. Asks the library too, so it also counts for workouts from before canAddWeight. */

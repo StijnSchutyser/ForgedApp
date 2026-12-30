@@ -6,7 +6,7 @@ import { openActionSheet } from '../components/ActionSheet';
 import { Icon } from '../design-system/Icon';
 import { linear } from '../design-system/gradient';
 import { colors, gradients, icon, radius, space, touch, typography } from '../design-system/theme';
-import { takesWeight } from '../exercises/amount';
+import { countUnits, takesWeight } from '../exercises/amount';
 import { findExercise } from '../exercises/library';
 import ExerciseOptions, { type Partner } from '../plans/ExerciseOptions';
 import RepsFields from '../plans/RepsFields';
@@ -102,8 +102,8 @@ export default function ExerciseCard({ exercise, previous, units, current, onCha
           <ExerciseOptions
             name={name}
             unit={unit}
-            // What is done stays what it was: seconds don't become steps.
-            canCountSteps={!!findExercise(exercise.exerciseId)?.canCountSteps && !sets.some((set) => set.done)}
+            // What is done stays what it was: seconds don't become steps or reps.
+            units={sets.some((set) => set.done) ? [] : countUnits(findExercise(exercise.exerciseId))}
             target={target}
             onChange={(next) => onChange(withTarget(exercise, next))}
             inBlock={inBlock}

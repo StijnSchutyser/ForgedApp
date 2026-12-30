@@ -59,11 +59,11 @@ export function volumePerWeek(workouts: Workout[], weeks: number, now = new Date
 }
 
 /**
- * Steps and time can't be compared. Nor can a walk or hold with a weight and one without: before there was
+ * Reps, steps and time can't be compared. Nor can a walk or hold with a weight and one without: before there was
  * a field for the weight, it was just not written down.
  */
 export const sameCount = (a: LoggedSet, b: LoggedSet) =>
-  !a.steps === !b.steps && (a.reps !== null || !a.weight_kg === !b.weight_kg);
+  !a.steps === !b.steps && (a.reps === null) === (b.reps === null) && (a.reps !== null || !a.weight_kg === !b.weight_kg);
 
 /** The better of two sets: heavier first, then more reps, then longer or more steps. */
 export function isBetter(set: LoggedSet, than: LoggedSet) {

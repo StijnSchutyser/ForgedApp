@@ -226,7 +226,7 @@ const LIBRARY: Record<GroupKey, Entry[]> = {
     { id: 'jump-rope', name: 'Touwtjespringen', logType: 'time', inMinutes: true, equipment: 'other', aliases: ['jump rope', 'skipping'], parts: ['cardio', 'warmup'] },
     { id: 'jumping-jacks', name: 'Jumping jacks', logType: 'time', equipment: 'none', parts: ['warmup', 'cardio'] },
     { id: 'high-knees', name: 'Knieheffen op de plaats', logType: 'time', equipment: 'none', aliases: ['high knees'], parts: ['warmup', 'cardio'] },
-    { id: 'mountain-climber', name: 'Mountain climbers', logType: 'time', equipment: 'none', parts: ['cardio'], area: 'core' },
+    { id: 'mountain-climber', name: 'Mountain climbers', logType: 'time', canCountReps: true, equipment: 'none', parts: ['cardio'], area: 'core' },
     { id: 'box-jump', name: 'Box jumps', logType: 'reps', equipment: 'other', aliases: ['springen'] },
     { id: 'battle-ropes', name: 'Battle ropes', logType: 'time', equipment: 'other', aliases: ['touwen'] },
   ],

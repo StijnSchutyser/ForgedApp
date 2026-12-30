@@ -47,6 +47,8 @@ export type Exercise = {
   inMinutes?: boolean;
   /** On time, but a plan can also ask for a number of steps. */
   canCountSteps?: boolean;
+  /** On time, but a plan can also ask for a number of reps. */
+  canCountReps?: boolean;
   /** Counted in time, steps or reps, but with a weight that belongs in the log: a farmer's walk, a back extension. */
   canAddWeight?: boolean;
   /** The one group it is listed under: the muscle it trains most, or a kind such as cardio. */

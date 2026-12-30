@@ -2,7 +2,7 @@ import { amountUnit, parseAmount, takesWeight, timeNumber, type AmountUnit } fro
 import { toCheckIn, toReview } from '../checkIns/answers';
 import type { Exercise, LogType } from '../exercises/types';
 import { tidyBlocks } from '../plans/blocks';
-import { amountText, NO_TARGET, repsMode, tidyTarget, type ExerciseTarget } from '../plans/targets';
+import { amountText, NO_TARGET, repsMode, targetUnit, tidyTarget, type ExerciseTarget } from '../plans/targets';
 import type { UnitSystem } from '../profile/types';
 import { roundTo } from '../onboarding/units';
 import { parseWeight, unitLabel, weightNumber } from './format';
@@ -21,15 +21,17 @@ export function newExercise(
   target = NO_TARGET,
   block: number | null = null,
 ): DraftExercise {
-  // Counted in steps last time: go on like that, unless the plan says otherwise.
-  const inSteps = target === NO_TARGET && previous.some((set) => set.steps);
+  // Counted in steps or reps last time: go on like that, unless the plan says otherwise.
+  const usual = amountUnit(exercise.id);
+  const last = target === NO_TARGET && previous.length > 0 ? loggedUnit(previous, usual) : usual;
+  const open = { ...target, ...(last === 'steps' ? { steps: 0 } : { reps_min: 0 }) };
   const count = target.sets || previous.length || STARTING_SETS;
   return {
     exerciseId: exercise.id,
     name: exercise.name,
     logType: exercise.logType,
-    unit: amountUnit(exercise.id),
-    target: inSteps ? { ...target, steps: 0 } : target,
+    unit: usual,
+    target: last === usual ? target : open,
     block,
     sets: Array.from({ length: count }, () => EMPTY_SET),
   };
@@ -38,10 +40,10 @@ export function newExercise(
 /** Also works for a workout that was started before some of the options existed. */
 export const fullTarget = (target: DraftExercise['target']): ExerciseTarget => ({ ...NO_TARGET, ...target });
 
-export const unitOf = ({ unit, logType, target }: DraftExercise): AmountUnit =>
-  typeof target?.steps === 'number' ? 'steps' : (unit ?? (logType === 'time' ? 'seconds' : 'reps'));
+export const unitOf = ({ exerciseId, unit, logType, target }: DraftExercise): AmountUnit =>
+  targetUnit(exerciseId, fullTarget(target), unit ?? (logType === 'time' ? 'seconds' : 'reps'));
 
-/** Changes what to aim for. Numbers typed as time mean nothing as steps, and the other way round. */
+/** Changes what to aim for. Numbers typed as time mean nothing as steps or reps, and the other way round. */
 export function withTarget(exercise: DraftExercise, target: ExerciseTarget): DraftExercise {
   const next = { ...exercise, target };
   return unitOf(next) === unitOf(exercise) ? next : { ...next, sets: next.sets.map((set) => ({ ...set, amount: '' })) };
@@ -61,9 +63,11 @@ export function suggestion(
   const last =
     unit === 'steps'
       ? String(previous?.steps || '')
-      : previous?.seconds
-        ? timeNumber(previous.seconds, unit)
-        : String(previous?.reps || '');
+      : unit === 'reps'
+        ? String(previous?.reps || '')
+        : previous?.seconds
+          ? timeNumber(previous.seconds, unit)
+          : '';
   const planned = repsMode(target) === 'range' || target.seconds_max !== null ? '' : amountText(target, setIndex, unit);
   return {
     weight: previous?.weight_kg == null ? '' : weightNumber(previous.weight_kg, units),
@@ -145,8 +149,8 @@ export function countSets(draft: Draft) {
 function toLogged(set: DraftSet, exerciseId: string, logType: LogType, units: UnitSystem, unit: AmountUnit): LoggedSet {
   return {
     weight_kg: takesWeight(exerciseId, logType) ? parseWeight(set.weight, units) : null,
-    reps: logType === 'time' ? null : parseAmount(set.amount, 'reps'),
-    seconds: logType === 'time' && unit !== 'steps' ? parseAmount(set.amount, unit) : null,
+    reps: unit === 'reps' ? parseAmount(set.amount, unit) : null,
+    seconds: unit === 'seconds' || unit === 'minutes' ? parseAmount(set.amount, unit) : null,
     ...(unit === 'steps' && { steps: parseAmount(set.amount, unit) }),
   };
 }
@@ -167,10 +171,16 @@ function toLoggedTarget(target: ExerciseTarget): LoggedTarget | null {
     : null;
 }
 
+/** What saved sets were counted in; `usual` when they are on time, or there are none. */
+export function loggedUnit(sets: LoggedSet[], usual: AmountUnit): AmountUnit {
+  if (sets.some((set) => set.steps)) return 'steps';
+  return sets.some((set) => set.reps !== null) ? 'reps' : usual;
+}
+
 /** The exercises of a saved workout, to change them. */
 export function toEditable(exercises: LoggedExercise[], units: UnitSystem): DraftExercise[] {
   return exercises.map(({ exercise_id, name, log_type, tempo, note, block, target, sets }) => {
-    const unit = sets.some((set) => set.steps) ? 'steps' : amountUnit(exercise_id, log_type);
+    const unit = loggedUnit(sets, amountUnit(exercise_id, log_type));
     return {
       exerciseId: exercise_id,
       name,

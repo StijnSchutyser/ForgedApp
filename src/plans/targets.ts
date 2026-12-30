@@ -5,7 +5,7 @@ import type { PartKey } from './types';
 /** How an exercise should be done, in a plan or a workout. null = left open. */
 export type ExerciseTarget = {
   sets: number | null;
-  /** Reps per set, or the lowest number of a rep range. */
+  /** Reps per set, or the lowest number of a rep range. While editing: 0 = not filled in yet. */
   reps_min: number | null;
   /** The highest number of a rep range; null for a fixed number of reps. While editing: 0 = not filled in yet. */
   reps_max: number | null;
@@ -83,7 +83,7 @@ export function withRepsMode(target: ExerciseTarget, mode: RepsMode): ExerciseTa
   const plain = { ...target, reps_min: reps, reps_max: null, reps_per_set: null };
   if (mode === 'fixed') return plain;
   if (mode === 'range') return { ...plain, reps_max: reps ? reps + RANGE : 0 };
-  const first = (reps ?? REPS) + PYRAMID_STEP;
+  const first = (reps || REPS) + PYRAMID_STEP;
   return withSets({ ...plain, reps_min: null, reps_per_set: [first] }, target.sets ?? SETS);
 }
 
@@ -97,14 +97,26 @@ export function withTimeRange(target: ExerciseTarget, range: boolean, unit: Amou
   return { ...target, seconds_max: target.seconds ? target.seconds + longer : 0 };
 }
 
-/** Counts the sets in steps, or in time again. */
-export function withSteps(target: ExerciseTarget, inSteps: boolean): ExerciseTarget {
-  return inSteps ? { ...target, seconds: null, seconds_max: null, steps: 0 } : { ...target, steps: null };
+/** Counts the sets of an exercise on time in steps or reps, or in time again. */
+export function withUnit(target: ExerciseTarget, unit: AmountUnit): ExerciseTarget {
+  return {
+    ...target,
+    seconds: null,
+    seconds_max: null,
+    steps: unit === 'steps' ? 0 : null,
+    reps_min: unit === 'reps' ? REPS : null,
+    reps_max: null,
+    reps_per_set: null,
+    // Only reps have a tempo.
+    tempo: unit === 'reps' ? target.tempo : null,
+  };
 }
 
-/** What the sets are counted in, now that the plan can ask for steps. */
-export const targetUnit = (exerciseId: string, target: Pick<ExerciseTarget, 'steps'>): AmountUnit =>
-  target.steps === null ? amountUnit(exerciseId) : 'steps';
+/** What the sets are counted in. `usual` is what the exercise is counted in when the plan doesn't ask for steps or reps. */
+export function targetUnit(exerciseId: string, target: ExerciseTarget, usual = amountUnit(exerciseId)): AmountUnit {
+  if (target.steps !== null) return 'steps';
+  return target.reps_min !== null || target.reps_max !== null || target.reps_per_set ? 'reps' : usual;
+}
 
 /** Changes the number of sets; a pyramid gets as many steps. */
 export function withSets(target: ExerciseTarget, sets: number | null): ExerciseTarget {
@@ -144,6 +156,13 @@ export function tidyTarget(target: ExerciseTarget): ExerciseTarget {
     tempo: phases.some(Boolean) ? phases.map((phase) => phase || '0').join('-') : null,
     note: target.note?.trim() || null,
   };
+}
+
+/** Ready to save in a plan. An exercise on time that counts in reps needs a number, or it would be on time again. */
+export function plannedTarget(exerciseId: string, target: ExerciseTarget): ExerciseTarget {
+  const tidy = tidyTarget(target);
+  const lost = targetUnit(exerciseId, target) !== targetUnit(exerciseId, tidy);
+  return lost ? { ...tidy, reps_min: REPS } : tidy;
 }
 
 /** The reps, time or steps of one set: "8", "8–12" or "30"; empty when it is left open. */
