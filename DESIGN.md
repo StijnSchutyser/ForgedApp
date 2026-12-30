@@ -87,11 +87,12 @@ Tabs (via `NativeTabs`, `tintColor={colors.brandPrimary}`):
 
 In een browser bestaat geen tabbalk van het systeem. Daar tekent `_layout.web.tsx` een zwevende balk van matglas; `useTabBarRoom()` houdt er onderaan elk tabscherm plaats voor vrij.
 
-Beide kanten van de app gebruiken dezelfde tabbalk (`src/app/(tabs)/_layout.tsx`). Aan de professionele kant staan er twee tabs: Klanten en Profiel. Wisselen gaat met `AccountSwitch`, bovenaan Profiel. Wie wisselt, blijft op Profiel; enkel de gegevens en de andere tabs veranderen.
+Beide kanten van de app gebruiken dezelfde tabbalk (`src/app/(tabs)/_layout.tsx`). Aan de professionele kant staan er drie tabs: Klanten, Planning en Profiel. Wisselen gaat met `AccountSwitch`, bovenaan Profiel. Wie wisselt, blijft op Profiel; enkel de gegevens en de andere tabs veranderen.
 
 | Tab | iOS `sf` (normaal / gekozen) | Android `md` |
 | --- | --- | --- |
 | Klanten | `person.2` / `person.2.fill` | `group` |
+| Planning | `calendar` | `calendar_month` |
 
 De rusttimer (`src/rest/`) start na elke afgevinkte set, en bij een superset of circuit na de ronde. Hij opent groot (`src/app/workout/rest.tsx`, naar het voorbeeld van Stijn in Figma) en kan klein (`RestBar`, onderaan de workout); de volgende keer opent hij zoals de gebruiker hem het laatst had. De knoppen doen 30 seconden, zoals in het voorbeeld, en niet 15 zoals in het design system. De ring loopt van lila naar amber en wordt groen, met vinkje en tekst, als de rust voorbij is. Als de rust voorbij is, zeggen de timer, de melding en het Dynamic Island dat het tijd is om aan de slag te gaan, telkens met "+30 s" en "Sluiten" (in de grote timer heet dat "Verder"). Op een iPhone met iOS 26 of hoger gaat dan het grote alarm van iOS af, zoals bij de Klok-app (keuze van Stijn); op een oudere iOS of zonder toestemming voor alarmen komt er een gewone melding. Bij de eerste rust vraagt een paneel om dat aan te zetten. Buiten de app: `RestActivity.tsx` (Dynamic Island) en `modules/rest-timer` (alarm op iPhone, melding op Android).
 
@@ -124,6 +125,8 @@ Een Personal Trainer kan bij elke gedeelde workout één kort antwoord schrijven
 Een rapport (`src/reports/`) is die vergelijking met een boodschap van de trainer. De cijfers worden bewaard zoals ze op dat moment zijn, dus verander nooit wat een sleutel in `ReportContent` betekent. Pijn en opmerkingen uit de check-ins ziet alleen de trainer, bij het maken; ze gaan niet mee in het rapport.
 
 De klantenlijst begint met "Vraagt aandacht" (icoon en tekst in `warning`): eerst wie pijn meldde, op de PAR-Q een vraag met ja beantwoordde of een opmerking schreef, dan wie een week of langer geen workout deed. Een melding van een klant gaat uit die groep zodra de trainer het profiel opent (`src/pro/signals.ts`, per toestel onthouden). Op dat profiel staat alles van de laatste twee weken bovenaan bij "Let op", met daaronder de laatste workout. In een melding van de app staat nooit wat er precies gezegd is, want die kan op het vergrendelscherm komen.
+
+Planning (`src/planning/`) is de agenda van de Personal Trainer, per dag, week of maand. Een afspraak is met een gekoppelde klant (in de kleur van die klant) of zonder klant, met een eigen titel (neutraal). De dag en de week tonen altijd 7 tot 21 uur, en meer als er vroeger of later iets staat. Overlappen mag, met een waarschuwing. Tikken op een leeg uur doet hetzelfde als de plusknop. Een afspraak eindigt ten laatste om middernacht. De klant ziet de volgende afspraak op Home (`AppointmentCard`) en alles wat nog komt op een eigen pagina (`my-planning`), enkel om te lezen: wanneer en met wie, nooit de notitie. Dat regelt `my_appointments()` in Supabase.
 
 QR-codes komen uit `src/pro/QrCode.tsx`: carbon op chalk, afgeronde blokjes, het logo in het midden. Draai de kleuren niet om en maak de blokjes niet losser of het logo groter, want dan lezen sommige scanners de code niet meer.
 

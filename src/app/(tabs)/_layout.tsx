@@ -44,6 +44,10 @@ export default function TabLayout() {
           <NativeTabs.Trigger.Label>Klanten</NativeTabs.Trigger.Label>
           <NativeTabs.Trigger.Icon sf={{ default: 'person.2', selected: 'person.2.fill' }} md="group" />
         </NativeTabs.Trigger>
+        <NativeTabs.Trigger name="planning" contentStyle={content}>
+          <NativeTabs.Trigger.Label>Planning</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Icon sf="calendar" md="calendar_month" />
+        </NativeTabs.Trigger>
       </Stack.Protected>
       <NativeTabs.Trigger name="profile" contentStyle={content}>
         <NativeTabs.Trigger.Label>Profiel</NativeTabs.Trigger.Label>

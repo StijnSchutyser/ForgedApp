@@ -31,13 +31,14 @@ Een Nederlandstalige app om krachttraining te plannen, te loggen en op te volgen
 5. Toen en nu naast elkaar zetten: de laatste 4 weken tegenover een vroegere periode van dezelfde persoon.
 6. Als trainer: een rapport met die vergelijking en een eigen boodschap naar een klant sturen.
 7. Als trainer: klanten opvolgen, schema's sturen en aanpassen, formulieren lezen.
-8. De eigen gelogde workouts exporteren als csv-bestand, voor een periode naar keuze. Gebruikers moeten zelf aan de slag kunnen met hun gegevens (Stijn, 28 december 2026).
+8. Als trainer: afspraken inplannen, met of zonder klant. Een klant ziet de eigen afspraken op Home (Stijn, 30 december 2026).
+9. De eigen gelogde workouts exporteren als csv-bestand, voor een periode naar keuze. Gebruikers moeten zelf aan de slag kunnen met hun gegevens (Stijn, 28 december 2026).
 
 ## Product Principles (aanname, afgeleid uit eerdere keuzes)
 
 1. **De workout gaat voor.** Tijdens het trainen telt snelheid en leesbaarheid. Eén set is aan de beurt, de rest is rustig.
 2. **Vraag alleen wat nodig is.** Lichaamsgegevens zijn optioneel, een naam vragen we alleen als Google of Apple die niet gaf, en de vragen rond een workout kan je overslaan.
-3. **Beloof niets wat de app niet weet of kan.** Geen planning per dag, geen koppeling of taal tonen die nog niet werkt.
+3. **Beloof niets wat de app niet weet of kan.** Geen workout op een dag beloven, geen koppeling of taal tonen die nog niet werkt.
 4. **De klant beslist wat gedeeld wordt.** Vooraf zeggen we wat een trainer ziet en mag. Een workout die niet gedeeld is, ziet een trainer nergens, ook niet in een telling.
 5. **Terugzetten in plaats van vragen.** Een bevestiging is er alleen voor wat echt weg is.
 6. **Aanmoedigen zonder te zeuren.** Een duwtje als het weekdoel in gevaar komt, geen lege motiverende zinnen.

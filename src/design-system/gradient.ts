@@ -25,10 +25,17 @@ const PAIRS = [
   [roos, lila], [perzik, pruim], [amber, roos], [koper, pruim], [lila, pruim], [pruim, amber], [perzik, lila], [koper, amber],
 ];
 
-/** The colours of a person: they look random, but the same `seed` (an id) always gives the same ones. */
-export function personGradient(seed: string) {
+function personPair(seed: string) {
   let hash = 2166136261;
   for (let i = 0; i < seed.length; i++) hash = Math.imul(hash ^ seed.charCodeAt(i), 16777619);
-  const [from, to] = PAIRS[((hash ^ (hash >>> 15)) >>> 0) % PAIRS.length];
+  return PAIRS[((hash ^ (hash >>> 15)) >>> 0) % PAIRS.length];
+}
+
+/** The colours of a person: they look random, but the same `seed` (an id) always gives the same ones. */
+export function personGradient(seed: string) {
+  const [from, to] = personPair(seed);
   return { backgroundImage: linear([alpha(from, 0.5), alpha(to, 0.22)]), borderColor: alpha(from, 0.45) };
 }
+
+/** The first of those colours, for something too small for a gradient, such as a dot in a calendar. */
+export const personColor = (seed: string) => personPair(seed)[0];

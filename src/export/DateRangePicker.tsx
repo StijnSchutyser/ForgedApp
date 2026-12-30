@@ -6,11 +6,10 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Icon } from '../design-system/Icon';
 import { colors, radius, space, surfaces, touch, typography } from '../design-system/theme';
 import { dayText, type DayRange } from './period';
-import { dayNumber, fromIsoDay, isoDay } from '../lib/weeks';
+import { dayNumber, fromIsoDay, isoDay, monthOf, WEEKDAYS, weeksOf } from '../lib/weeks';
 import { longDate, monthText } from '../workouts/format';
 
 const ios = Platform.OS === 'ios';
-const WEEKDAYS = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'];
 
 type Props = {
   range: DayRange | null;
@@ -26,7 +25,7 @@ type Props = {
  */
 export default function DateRangePicker({ range, onChange, min, max }: Props) {
   const [month, setMonth] = useState(() => monthOf(range?.to ?? max));
-  const first = dayNumber(new Date(month.getFullYear(), month.getMonth(), 1));
+  const first = dayNumber(month);
   const last = dayNumber(new Date(month.getFullYear(), month.getMonth() + 1, 0));
 
   function choose(day: number) {
@@ -60,7 +59,7 @@ export default function DateRangePicker({ range, onChange, min, max }: Props) {
             </Text>
           ))}
         </View>
-        {weeksOf(first, last).map((week, i) => (
+        {weeksOf(month).map((week, i) => (
           <View key={i} style={styles.week}>
             {week.map((day, j) =>
               day === null ? (
@@ -121,23 +120,6 @@ function Day({ day, range, disabled, onPress }: { day: number; range: DayRange |
         <Text style={[styles.dayText, disabled && styles.dayDisabled, (isFrom || isTo) && styles.dayTextChosen]}>{date.getDate()}</Text>
       </View>
     </Pressable>
-  );
-}
-
-function monthOf(day: number) {
-  const date = fromIsoDay(isoDay(day));
-  return new Date(date.getFullYear(), date.getMonth(), 1);
-}
-
-/** The days of a month in weeks from Monday to Sunday, with null outside the month. Always six weeks, so nothing moves in another month. */
-function weeksOf(first: number, last: number) {
-  // Day 0 was a Thursday.
-  const monday = first - ((first + 3) % 7);
-  return Array.from({ length: 6 }, (_, week) =>
-    WEEKDAYS.map((_, i) => {
-      const day = monday + week * 7 + i;
-      return day < first || day > last ? null : day;
-    }),
   );
 }
 

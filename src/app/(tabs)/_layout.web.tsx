@@ -1,6 +1,6 @@
 import { Tabs } from 'expo-router/js-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ChartLine, ClipboardList, House, User, Users, type LucideIcon } from 'lucide-react-native';
+import { CalendarDays, ChartLine, ClipboardList, House, User, Users, type LucideIcon } from 'lucide-react-native';
 
 import { Icon } from '../../design-system/Icon';
 import { TAB_BAR_HEIGHT, tabBarBottom } from '../../design-system/tabBar.web';
@@ -58,6 +58,7 @@ export default function TabLayout() {
       </Tabs.Protected>
       <Tabs.Protected guard={mode === 'pro'} redirectTo="(home)">
         <Tabs.Screen name="clients" options={tab('Klanten', Users)} />
+        <Tabs.Screen name="planning" options={tab('Planning', CalendarDays)} />
       </Tabs.Protected>
       <Tabs.Screen name="profile" options={tab('Profiel', User)} />
     </Tabs>

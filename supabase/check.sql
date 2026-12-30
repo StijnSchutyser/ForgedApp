@@ -58,7 +58,10 @@ with files (file, done) as (
       and to_regprocedure('public.delete_client_plan(uuid, uuid)') is not null
       and exists (
         select 1 from pg_policies
-        where schemaname = 'public' and tablename = 'workout_plans' and qual like '%archived_at%'))
+        where schemaname = 'public' and tablename = 'workout_plans' and qual like '%archived_at%')),
+    ('20261230200000_trainer_appointments.sql',
+      to_regclass('public.trainer_appointments') is not null
+      and to_regprocedure('public.my_appointments()') is not null)
 )
 select file as bestand, case when done then 'in orde' else 'NOG UITVOEREN' end as status
 from files
