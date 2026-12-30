@@ -20,6 +20,8 @@ export type Plan = {
   trainer_id?: string | null;
   /** The trainer asks the client to add exercises of their own, in the part "choice". */
   client_choice?: boolean;
+  /** When a trainer archived it. Only trainers get archived plans, the client doesn't. */
+  archived_at?: string | null;
 };
 
 /** "1 oefening" or "6 oefeningen" */

@@ -184,11 +184,18 @@ export default function ClientScreen() {
           {client.plans.length === 0 ? (
             <ListRow label="Nog geen schema’s" disabled />
           ) : (
-            client.plans.map((plan) => (
+            // Archived ones last.
+            [...client.plans.filter((p) => !p.archived_at), ...client.plans.filter((p) => p.archived_at)].map((plan) => (
               <ListRow
                 key={plan.id}
                 label={plan.name}
-                detail={plan.trainer_id === session.user.id ? 'Door jou gestuurd' : undefined}
+                detail={
+                  plan.archived_at
+                    ? 'Gearchiveerd, enkel voor jou'
+                    : plan.trainer_id === session.user.id
+                      ? 'Door jou gestuurd'
+                      : undefined
+                }
                 value={exercisesText(plan)}
                 accessibilityHint="Opent het schema om het aan te passen"
                 onPress={() => router.push({ pathname: '/client/[id]/plan/[planId]', params: { id, planId: plan.id } })}

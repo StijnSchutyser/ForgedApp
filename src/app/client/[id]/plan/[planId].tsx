@@ -7,7 +7,8 @@ import { usePlans } from '../../../../plans/PlansProvider';
 import { ownTagsIn } from '../../../../plans/tags';
 import ClientMissing from '../../../../pro/ClientMissing';
 import { useClient } from '../../../../pro/ClientsProvider';
-import { saveClientPlan } from '../../../../pro/proApi';
+import { archiveClientPlan, deleteClientPlan, saveClientPlan } from '../../../../pro/proApi';
+import { displayName } from '../../../../profile/format';
 
 /**
  * Make a plan for a client (/client/<id>/plan/new, with ?from=<id> to start from one of the trainer's
@@ -39,6 +40,19 @@ export default function ClientPlanScreen() {
           ownTags={ownTagsIn([...client.plans, ...(own ?? [])])}
           saveLabel={isNew ? 'Schema sturen' : 'Schema opslaan'}
           onSave={(input) => saveClientPlan(id, input, isNew ? undefined : planId)}
+          onDelete={isNew ? undefined : () => deleteClientPlan(id, planId)}
+          clientMenu={
+            isNew
+              ? undefined
+              : {
+                  clientName: displayName({ ...client.profile }, 'je klant'),
+                  archived: !!plan?.archived_at,
+                  onArchive: async (archived) => {
+                    await archiveClientPlan(id, planId, archived);
+                    await refresh();
+                  },
+                }
+          }
           // Past the choice of a plan, back to the client.
           onDone={() => router.dismissTo({ pathname: '/client/[id]', params: { id } })}
         />

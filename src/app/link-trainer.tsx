@@ -41,10 +41,11 @@ const SHARED = [
   ['Je formulieren', 'De PAR-Q en het intakeformulier, met je medische antwoorden'],
 ] as const;
 
-/** Everything save_client_plan(), send_client_report() and reply_to_workout() let a trainer do. */
+/** Everything save_client_plan(), archive_client_plan(), delete_client_plan(), send_client_report() and reply_to_workout() let a trainer do. */
 const ALLOWED = [
   ['Schema’s sturen', 'Ze staan meteen tussen je eigen schema’s'],
   ['Je schema’s aanpassen', 'Ook de schema’s die je zelf maakte'],
+  ['Je schema’s archiveren of verwijderen', 'Ook de schema’s die je zelf maakte. Je ziet ze dan niet meer'],
   ['Rapporten sturen', 'Een overzicht van je vooruitgang, uit de workouts die je deelt'],
   ['Antwoorden bij een workout', 'Een kort bericht bij een workout die je deelt'],
 ] as const;
@@ -220,7 +221,7 @@ export default function LinkTrainerScreen() {
         </ListSection>
         <ListSection
           title="Dit kan je Personal Trainer doen"
-          footer="Je Personal Trainer kan geen schema’s verwijderen, en je workouts en gegevens niet aanpassen. Je kan de koppeling altijd stoppen."
+          footer="Je Personal Trainer kan je workouts en gegevens niet aanpassen. Je kan de koppeling altijd stoppen."
         >
           {ALLOWED.map(([label, detail]) => (
             <ListRow key={label} label={label} detail={detail} />
