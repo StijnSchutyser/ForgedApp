@@ -22,6 +22,8 @@ import SignalNotifier from '../notifications/SignalNotifier';
 import TrainerPlanNotifier from '../notifications/TrainerPlanNotifier';
 import WeeklyGoalReminder from '../notifications/WeeklyGoalReminder';
 import { NotificationsProvider } from '../notifications/NotificationsProvider';
+import { AppointmentsProvider } from '../planning/AppointmentsProvider';
+import { MyAppointmentsProvider } from '../planning/MyAppointmentsProvider';
 import { PlansProvider } from '../plans/PlansProvider';
 import { ClientsProvider } from '../pro/ClientsProvider';
 import { ProProvider, usePro } from '../pro/ProProvider';
@@ -100,6 +102,8 @@ function RootNavigator() {
           </Stack.Protected>
           <Stack.Protected guard={openPart === '(tabs)' && mode === 'pro'} redirectTo={home}>
             <Stack.Screen name="scan-client" options={{ headerShown: true, title: 'Klant toevoegen' }} />
+            <Stack.Screen name="appointment/new" options={{ headerShown: true, title: 'Nieuwe afspraak' }} />
+            <Stack.Screen name="appointment/[id]" options={{ headerShown: true, title: 'Afspraak' }} />
             <Stack.Screen name="client/[id]/index" options={{ headerShown: true, title: '' }} />
             <Stack.Screen name="client/[id]/send" options={{ headerShown: true, title: 'Schema sturen' }} />
             <Stack.Screen name="client/[id]/progress" options={{ headerShown: true, title: 'Voortgang' }} />
@@ -117,6 +121,7 @@ function RootNavigator() {
           </Stack.Protected>
           <Stack.Protected guard={openPart === '(tabs)' && mode === 'personal'} redirectTo={home}>
             <Stack.Screen name="link-trainer" options={{ headerShown: true, title: 'Je Personal Trainer' }} />
+            <Stack.Screen name="my-planning" options={{ headerShown: true, title: 'Planning' }} />
             <Stack.Screen name="pro-account" options={{ headerShown: true, title: 'Professioneel account' }} />
             <Stack.Screen name="form/[form]" options={{ headerShown: true, title: '' }} />
             {/* The user has to choose, so the sheet can't be swiped away. */}
@@ -254,7 +259,11 @@ export default function RootLayout() {
                                 <TrainersProvider>
                                   <DraftProvider>
                                     <ExercisePickerProvider>
-                                      <RootNavigator />
+                                      <AppointmentsProvider>
+                                        <MyAppointmentsProvider>
+                                          <RootNavigator />
+                                        </MyAppointmentsProvider>
+                                      </AppointmentsProvider>
                                     </ExercisePickerProvider>
                                   </DraftProvider>
                                 </TrainersProvider>

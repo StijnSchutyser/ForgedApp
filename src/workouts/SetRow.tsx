@@ -1,10 +1,11 @@
 import * as Haptics from 'expo-haptics';
-import { Check, Minus, Plus, X } from 'lucide-react-native';
+import { Check, X } from 'lucide-react-native';
 import { useRef, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, type TextInputInstance } from 'react-native';
 
 import NumberField from '../components/NumberField';
 import { LARGE_HEIGHT } from '../components/PrimaryButton';
+import StepButton from '../components/StepButton';
 import { linear, stepColor } from '../design-system/gradient';
 import { Icon } from '../design-system/Icon';
 import { colors, gradients, icon, radius, space, touch, typography } from '../design-system/theme';
@@ -179,21 +180,12 @@ function Stepped({ name, unit, value, suggested, step, min, max, onChange, child
   function button(change: number) {
     const next = stepNumber(now, change, min, max);
     return (
-      <Pressable
-        accessibilityRole="button"
+      <StepButton
+        more={change > 0}
         accessibilityLabel={`${name}, ${String(step).replace('.', ',')} ${unit} ${change < 0 ? 'minder' : 'meer'}`}
-        accessibilityValue={{ text: now ? `${now} ${unit}` : 'nog niets' }}
-        accessibilityState={{ disabled: next === null }}
-        disabled={next === null}
-        onPress={() => {
-          if (ios) Haptics.selectionAsync();
-          if (next !== null) onChange(next);
-        }}
-        android_ripple={{ color: colors.disabledFill }}
-        style={({ pressed }) => [styles.step, pressed && styles.stepPressed]}
-      >
-        <Icon icon={change < 0 ? Minus : Plus} color={next === null ? colors.disabledContent : colors.textPrimary} />
-      </Pressable>
+        valueText={now ? `${now} ${unit}` : 'nog niets'}
+        onPress={next === null ? null : () => onChange(next)}
+      />
     );
   }
 
@@ -281,8 +273,6 @@ export function CurrentSet(props: Props) {
 
 /** Check mark: a 24pt circle on iOS, a Material checkbox (18dp plus border) on Android. */
 const CHECK = ios ? 24 : 20;
-/** As high as the large field in between. */
-const STEP = space[12] + space[2];
 const CURRENT = radius.md + space[1];
 const EDGE = 1.5;
 const ROW = ios ? touch.ios + space[1] : touch.android + space[1];
@@ -328,18 +318,6 @@ const styles = StyleSheet.create({
   currentPrevious: { ...typography.labelLg, fontVariant: ['tabular-nums'], color: colors.textSecondary },
   fields: { flexDirection: 'row', gap: space[2] },
   largeField: { flex: 1 },
-  step: {
-    width: touch.android,
-    height: STEP,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.borderControl,
-    backgroundColor: colors.surfaceRaised,
-    overflow: 'hidden',
-  },
-  stepPressed: { backgroundColor: colors.borderDivider },
   done: {
     flexDirection: 'row',
     alignItems: 'center',

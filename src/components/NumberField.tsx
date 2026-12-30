@@ -12,6 +12,8 @@ type Props = {
   value: string;
   placeholder: string;
   decimal?: boolean;
+  /** For a time: "1030" or "10:30". */
+  time?: boolean;
   /** Default: 999,75 kg and 9999 reps are more than enough. */
   maxLength?: number;
   /**
@@ -35,6 +37,7 @@ export default function NumberField({
   value,
   placeholder,
   decimal = false,
+  time = false,
   maxLength,
   size = 'normal',
   unit,
@@ -51,7 +54,7 @@ export default function NumberField({
       ref={ref}
       style={[styles.field, size !== 'normal' && styles[size], unit ? { paddingLeft: narrow ? space[1] : room, paddingRight: narrow ? room - space[1] : room } : style, focused && styles.fieldFocused]}
       value={value}
-      onChangeText={(text) => onChangeText(text.replace(decimal ? /[^\d.,]/g : /\D/g, ''))}
+      onChangeText={(text) => onChangeText(text.replace(time ? /[^\d:.]/g : decimal ? /[^\d.,]/g : /\D/g, ''))}
       placeholder={placeholder || '–'}
       // In the large field it is a number to take over, not an example.
       placeholderTextColor={size === 'large' && placeholder ? colors.textPrimary : colors.textMuted}
@@ -61,7 +64,7 @@ export default function NumberField({
       selectionColor={colors.brandPrimary}
       cursorColor={colors.brandPrimary}
       selectTextOnFocus
-      maxLength={maxLength ?? (decimal ? 6 : 4)}
+      maxLength={maxLength ?? (time ? 5 : decimal ? 6 : 4)}
       maxFontSizeMultiplier={1.3}
       onFocus={() => {
         setFocused(true);

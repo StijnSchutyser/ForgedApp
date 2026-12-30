@@ -7,7 +7,11 @@ Open punten voor Forged. Vink af met `[x]` wanneer iets klaar is.
 Weet je niet meer welke SQL al uitgevoerd is? Plak `supabase/check.sql` in Supabase → SQL Editor en klik op
 Run. Je ziet dan per bestand of het in orde is.
 
-- [ ] **SQL voor schema's van klanten archiveren en verwijderen uitvoeren.** Plak
+- [ ] **SQL voor de planning uitvoeren.** Plak
+      `supabase/migrations/20261230200000_trainer_appointments.sql` in Supabase → SQL Editor en klik op Run.
+      Zonder deze stap werkt de rest van de app gewoon, maar kan de planning van een Personal Trainer niet laden en
+      zien klanten geen afspraken.
+- [x] **SQL voor schema's van klanten archiveren en verwijderen uitvoeren.** Plak
       `supabase/migrations/20261230180000_client_plan_archive.sql` in Supabase → SQL Editor en klik op Run.
       Zonder deze stap werkt de rest van de app gewoon, maar lukt archiveren en verwijderen niet.
 - [ ] **SQL voor marges in schema's en Client's choice uitvoeren.** Plak

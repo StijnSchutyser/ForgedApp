@@ -11,10 +11,12 @@ import { colors, space, typography } from '../../../design-system/theme';
 import { useForms } from '../../../forms/FormsProvider';
 import { greetingFor } from '../../../home/greeting';
 import NextWorkoutCard from '../../../home/NextWorkoutCard';
+import AppointmentCard from '../../../home/AppointmentCard';
 import NotificationNudge from '../../../home/NotificationNudge';
 import TodoCard from '../../../home/TodoCard';
 import { useNotifications } from '../../../notifications/NotificationsProvider';
 import WeekCard from '../../../home/WeekCard';
+import { useMyAppointments } from '../../../planning/MyAppointmentsProvider';
 import { nextPlan } from '../../../plans/nextPlan';
 import { usePlans } from '../../../plans/PlansProvider';
 import { useProfile } from '../../../profile/ProfileProvider';
@@ -36,6 +38,7 @@ export default function HomeScreen() {
   const { workouts, failed, refresh: refreshWorkouts } = useWorkouts();
   const { refresh: refreshForms } = useForms();
   const { plans, failed: plansFailed, refresh: refreshPlans } = usePlans();
+  const { refresh: refreshAppointments } = useMyAppointments();
   const { draft } = useDraft();
   const startWorkout = useStartWorkout();
 
@@ -52,7 +55,8 @@ export default function HomeScreen() {
     useCallback(() => {
       setNow(new Date());
       refreshPlans();
-    }, [refreshPlans]),
+      refreshAppointments();
+    }, [refreshPlans, refreshAppointments]),
   );
 
   function refresh() {
@@ -60,6 +64,7 @@ export default function HomeScreen() {
     refreshForms();
     setNow(new Date());
     refreshPlans();
+    refreshAppointments();
   }
 
   return (
@@ -88,6 +93,7 @@ export default function HomeScreen() {
         now={now}
       />
       {failed && <FieldMessage text="Je workouts konden niet geladen worden. Trek omlaag om het opnieuw te proberen." />}
+      <AppointmentCard now={now} />
       {session && <TodoCard userId={session.user.id} />}
       <WeekCard
         trainedDays={trainedDays}

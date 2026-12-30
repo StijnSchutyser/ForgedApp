@@ -35,7 +35,7 @@ export default function ProAccountContent({ onStopped }: { onStopped?: () => voi
     openActionSheet({
       icon: BriefcaseBusiness,
       title: 'Professioneel account stopzetten?',
-      body: 'De koppelingen met al je klanten verdwijnen. Je eigen account en workouts blijven.',
+      body: 'De koppelingen met al je klanten en je planning verdwijnen. Je eigen account en workouts blijven.',
       actions: [
         {
           label: 'Account stopzetten',
