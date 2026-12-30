@@ -77,6 +77,7 @@ const LIBRARY: Record<GroupKey, Entry[]> = {
     { id: 'upright-row', name: 'Upright row', logType: 'weight_reps', equipment: 'barbell' },
     { id: 'band-pull-apart', name: 'Band pull-apart', logType: 'reps', equipment: 'band', parts: ['warmup'] },
     { id: 'external-rotation', name: 'External rotation', logType: 'weight_reps', equipment: 'cable', aliases: ['rotator cuff'], parts: ['strength', 'warmup'] },
+    { id: 'band-external-rotation', name: 'External rotation met weerstandsband', logType: 'reps', equipment: 'band', aliases: ['rotator cuff', 'elastiek', 'band external rotation'], parts: ['strength', 'warmup'] },
   ],
   biceps: [
     { id: 'biceps-curl', name: 'Biceps curl', logType: 'weight_reps', equipment: 'dumbbell', aliases: ['dumbbell curl'] },
